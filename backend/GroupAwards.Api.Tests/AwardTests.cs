@@ -1,0 +1,206 @@
+using System.Net;
+using System.Net.Http.Headers;
+using System.Net.Http.Json;
+using Microsoft.Extensions.DependencyInjection;
+using GroupAwards.Api.Data;
+using GroupAwards.Api.Services;
+using Xunit;
+
+namespace GroupAwards.Api.Tests;
+
+public class AwardTests : ApiTestBase
+{
+    /// <summary>Registers two users (admin = first) and returns their tokens.</summary>
+    private async Task<(string OwnerToken, string OtherToken)> SetupTwoUsersAsync()
+    {
+        var (_, admin) = await RegisterAsync("owner@example.com");
+        var (_, other) = await RegisterAsync("other@example.com");
+        return (admin.GetProperty("token").GetString()!, other.GetProperty("token").GetString()!);
+    }
+
+    [Fact]
+    public async Task CreateAward_ReturnsDraftWithSlug()
+    {
+        var token = (await SetupTwoUsersAsync()).OwnerToken;
+        Client.DefaultRequestHeaders.Authorization = new("Bearer", token);
+
+        var response = await Client.PostAsJsonAsync("/api/awards",
+            new { title = "Oscar da Família", description = "Prêmios anuais" });
+        var body = await ReadJsonAsync(response);
+
+        Assert.Equal(HttpStatusCode.Created, response.StatusCode);
+        Assert.Equal(0, body.GetProperty("status").GetInt32()); // AwardStatus.Draft
+        Assert.Equal(12, body.GetProperty("slug").GetString()!.Length);
+    }
+
+    [Fact]
+    public async Task GetAward_BySlug_NonOwner_Draft_Returns404()
+    {
+        var (ownerToken, otherToken) = await SetupTwoUsersAsync();
+        Client.DefaultRequestHeaders.Authorization = new("Bearer", ownerToken);
+        var created = await ReadJsonAsync(await Client.PostAsJsonAsync("/api/awards",
+            new { title = "Secreto" }));
+        var slug = created.GetProperty("slug").GetString()!;
+
+        // Non-owner sees 404 while Draft.
+        Client.DefaultRequestHeaders.Authorization = new("Bearer", otherToken);
+        Assert.Equal(HttpStatusCode.NotFound, (await Client.GetAsync($"/api/awards/{slug}")).StatusCode);
+
+        // Anonymous sees 404 too.
+        Client.DefaultRequestHeaders.Authorization = null;
+        Assert.Equal(HttpStatusCode.NotFound, (await Client.GetAsync($"/api/awards/{slug}")).StatusCode);
+    }
+
+    [Fact]
+    public async Task GetAward_BySlug_Open_ReturnsCategoriesAndNominees()
+    {
+        var (ownerToken, otherToken) = await SetupTwoUsersAsync();
+        Client.DefaultRequestHeaders.Authorization = new("Bearer", ownerToken);
+
+        var created = await ReadJsonAsync(await Client.PostAsJsonAsync("/api/awards", new { title = "A" }));
+        var slug = created.GetProperty("slug").GetString()!;
+        var awardId = created.GetProperty("id").GetString()!;
+
+        var catResponse = await Client.PostAsJsonAsync($"/api/awards/{awardId}/categories",
+            new { name = "Melhor filme" });
+        var cat = await ReadJsonAsync(catResponse);
+        var categoryId = cat.GetProperty("id").GetString()!;
+        await Client.PostAsJsonAsync($"/api/categories/{categoryId}/nominees", new { name = "Filme A" });
+        await Client.PostAsJsonAsync($"/api/categories/{categoryId}/nominees", new { name = "Filme B" });
+        await Client.PostAsync($"/api/awards/{awardId}/open", null);
+
+        Client.DefaultRequestHeaders.Authorization = new("Bearer", otherToken);
+        var response = await Client.GetAsync($"/api/awards/{slug}");
+        var body = await ReadJsonAsync(response);
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        var categories = body.GetProperty("categories");
+        Assert.Equal(1, categories.GetArrayLength());
+        Assert.Equal(2, categories[0].GetProperty("nominees").GetArrayLength());
+    }
+
+    [Fact]
+    public async Task CategoryCrud_DraftOnly()
+    {
+        var (ownerToken, _) = await SetupTwoUsersAsync();
+        Client.DefaultRequestHeaders.Authorization = new("Bearer", ownerToken);
+
+        var created = await ReadJsonAsync(await Client.PostAsJsonAsync("/api/awards", new { title = "A" }));
+        var awardId = created.GetProperty("id").GetString()!;
+
+        var cat = await ReadJsonAsync(await Client.PostAsJsonAsync($"/api/awards/{awardId}/categories",
+            new { name = "Cat" }));
+        var categoryId = cat.GetProperty("id").GetString()!;
+        await Client.PostAsJsonAsync($"/api/categories/{categoryId}/nominees", new { name = "N1" });
+        await Client.PostAsJsonAsync($"/api/categories/{categoryId}/nominees", new { name = "N2" });
+
+        // Open: structure locks (FR-24).
+        await Client.PostAsync($"/api/awards/{awardId}/open", null);
+
+        Assert.Equal(HttpStatusCode.Conflict, (await Client.PostAsJsonAsync(
+            $"/api/awards/{awardId}/categories", new { name = "Cat2" })).StatusCode);
+        Assert.Equal(HttpStatusCode.Conflict, (await Client.PutAsJsonAsync(
+            $"/api/categories/{categoryId}", new { name = "Renamed" })).StatusCode);
+        Assert.Equal(HttpStatusCode.Conflict, (await Client.DeleteAsync(
+            $"/api/categories/{categoryId}")).StatusCode);
+    }
+
+    [Fact]
+    public async Task CategoryCrud_NonOwner_Returns403()
+    {
+        var (ownerToken, otherToken) = await SetupTwoUsersAsync();
+        Client.DefaultRequestHeaders.Authorization = new("Bearer", ownerToken);
+        var created = await ReadJsonAsync(await Client.PostAsJsonAsync("/api/awards", new { title = "A" }));
+        var awardId = created.GetProperty("id").GetString()!;
+
+        Client.DefaultRequestHeaders.Authorization = new("Bearer", otherToken);
+        Assert.Equal(HttpStatusCode.Forbidden, (await Client.PostAsJsonAsync(
+            $"/api/awards/{awardId}/categories", new { name = "Hijack" })).StatusCode);
+        Assert.Equal(HttpStatusCode.Forbidden, (await Client.DeleteAsync(
+            $"/api/awards/{awardId}")).StatusCode);
+    }
+
+    [Fact]
+    public async Task ImageUpload_ValidJpg_SavesAndReturnsUrl()
+    {
+        var (ownerToken, _) = await SetupTwoUsersAsync();
+        Client.DefaultRequestHeaders.Authorization = new("Bearer", ownerToken);
+        var created = await ReadJsonAsync(await Client.PostAsJsonAsync("/api/awards", new { title = "A" }));
+        var awardId = created.GetProperty("id").GetString()!;
+        var cat = await ReadJsonAsync(await Client.PostAsJsonAsync($"/api/awards/{awardId}/categories",
+            new { name = "Cat" }));
+        var nominee = await ReadJsonAsync(await Client.PostAsJsonAsync(
+            $"/api/categories/{cat.GetProperty("id").GetString()}/nominees", new { name = "N1" }));
+        var nomineeId = nominee.GetProperty("id").GetString()!;
+
+        // Minimal valid JPEG (JFIF header bytes).
+        var jpegBytes = new byte[] { 0xFF, 0xD8, 0xFF, 0xE0, 0x00, 0x10, 0x4A, 0x46, 0x49, 0x46, 0x00, 0x01 };
+        using var content = new MultipartFormDataContent();
+        var fileContent = new ByteArrayContent(jpegBytes);
+        fileContent.Headers.ContentType = new MediaTypeHeaderValue("image/jpeg");
+        content.Add(fileContent, "file", "photo.jpg");
+
+        var response = await Client.PostAsync($"/api/nominees/{nomineeId}/image", content);
+        var body = await ReadJsonAsync(response);
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        var imageUrl = body.GetProperty("imageUrl").GetString()!;
+        Assert.StartsWith("/uploads/", imageUrl);
+
+        var imageResponse = await Client.GetAsync(imageUrl);
+        Assert.Equal(HttpStatusCode.OK, imageResponse.StatusCode);
+        Assert.Equal("image/jpeg", imageResponse.Content.Headers.ContentType!.MediaType);
+        Assert.Equal("nosniff",
+            string.Join("", imageResponse.Headers.GetValues("X-Content-Type-Options")));
+    }
+
+    [Fact]
+    public async Task ImageUpload_Rejects_TooLarge_And_WrongType()
+    {
+        var (ownerToken, _) = await SetupTwoUsersAsync();
+        Client.DefaultRequestHeaders.Authorization = new("Bearer", ownerToken);
+        var created = await ReadJsonAsync(await Client.PostAsJsonAsync("/api/awards", new { title = "A" }));
+        var awardId = created.GetProperty("id").GetString()!;
+        var cat = await ReadJsonAsync(await Client.PostAsJsonAsync($"/api/awards/{awardId}/categories",
+            new { name = "Cat" }));
+        var nomineeId = (await ReadJsonAsync(await Client.PostAsJsonAsync(
+            $"/api/categories/{cat.GetProperty("id").GetString()}/nominees", new { name = "N1" })))
+            .GetProperty("id").GetString()!;
+
+        // Wrong type.
+        using (var content = new MultipartFormDataContent())
+        {
+            var fileContent = new ByteArrayContent([0x00, 0x01, 0x02]);
+            fileContent.Headers.ContentType = new MediaTypeHeaderValue("application/pdf");
+            content.Add(fileContent, "file", "doc.pdf");
+            Assert.Equal(HttpStatusCode.BadRequest,
+                (await Client.PostAsync($"/api/nominees/{nomineeId}/image", content)).StatusCode);
+        }
+
+        // Too large (> 2 MB).
+        using (var content = new MultipartFormDataContent())
+        {
+            var fileContent = new ByteArrayContent(new byte[ImageStorageService.MaxFileSizeBytes + 1]);
+            fileContent.Headers.ContentType = new MediaTypeHeaderValue("image/png");
+            content.Add(fileContent, "file", "big.png");
+            Assert.Equal(HttpStatusCode.BadRequest,
+                (await Client.PostAsync($"/api/nominees/{nomineeId}/image", content)).StatusCode);
+        }
+    }
+
+    [Fact]
+    public async Task GlobalAdmin_CanEditForeignAward()
+    {
+        // First registered user is the global admin (FR-4, FR-13).
+        var (adminToken, otherToken) = await SetupTwoUsersAsync();
+        Client.DefaultRequestHeaders.Authorization = new("Bearer", otherToken);
+        var created = await ReadJsonAsync(await Client.PostAsJsonAsync("/api/awards", new { title = "Mine" }));
+        var awardId = created.GetProperty("id").GetString()!;
+
+        Client.DefaultRequestHeaders.Authorization = new("Bearer", adminToken);
+        var response = await Client.PutAsJsonAsync($"/api/awards/{awardId}",
+            new { title = "Renamed by admin" });
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+    }
+}

@@ -15,6 +15,7 @@ builder.Services.AddDbContext<GroupAwardsDbContext>(options =>
     options.UseSqlite(builder.Configuration.GetConnectionString("DefaultConnection")));
 
 builder.Services.AddSingleton<PasswordHasher<User>>();
+builder.Services.AddSingleton<ImageStorageService>();
 builder.Services.AddScoped<TokenService>();
 
 var jwt = builder.Configuration.GetSection("Jwt");
@@ -41,6 +42,23 @@ var app = builder.Build();
 app.UseAuthentication();
 app.UseAuthorization();
 app.MapControllers();
+
+// Public nominee image serving (FR-40, NFR-6): content type stored at upload, served verbatim,
+// nosniff, no path traversal (service sanitizes the filename).
+app.MapGet("/uploads/{fileName}", async (string fileName, ImageStorageService images,
+    GroupAwardsDbContext db, HttpContext context) =>
+{
+    var nominee = await db.Nominees.AsNoTracking()
+        .FirstOrDefaultAsync(n => n.ImagePath == fileName);
+    if (nominee is null || !images.Exists(fileName))
+    {
+        return Results.NotFound();
+    }
+
+    context.Response.Headers.XContentTypeOptions = "nosniff";
+    return Results.File(images.GetFullPath(fileName),
+        nominee.ImageContentType ?? "application/octet-stream");
+});
 
 // Apply migrations and enable WAL mode on startup (NFR-3).
 using (var scope = app.Services.CreateScope())

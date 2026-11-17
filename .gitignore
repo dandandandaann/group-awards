@@ -15,6 +15,7 @@ npm-debug.log*
 *.db-shm
 *.db-wal
 /data/
+uploads-dev/
 
 # IDE
 .idea/

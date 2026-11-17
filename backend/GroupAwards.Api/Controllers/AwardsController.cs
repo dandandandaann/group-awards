@@ -1,0 +1,237 @@
+using GroupAwards.Api.Data;
+using GroupAwards.Api.Dtos;
+using GroupAwards.Api.Models;
+using GroupAwards.Api.Services;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
+
+namespace GroupAwards.Api.Controllers;
+
+[ApiController]
+[Route("api/awards")]
+[Authorize]
+public class AwardsController(GroupAwardsDbContext db, ImageStorageService imageStorage) : ControllerBase
+{
+    /// <summary>Create a new award (FR-15).</summary>
+    [HttpPost]
+    public async Task<ActionResult<AwardDto>> Create(CreateAwardRequest request)
+    {
+        if (string.IsNullOrWhiteSpace(request.Title))
+        {
+            return BadRequest(new { error = "Title is required." });
+        }
+
+        var award = new Award
+        {
+            OwnerId = AccessControlService.GetUserId(User),
+            Slug = await GenerateUniqueSlugAsync(),
+            Title = request.Title.Trim(),
+            Description = request.Description?.Trim(),
+        };
+
+        db.Awards.Add(award);
+        await db.SaveChangesAsync();
+        return CreatedAtAction(nameof(GetBySlug), new { slug = award.Slug }, award.ToDto());
+    }
+
+    /// <summary>Awards owned by the current user (FR-15).</summary>
+    [HttpGet("mine")]
+    public async Task<ActionResult<IEnumerable<AwardDto>>> Mine()
+    {
+        var userId = AccessControlService.GetUserId(User);
+        var awards = await db.Awards
+            .Where(a => a.OwnerId == userId)
+            .Include(a => a.Categories)
+            .OrderByDescending(a => a.CreatedAt)
+            .ToListAsync();
+        return Ok(awards.Select(a => a.ToDto()));
+    }
+
+    /// <summary>Public read by slug; Draft hidden from non-owners (FR-16, FR-17).</summary>
+    [AllowAnonymous]
+    [HttpGet("{slug}")]
+    public async Task<ActionResult<AwardDetailDto>> GetBySlug(string slug)
+    {
+        var award = await db.Awards
+            .Include(a => a.Categories.OrderBy(c => c.DisplayOrder))
+            .ThenInclude(c => c.Nominees.OrderBy(n => n.DisplayOrder))
+            .FirstOrDefaultAsync(a => a.Slug == slug);
+        if (award is null)
+        {
+            return NotFound();
+        }
+
+        if (award.Status == AwardStatus.Draft && !User.Identity!.IsAuthenticated)
+        {
+            return NotFound();
+        }
+
+        if (award.Status == AwardStatus.Draft
+            && !AccessControlService.IsOwnerOrGlobalAdmin(User, award))
+        {
+            return NotFound();
+        }
+
+        return Ok(award.ToDetailDto());
+    }
+
+    /// <summary>Update title/description, Draft only (FR-18).</summary>
+    [HttpPut("{id:guid}")]
+    public async Task<IActionResult> Update(Guid id, UpdateAwardRequest request)
+    {
+        var award = await db.Awards.FindAsync(id);
+        if (award is null)
+        {
+            return NotFound();
+        }
+
+        if (!AccessControlService.IsOwnerOrGlobalAdmin(User, award))
+        {
+            return Forbid();
+        }
+
+        if (award.Status != AwardStatus.Draft)
+        {
+            return Conflict(new { error = "Only draft awards can be edited." });
+        }
+
+        if (string.IsNullOrWhiteSpace(request.Title))
+        {
+            return BadRequest(new { error = "Title is required." });
+        }
+
+        award.Title = request.Title.Trim();
+        award.Description = request.Description?.Trim();
+        await db.SaveChangesAsync();
+        return Ok(award.ToDto());
+    }
+
+    /// <summary>Delete an award, any status (FR-19).</summary>
+    [HttpDelete("{id:guid}")]
+    public async Task<IActionResult> Delete(Guid id)
+    {
+        var award = await db.Awards
+            .Include(a => a.Categories)
+            .ThenInclude(c => c.Nominees)
+            .FirstOrDefaultAsync(a => a.Id == id);
+        if (award is null)
+        {
+            return NotFound();
+        }
+
+        if (!AccessControlService.IsOwnerOrGlobalAdmin(User, award))
+        {
+            return Forbid();
+        }
+
+        foreach (var image in award.Categories.SelectMany(c => c.Nominees)
+                     .Where(n => n.ImagePath is not null).Select(n => n.ImagePath))
+        {
+            imageStorage.Delete(image);
+        }
+
+        db.Awards.Remove(award);
+        await db.SaveChangesAsync();
+        return NoContent();
+    }
+
+    /// <summary>Open voting; locks structure (FR-24, FR-26).</summary>
+    [HttpPost("{id:guid}/open")]
+    public async Task<IActionResult> Open(Guid id)
+    {
+        var award = await db.Awards
+            .Include(a => a.Categories)
+            .ThenInclude(c => c.Nominees)
+            .FirstOrDefaultAsync(a => a.Id == id);
+        if (award is null)
+        {
+            return NotFound();
+        }
+
+        if (!AccessControlService.IsOwnerOrGlobalAdmin(User, award))
+        {
+            return Forbid();
+        }
+
+        if (award.Status != AwardStatus.Draft)
+        {
+            return Conflict(new { error = "Only draft awards can be opened." });
+        }
+
+        if (award.Categories.Count < 1
+            || award.Categories.Any(c => c.Nominees.Count < 2))
+        {
+            return Conflict(new { error = "At least 1 category with 2+ nominees each is required." });
+        }
+
+        award.Status = AwardStatus.Open;
+        await db.SaveChangesAsync();
+        return Ok(award.ToDto());
+    }
+
+    /// <summary>Close voting (FR-27).</summary>
+    [HttpPost("{id:guid}/close")]
+    public async Task<IActionResult> Close(Guid id)
+    {
+        var award = await db.Awards.FindAsync(id);
+        if (award is null)
+        {
+            return NotFound();
+        }
+
+        if (!AccessControlService.IsOwnerOrGlobalAdmin(User, award))
+        {
+            return Forbid();
+        }
+
+        if (award.Status != AwardStatus.Open)
+        {
+            return Conflict(new { error = "Only open awards can be closed." });
+        }
+
+        award.Status = AwardStatus.Closed;
+        await db.SaveChangesAsync();
+        return Ok(award.ToDto());
+    }
+
+    /// <summary>Which users voted — names and counts only, never vote contents (FR-38, FR-39).</summary>
+    [HttpGet("{id:guid}/voters")]
+    public async Task<ActionResult<IEnumerable<VoterDto>>> Voters(Guid id)
+    {
+        var award = await db.Awards.FindAsync(id);
+        if (award is null)
+        {
+            return NotFound();
+        }
+
+        if (!AccessControlService.IsOwnerOrGlobalAdmin(User, award))
+        {
+            return Forbid();
+        }
+
+        var voters = await db.Votes
+            .Where(v => db.Categories.Any(c => c.Id == v.CategoryId && c.AwardId == award.Id))
+            .Join(db.Users, v => v.VoterId, u => u.Id, (v, u) => new { v.VoterId, u.DisplayName })
+            .GroupBy(x => new { x.VoterId, x.DisplayName })
+            .Select(g => new VoterDto(g.Key.VoterId, g.Key.DisplayName, g.Count()))
+            .OrderByDescending(v => v.VotedCategoryCount)
+            .ToListAsync();
+        return Ok(voters);
+    }
+
+    private async Task<string> GenerateUniqueSlugAsync()
+    {
+        // SlugGenerator produces 12 URL-safe chars; collisions are vanishingly rare but we retry (FR-16).
+        for (var attempt = 0; attempt < 5; attempt++)
+        {
+            var slug = SlugGenerator.Generate();
+            if (!await db.Awards.AnyAsync(a => a.Slug == slug))
+            {
+                return slug;
+            }
+        }
+
+        throw new InvalidOperationException("Could not generate a unique slug.");
+    }
+}

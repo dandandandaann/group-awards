@@ -17,10 +17,11 @@ public class TokenService(IConfiguration configuration)
         var credentials = new SigningCredentials(key, SecurityAlgorithms.HmacSha256);
         var expiresAt = DateTime.UtcNow.AddDays(int.Parse(jwt["ExpiryDays"] ?? "7"));
 
-        var claims = new[]
+        var claims = new List<Claim>
         {
-            new Claim(ClaimTypes.NameIdentifier, user.Id.ToString()),
-            new Claim(JwtRegisteredClaimNames.Email, user.Email),
+            new(ClaimTypes.NameIdentifier, user.Id.ToString()),
+            new(JwtRegisteredClaimNames.Email, user.Email),
+            new("is_global_admin", user.IsGlobalAdmin.ToString()),
         };
 
         var token = new JwtSecurityToken(
