@@ -10,4 +10,4 @@
 - **NFR-8 — Concurrency**: single API instance; SQLite WAL sufficient at this scale.
 - **NFR-9 — Languages**: code, identifiers, comments, specs, docs in English; user-facing UI text pt-BR (canonical strings in `06-ui-requirements.md`).
 - **NFR-10 — Testing**: backend covered by xUnit integration tests (WebApplicationFactory + SQLite in-memory, kept-open connection so migrations and unique indexes behave like production). Frontend gated by strict production build + manual checklists.
-- **NFR-11 — Toolchain**: Docker frontend build pinned to Node 20 to avoid toolchain drift.
+- **NFR-11 — Toolchain**: Docker frontend build pinned to Node 22 (Angular 22 minimum) to avoid toolchain drift.
