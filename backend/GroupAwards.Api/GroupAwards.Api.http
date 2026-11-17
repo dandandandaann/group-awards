@@ -1,6 +1,0 @@
-@GroupAwards.Api_HostAddress = http://localhost:5031
-
-GET {{GroupAwards.Api_HostAddress}}/weatherforecast/
-Accept: application/json
-
-###
