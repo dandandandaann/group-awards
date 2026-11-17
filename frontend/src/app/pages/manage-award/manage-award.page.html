@@ -79,6 +79,9 @@
         <button class="btn warn" (click)="reveal(category)">Revelar</button>
       } @else if (category.revealedAt) {
         <span class="muted">Revelada ✓</span>
+        @if (winnerNames(category.id); as names) {
+          <div class="winner">🏆 {{ names }}</div>
+        }
       }
     </div>
   }

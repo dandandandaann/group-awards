@@ -1,11 +1,12 @@
 import { Component, OnInit, signal } from '@angular/core';
-import { ActivatedRoute } from '@angular/router';
+import { ActivatedRoute, RouterLink } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { ApiService, AwardDetail, CategoryResult } from '../../core/api.service';
+import { AuthService } from '../../core/auth.service';
 
 @Component({
   selector: 'app-vote-award',
-  imports: [FormsModule],
+  imports: [FormsModule, RouterLink],
   templateUrl: './vote-award.page.html',
   styles: `
     .category-card { border: 1px solid #ddd; border-radius: 8px; padding: 1rem; margin: 1rem 0; }
@@ -26,20 +27,22 @@ export class VoteAwardPage implements OnInit {
   award = signal<AwardDetail | null>(null);
   results = signal<Map<string, CategoryResult>>(new Map());
   myVotes = signal<Record<string, string>>({});
-  selection: Record<string, string> = {};
+  selection = signal<Record<string, string>>({});
   loading = signal(true);
   unavailable = signal(false);
   error = signal('');
   saved = signal(false);
 
-  constructor(private api: ApiService, private route: ActivatedRoute) {}
+  constructor(private api: ApiService, private route: ActivatedRoute, private auth: AuthService) {}
 
   ngOnInit(): void {
     const slug = this.route.snapshot.paramMap.get('slug') ?? '';
     this.api.getAwardBySlug(slug).subscribe({
       next: (award) => {
         this.award.set(award);
-        this.loadMyVotes(slug);
+        if (this.auth.currentUser()) {
+          this.loadMyVotes(slug);
+        }
         this.loadResults(slug);
         this.loading.set(false);
       },
@@ -54,7 +57,7 @@ export class VoteAwardPage implements OnInit {
     this.api.myVotes(slug).subscribe({
       next: (res) => {
         this.myVotes.set(res.votes);
-        this.selection = { ...res.votes };
+        this.selection.set({ ...res.votes });
       },
     });
   }
@@ -71,8 +74,12 @@ export class VoteAwardPage implements OnInit {
     });
   }
 
+  setSelection(categoryId: string, nomineeId: string): void {
+    this.selection.update((s) => ({ ...s, [categoryId]: nomineeId }));
+  }
+
   saveVote(categoryId: string): void {
-    const nomineeId = this.selection[categoryId];
+    const nomineeId = this.selection()[categoryId];
     if (!nomineeId) return;
     this.api.vote(categoryId, nomineeId).subscribe({
       next: () => {

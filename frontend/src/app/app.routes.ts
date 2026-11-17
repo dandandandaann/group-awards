@@ -6,7 +6,7 @@ export const routes: Routes = [
   { path: 'registrar', loadComponent: () => import('./pages/register/register.page').then(m => m.RegisterPage) },
   { path: 'awards/novo', canActivate: [authGuard], loadComponent: () => import('./pages/new-award/new-award.page').then(m => m.NewAwardPage) },
   { path: 'awards/:slug/gerenciar', canActivate: [authGuard], loadComponent: () => import('./pages/manage-award/manage-award.page').then(m => m.ManageAwardPage) },
-  { path: 'awards/:slug', canActivate: [authGuard], loadComponent: () => import('./pages/vote-award/vote-award.page').then(m => m.VoteAwardPage) },
+  { path: 'awards/:slug', loadComponent: () => import('./pages/vote-award/vote-award.page').then(m => m.VoteAwardPage) },
   { path: 'admin', canActivate: [adminGuard], loadComponent: () => import('./pages/admin/admin.page').then(m => m.AdminPage) },
   { path: '', canActivate: [authGuard], loadComponent: () => import('./pages/dashboard/dashboard.page').then(m => m.DashboardPage) },
 ];

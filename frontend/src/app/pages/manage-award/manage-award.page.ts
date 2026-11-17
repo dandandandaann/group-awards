@@ -1,7 +1,7 @@
 import { Component, OnInit, computed, signal } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { FormsModule } from '@angular/forms';
-import { ApiService, AwardDetail, Category, Nominee, Voter } from '../../core/api.service';
+import { ApiService, AwardDetail, Category, CategoryResult, Nominee, Voter } from '../../core/api.service';
 
 @Component({
   selector: 'app-manage-award',
@@ -29,6 +29,7 @@ import { ApiService, AwardDetail, Category, Nominee, Voter } from '../../core/ap
 export class ManageAwardPage implements OnInit {
   award = signal<AwardDetail | null>(null);
   voters = signal<Voter[]>([]);
+  results = signal<Map<string, CategoryResult>>(new Map());
   loading = signal(true);
   notFound = signal(false);
   error = signal('');
@@ -63,6 +64,7 @@ export class ManageAwardPage implements OnInit {
         this.loading.set(false);
         if (award.status !== 0) {
           this.api.voters(award.id).subscribe((v) => this.voters.set(v));
+          this.loadResults(award.slug);
         }
       },
       error: () => {
@@ -70,6 +72,27 @@ export class ManageAwardPage implements OnInit {
         this.loading.set(false);
       },
     });
+  }
+
+  private loadResults(slug: string): void {
+    this.api.awardResults(slug).subscribe({
+      next: (results) => {
+        const map = new Map<string, CategoryResult>();
+        for (const result of results) {
+          map.set(result.categoryId, result);
+        }
+        this.results.set(map);
+      },
+    });
+  }
+
+  winnerNames(categoryId: string): string {
+    const result = this.results().get(categoryId);
+    if (!result) return '';
+    return result.nominees
+      .filter((n) => result.winnerIds.includes(n.id))
+      .map((n) => n.name)
+      .join(', ');
   }
 
   copyLink(): void {

@@ -1,5 +1,5 @@
 import { Component, signal } from '@angular/core';
-import { Router, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { AuthService } from '../../core/auth.service';
 
@@ -22,7 +22,7 @@ import { AuthService } from '../../core/auth.service';
         </label>
         <button type="submit" [disabled]="busy()">Criar conta</button>
       </form>
-      <p>Já tem conta? <a routerLink="/login">Entrar</a></p>
+      <p>Já tem conta? <a routerLink="/login" [queryParams]="{ redirect: route.snapshot.queryParamMap.get('redirect') ?? null }">Entrar</a></p>
     </section>
   `,
   styles: `
@@ -40,13 +40,13 @@ export class RegisterPage {
   error = signal('');
   busy = signal(false);
 
-  constructor(private auth: AuthService, private router: Router) {}
+  constructor(private auth: AuthService, private router: Router, public route: ActivatedRoute) {}
 
   async submit(): Promise<void> {
     this.busy.set(true);
     this.error.set('');
     this.auth.register(this.email(), this.password(), this.displayName()).subscribe({
-      next: () => this.router.navigate(['/']),
+      next: () => this.navigateAfterAuth(),
       error: (err) => {
         this.error.set(err.status === 409
           ? 'Este e-mail já está cadastrado.'
@@ -54,5 +54,14 @@ export class RegisterPage {
         this.busy.set(false);
       },
     });
+  }
+
+  private navigateAfterAuth(): void {
+    const redirect = this.route.snapshot.queryParamMap.get('redirect');
+    if (redirect && redirect.startsWith('/')) {
+      this.router.navigateByUrl(redirect);
+    } else {
+      this.router.navigate(['/']);
+    }
   }
 }

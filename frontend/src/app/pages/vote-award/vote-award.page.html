@@ -9,6 +9,13 @@
   }
 
   @if (a.status === 1) {
+    @if (!auth.currentUser()) {
+      <div class="banner">
+        Você precisa entrar para votar.
+        <a routerLink="/login" [queryParams]="{ redirect: '/awards/' + a.slug }">Entrar</a> ·
+        <a routerLink="/registrar" [queryParams]="{ redirect: '/awards/' + a.slug }">Criar conta</a>
+      </div>
+    }
     @if (saved()) {
       <div class="banner">Voto salvo! Você pode alterá-lo até o fim da votação.</div>
     }
@@ -25,8 +32,8 @@
         @for (nominee of category.nominees; track nominee.id) {
           <label class="nominee-option">
             <input type="radio" [name]="category.id" [value]="nominee.id"
-              [ngModel]="selection[category.id]"
-              (ngModelChange)="selection[category.id] = $event" />
+              [ngModel]="selection()[category.id]"
+              (ngModelChange)="setSelection(category.id, $event)" />
             @if (nominee.imageUrl) {
               <img [src]="nominee.imageUrl" [alt]="nominee.name" />
             }

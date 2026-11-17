@@ -1,5 +1,5 @@
 import { Component, signal } from '@angular/core';
-import { Router, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { AuthService } from '../../core/auth.service';
 
@@ -19,7 +19,7 @@ import { AuthService } from '../../core/auth.service';
         </label>
         <button type="submit" [disabled]="busy()">Entrar</button>
       </form>
-      <p>Não tem conta? <a routerLink="/registrar">Criar conta</a></p>
+      <p>Não tem conta? <a routerLink="/registrar" [queryParams]="{ redirect: route.snapshot.queryParamMap.get('redirect') ?? null }">Criar conta</a></p>
     </section>
   `,
   styles: `
@@ -36,13 +36,13 @@ export class LoginPage {
   error = signal('');
   busy = signal(false);
 
-  constructor(private auth: AuthService, private router: Router) {}
+  constructor(private auth: AuthService, private router: Router, public route: ActivatedRoute) {}
 
   async submit(): Promise<void> {
     this.busy.set(true);
     this.error.set('');
     this.auth.login(this.email(), this.password()).subscribe({
-      next: () => this.router.navigate(['/']),
+      next: () => this.navigateAfterAuth(),
       error: (err) => {
         this.error.set(err.status === 403
           ? 'Esta conta está banida.'
@@ -50,5 +50,14 @@ export class LoginPage {
         this.busy.set(false);
       },
     });
+  }
+
+  private navigateAfterAuth(): void {
+    const redirect = this.route.snapshot.queryParamMap.get('redirect');
+    if (redirect && redirect.startsWith('/')) {
+      this.router.navigateByUrl(redirect);
+    } else {
+      this.router.navigate(['/']);
+    }
   }
 }

@@ -234,6 +234,7 @@ public class AwardsController(GroupAwardsDbContext db, ImageStorageService image
 
     /// <summary>Results for revealed categories only (FR-36).</summary>
     [HttpGet("{slug}/results")]
+    [AllowAnonymous]
     public async Task<ActionResult<List<CategoryResultsDto>>> Results(string slug)
     {
         var award = await db.Awards
