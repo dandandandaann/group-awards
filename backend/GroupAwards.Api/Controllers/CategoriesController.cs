@@ -124,4 +124,86 @@ public class CategoriesController(GroupAwardsDbContext db) : ControllerBase
         await db.SaveChangesAsync();
         return NoContent();
     }
+
+    /// <summary>Reveal a category: award must be Closed, one-way (FR-33).</summary>
+    [HttpPost("categories/{id:guid}/reveal")]
+    public async Task<IActionResult> Reveal(Guid id)
+    {
+        var category = await db.Categories.FindAsync(id);
+        if (category is null)
+        {
+            return NotFound();
+        }
+
+        var award = await db.Awards.FindAsync(category.AwardId);
+        if (award is null)
+        {
+            return NotFound();
+        }
+
+        if (!AccessControlService.IsOwnerOrGlobalAdmin(User, award))
+        {
+            return Forbid();
+        }
+
+        if (award.Status != AwardStatus.Closed)
+        {
+            return Conflict(new { error = "Categories can only be revealed after voting closes." });
+        }
+
+        if (category.RevealedAt is not null)
+        {
+            return Conflict(new { error = "Category already revealed." });
+        }
+
+        category.RevealedAt = DateTime.UtcNow;
+        await db.SaveChangesAsync();
+        return Ok(new { revealedAt = category.RevealedAt });
+    }
+
+    /// <summary>Category results with counts; hidden until revealed (FR-34, FR-35).</summary>
+    [HttpGet("categories/{id:guid}/results")]
+    public async Task<ActionResult<CategoryResultsDto>> Results(Guid id)
+    {
+        var category = await db.Categories.FindAsync(id);
+        if (category is null)
+        {
+            return NotFound();
+        }
+
+        var award = await db.Awards.FindAsync(category.AwardId);
+        if (award is null)
+        {
+            return NotFound();
+        }
+
+        if (!AccessControlService.IsOwnerOrGlobalAdmin(User, award)
+            && category.RevealedAt is null)
+        {
+            return Forbid();
+        }
+
+        var nominees = await db.Nominees
+            .Where(n => n.CategoryId == category.Id)
+            .OrderBy(n => n.DisplayOrder)
+            .Select(n => new { n.Id, n.Name, n.ImagePath })
+            .ToListAsync();
+        var counts = await db.Votes
+            .Where(v => v.CategoryId == category.Id)
+            .GroupBy(v => v.NomineeId)
+            .ToDictionaryAsync(g => g.Key, g => g.Count());
+
+        var resultItems = nominees
+            .Select(n => new NomineeResultDto(n.Id, n.Name,
+                n.ImagePath is null ? null : $"/uploads/{n.ImagePath}",
+                counts.GetValueOrDefault(n.Id, 0)))
+            .ToList();
+
+        var maxVotes = resultItems.Count == 0 ? 0 : resultItems.Max(r => r.VoteCount);
+        var winnerIds = maxVotes > 0
+            ? resultItems.Where(r => r.VoteCount == maxVotes).Select(r => r.Id).ToList()
+            : [];
+
+        return Ok(new CategoryResultsDto(category.Id, category.Name, resultItems, winnerIds));
+    }
 }

@@ -232,6 +232,51 @@ public class AwardsController(GroupAwardsDbContext db, ImageStorageService image
         return Ok(result);
     }
 
+    /// <summary>Results for revealed categories only (FR-36).</summary>
+    [HttpGet("{slug}/results")]
+    public async Task<ActionResult<List<CategoryResultsDto>>> Results(string slug)
+    {
+        var award = await db.Awards
+            .Include(a => a.Categories)
+            .FirstOrDefaultAsync(a => a.Slug == slug);
+        if (award is null)
+        {
+            return NotFound();
+        }
+
+        var revealedCategories = award.Categories
+            .Where(c => c.RevealedAt is not null)
+            .OrderBy(c => c.DisplayOrder)
+            .ToList();
+
+        var results = new List<CategoryResultsDto>();
+        foreach (var category in revealedCategories)
+        {
+            var nominees = await db.Nominees
+                .Where(n => n.CategoryId == category.Id)
+                .OrderBy(n => n.DisplayOrder)
+                .Select(n => new { n.Id, n.Name, n.ImagePath })
+                .ToListAsync();
+            var counts = await db.Votes
+                .Where(v => v.CategoryId == category.Id)
+                .GroupBy(v => v.NomineeId)
+                .ToDictionaryAsync(g => g.Key, g => g.Count());
+
+            var resultItems = nominees
+                .Select(n => new NomineeResultDto(n.Id, n.Name,
+                    n.ImagePath is null ? null : $"/uploads/{n.ImagePath}",
+                    counts.GetValueOrDefault(n.Id, 0)))
+                .ToList();
+            var maxVotes = resultItems.Count == 0 ? 0 : resultItems.Max(r => r.VoteCount);
+            var winnerIds = maxVotes > 0
+                ? resultItems.Where(r => r.VoteCount == maxVotes).Select(r => r.Id).ToList()
+                : [];
+            results.Add(new CategoryResultsDto(category.Id, category.Name, resultItems, winnerIds));
+        }
+
+        return Ok(results);
+    }
+
     private async Task<string> GenerateUniqueSlugAsync()
     {
         // SlugGenerator produces 12 URL-safe chars; collisions are vanishingly rare but we retry (FR-16).

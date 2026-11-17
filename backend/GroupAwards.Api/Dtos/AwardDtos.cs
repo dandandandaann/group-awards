@@ -13,6 +13,9 @@ public record CategoryDto(Guid Id, string Name, int DisplayOrder, DateTime? Reve
     List<NomineeDto> Nominees);
 public record NomineeDto(Guid Id, string Name, string? Description, string? ImageUrl, int DisplayOrder);
 public record VoterDto(Guid UserId, string DisplayName, int VotedCategoryCount);
+public record NomineeResultDto(Guid Id, string Name, string? ImageUrl, int VoteCount);
+public record CategoryResultsDto(Guid CategoryId, string CategoryName,
+    List<NomineeResultDto> Nominees, List<Guid> WinnerIds);
 
 // ----- Categories -----
 public record CreateCategoryRequest(string Name);
