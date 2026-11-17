@@ -210,14 +210,26 @@ public class AwardsController(GroupAwardsDbContext db, ImageStorageService image
             return Forbid();
         }
 
-        var voters = await db.Votes
+        var voteRows = await db.Votes
             .Where(v => db.Categories.Any(c => c.Id == v.CategoryId && c.AwardId == award.Id))
-            .Join(db.Users, v => v.VoterId, u => u.Id, (v, u) => new { v.VoterId, u.DisplayName })
-            .GroupBy(x => new { x.VoterId, x.DisplayName })
-            .Select(g => new VoterDto(g.Key.VoterId, g.Key.DisplayName, g.Count()))
-            .OrderByDescending(v => v.VotedCategoryCount)
+            .Select(v => new { v.VoterId })
             .ToListAsync();
-        return Ok(voters);
+        var voters = voteRows
+            .GroupBy(v => v.VoterId)
+            .Select(g => new { VoterId = g.Key, VotedCategoryCount = g.Count() })
+            .ToList();
+
+        var userIds = voters.Select(v => v.VoterId).ToList();
+        var users = await db.Users
+            .Where(u => userIds.Contains(u.Id))
+            .ToDictionaryAsync(u => u.Id, u => u.DisplayName);
+
+        var result = voters
+            .Select(v => new VoterDto(v.VoterId, users.GetValueOrDefault(v.VoterId, "Unknown"),
+                v.VotedCategoryCount))
+            .OrderByDescending(v => v.VotedCategoryCount)
+            .ToList();
+        return Ok(result);
     }
 
     private async Task<string> GenerateUniqueSlugAsync()
