@@ -31,7 +31,7 @@ public class NomineesController(
             return NotFound();
         }
 
-        if (!AccessControlService.IsOwnerOrGlobalAdmin(User, award))
+        if (!await AccessControlService.IsOwnerOrGlobalAdminAsync(User, award, db))
         {
             return Forbid();
         }
@@ -79,7 +79,7 @@ public class NomineesController(
             return NotFound();
         }
 
-        if (!AccessControlService.IsOwnerOrGlobalAdmin(User, award))
+        if (!await AccessControlService.IsOwnerOrGlobalAdminAsync(User, award, db))
         {
             return Forbid();
         }
@@ -130,7 +130,7 @@ public class NomineesController(
             return NotFound();
         }
 
-        if (!AccessControlService.IsOwnerOrGlobalAdmin(User, award))
+        if (!await AccessControlService.IsOwnerOrGlobalAdminAsync(User, award, db))
         {
             return Forbid();
         }
@@ -163,7 +163,7 @@ public class NomineesController(
             return NotFound();
         }
 
-        if (!AccessControlService.IsOwnerOrGlobalAdmin(User, award))
+        if (!await AccessControlService.IsOwnerOrGlobalAdminAsync(User, award, db))
         {
             return Forbid();
         }

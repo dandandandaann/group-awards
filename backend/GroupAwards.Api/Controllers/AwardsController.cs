@@ -68,7 +68,7 @@ public class AwardsController(GroupAwardsDbContext db, ImageStorageService image
         }
 
         if (award.Status == AwardStatus.Draft
-            && !AccessControlService.IsOwnerOrGlobalAdmin(User, award))
+            && !await AccessControlService.IsOwnerOrGlobalAdminAsync(User, award, db))
         {
             return NotFound();
         }
@@ -86,7 +86,7 @@ public class AwardsController(GroupAwardsDbContext db, ImageStorageService image
             return NotFound();
         }
 
-        if (!AccessControlService.IsOwnerOrGlobalAdmin(User, award))
+        if (!await AccessControlService.IsOwnerOrGlobalAdminAsync(User, award, db))
         {
             return Forbid();
         }
@@ -120,7 +120,7 @@ public class AwardsController(GroupAwardsDbContext db, ImageStorageService image
             return NotFound();
         }
 
-        if (!AccessControlService.IsOwnerOrGlobalAdmin(User, award))
+        if (!await AccessControlService.IsOwnerOrGlobalAdminAsync(User, award, db))
         {
             return Forbid();
         }
@@ -149,7 +149,7 @@ public class AwardsController(GroupAwardsDbContext db, ImageStorageService image
             return NotFound();
         }
 
-        if (!AccessControlService.IsOwnerOrGlobalAdmin(User, award))
+        if (!await AccessControlService.IsOwnerOrGlobalAdminAsync(User, award, db))
         {
             return Forbid();
         }
@@ -180,7 +180,7 @@ public class AwardsController(GroupAwardsDbContext db, ImageStorageService image
             return NotFound();
         }
 
-        if (!AccessControlService.IsOwnerOrGlobalAdmin(User, award))
+        if (!await AccessControlService.IsOwnerOrGlobalAdminAsync(User, award, db))
         {
             return Forbid();
         }
@@ -205,7 +205,7 @@ public class AwardsController(GroupAwardsDbContext db, ImageStorageService image
             return NotFound();
         }
 
-        if (!AccessControlService.IsOwnerOrGlobalAdmin(User, award))
+        if (!await AccessControlService.IsOwnerOrGlobalAdminAsync(User, award, db))
         {
             return Forbid();
         }

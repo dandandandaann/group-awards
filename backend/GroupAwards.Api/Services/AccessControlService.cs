@@ -1,19 +1,33 @@
-using GroupAwards.Api.Models;
-
 using System.Security.Claims;
+using GroupAwards.Api.Data;
+using GroupAwards.Api.Models;
 
 namespace GroupAwards.Api.Services;
 
-/// <summary>Centralizes owner-or-global-admin permission checks (FR-13).</summary>
+/// <summary>Centralizes owner-or-global-admin permission checks (FR-13, FR-14).</summary>
 public static class AccessControlService
 {
-    public static bool IsGlobalAdmin(ClaimsPrincipal user) =>
-        bool.TryParse(user.FindFirst("is_global_admin")?.Value, out var isAdmin) && isAdmin;
+    /// <summary>Resolves admin status from the database so promotions/demotions apply immediately.</summary>
+    public static async Task<bool> IsGlobalAdminAsync(ClaimsPrincipal user, GroupAwardsDbContext db)
+    {
+        var userId = GetUserId(user);
+        var found = await db.Users.FindAsync(userId);
+        return found?.IsGlobalAdmin ?? false;
+    }
 
     public static Guid GetUserId(ClaimsPrincipal user) =>
         Guid.Parse(user.FindFirstValue(ClaimTypes.NameIdentifier)
             ?? throw new UnauthorizedAccessException());
 
-    public static bool IsOwnerOrGlobalAdmin(ClaimsPrincipal user, Award award) =>
-        IsGlobalAdmin(user) || GetUserId(user) == award.OwnerId;
+    /// <summary>Owner or global admin (FR-13): admin status read from the database.</summary>
+    public static async Task<bool> IsOwnerOrGlobalAdminAsync(
+        ClaimsPrincipal user, Award award, GroupAwardsDbContext db)
+    {
+        if (GetUserId(user) == award.OwnerId)
+        {
+            return true;
+        }
+
+        return await IsGlobalAdminAsync(user, db);
+    }
 }

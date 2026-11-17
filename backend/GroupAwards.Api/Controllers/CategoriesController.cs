@@ -23,7 +23,7 @@ public class CategoriesController(GroupAwardsDbContext db) : ControllerBase
             return NotFound();
         }
 
-        if (!AccessControlService.IsOwnerOrGlobalAdmin(User, award))
+        if (!await AccessControlService.IsOwnerOrGlobalAdminAsync(User, award, db))
         {
             return Forbid();
         }
@@ -69,7 +69,7 @@ public class CategoriesController(GroupAwardsDbContext db) : ControllerBase
             return NotFound();
         }
 
-        if (!AccessControlService.IsOwnerOrGlobalAdmin(User, award))
+        if (!await AccessControlService.IsOwnerOrGlobalAdminAsync(User, award, db))
         {
             return Forbid();
         }
@@ -110,7 +110,7 @@ public class CategoriesController(GroupAwardsDbContext db) : ControllerBase
             return NotFound();
         }
 
-        if (!AccessControlService.IsOwnerOrGlobalAdmin(User, award))
+        if (!await AccessControlService.IsOwnerOrGlobalAdminAsync(User, award, db))
         {
             return Forbid();
         }
@@ -141,7 +141,7 @@ public class CategoriesController(GroupAwardsDbContext db) : ControllerBase
             return NotFound();
         }
 
-        if (!AccessControlService.IsOwnerOrGlobalAdmin(User, award))
+        if (!await AccessControlService.IsOwnerOrGlobalAdminAsync(User, award, db))
         {
             return Forbid();
         }
@@ -177,7 +177,7 @@ public class CategoriesController(GroupAwardsDbContext db) : ControllerBase
             return NotFound();
         }
 
-        if (!AccessControlService.IsOwnerOrGlobalAdmin(User, award)
+        if (!await AccessControlService.IsOwnerOrGlobalAdminAsync(User, award, db)
             && category.RevealedAt is null)
         {
             return Forbid();
