@@ -1,0 +1,87 @@
+# 06 — UI Requirements
+
+Angular SPA. All user-facing text in **pt-BR**. This table is the canonical string reference; the frontend uses these strings verbatim.
+
+## Routes
+
+| Route | Page | Access |
+|-------|------|--------|
+| `/login` | Login ("Entrar") | anonymous |
+| `/registrar` | Registration ("Criar conta") | anonymous |
+| `/` | Dashboard "Meus Awards" — list of owned awards + "Criar award" | logged in |
+| `/awards/novo` | Create award form (título, descrição) | logged in |
+| `/awards/:slug/gerenciar` | Award management (owner): structure CRUD, photo upload, open/close, voters panel, reveal per category, share-link copy box | owner/admin |
+| `/awards/:slug` | Voting & results (voter): vote per category, edit while open, results with counts after reveal | logged in |
+| `/admin` | Admin panel: users table with actions | global admin |
+
+Shell header: app name "Group Awards" + "Sair" (logout) when logged in.
+
+## Canonical pt-BR strings
+
+| Key | String |
+|-----|--------|
+| app.title | Group Awards |
+| auth.login | Entrar |
+| auth.logout | Sair |
+| auth.register | Criar conta |
+| auth.email | E-mail |
+| auth.password | Senha |
+| auth.displayName | Nome de exibição |
+| auth.loginTitle | Entrar |
+| auth.registerTitle | Criar conta |
+| dashboard.title | Meus Awards |
+| dashboard.createAward | Criar award |
+| award.newTitle | Novo award |
+| award.title | Título |
+| award.description | Descrição |
+| award.shareLink | Link de votação |
+| award.copy | Copiar |
+| award.copied | Copiado! |
+| award.openVoting | Abrir votação |
+| award.closeVoting | Fechar votação |
+| award.openConfirm | Abrir a votação trava a estrutura do award (categorias e indicados não poderão mais ser editados). Continuar? |
+| award.closeConfirm | Fechar a votação impede novos votos e edições. Continuar? |
+| status.draft | Rascunho |
+| status.open | Votação aberta |
+| status.closed | Votação encerrada |
+| category.add | Adicionar categoria |
+| category.name | Nome da categoria |
+| category.deleteConfirm | Excluir esta categoria e todos os seus indicados? |
+| nominee.add | Adicionar indicado |
+| nominee.name | Nome do indicado |
+| nominee.description | Descrição |
+| nominee.photo | Foto (opcional) |
+| nominee.upload | Enviar foto |
+| voting.vote | Salvar voto |
+| voting.voteSaved | Voto salvo! |
+| voting.editVote | Editar voto |
+| voting.closed | Votação encerrada |
+| voting.waitingReveal | Aguardando revelação dos resultados |
+| voting.unavailable | Este award não está disponível |
+| results.reveal | Revelar |
+| results.revealConfirm | Revelar é permanente: os resultados desta categoria ficarão visíveis para todos. Continuar? |
+| results.winner | Vencedor(es) |
+| results.votes | votos |
+| results.noWinner | Sem votos nesta categoria |
+| voters.title | Quem votou |
+| voters.nobody | Ninguém votou ainda |
+| admin.title | Administração |
+| admin.users | Usuários |
+| admin.ban | Banir |
+| admin.unban | Desbanir |
+| admin.resetPassword | Resetar senha |
+| admin.promote | Promover a admin |
+| admin.demote | Remover admin |
+| common.save | Salvar |
+| common.cancel | Cancelar |
+| common.delete | Excluir |
+| common.edit | Editar |
+| common.loading | Carregando… |
+
+## UX rules
+
+- Voting view shows one card per category; radio-select among nominees; current vote pre-selected from `my-votes`.
+- After close, before reveal: "Votação encerrada — aguardando revelação dos resultados".
+- Revealed categories show per-nominee counts (bar layout), winner highlight; ties show multiple winners; zero votes shows "Sem votos nesta categoria".
+- Non-owner opening an unknown slug or a Draft award sees a single generic message: "Este award não está disponível" (API returns 404 for both).
+- Destructive actions (open, close, reveal, delete category/award) require a confirmation dialog.

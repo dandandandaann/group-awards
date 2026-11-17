@@ -1,0 +1,70 @@
+# 02 — Functional Requirements
+
+Identifiers are stable; new requirements are appended, never renumbered.
+
+## Accounts & authentication
+
+- **FR-1**: A visitor can register with e-mail, password, and display name. Registration returns a JWT session immediately (no e-mail verification).
+- **FR-2**: E-mail addresses are unique; registering with an existing e-mail returns `409 Conflict`.
+- **FR-3**: A user logs in with e-mail + password and receives a JWT valid for 7 days. There is no refresh token.
+- **FR-4**: The **first registered user** of the platform becomes the global admin automatically.
+- **FR-5**: A banned user cannot log in (`403 Forbidden`). Tokens issued before the ban remain valid until expiry.
+- **FR-6**: There is no self-service password recovery. The global admin can reset any user's password.
+- **FR-7**: A logged-in user can retrieve their own profile (`GET /api/users/me`).
+
+## Global admin (full control)
+
+- **FR-8**: The global admin can list all users with e-mail, display name, ban status, admin status, creation date, and award count.
+- **FR-9**: The global admin can ban and unban any user.
+- **FR-10**: The global admin can reset any user's password by supplying a new password.
+- **FR-11**: The global admin can grant or revoke the global-admin flag on any user.
+- **FR-12**: The global admin cannot ban or demote themselves.
+- **FR-13**: The global admin can view, edit, and delete **any** award, bypassing owner checks.
+- **FR-14**: Non-admin users receive `403 Forbidden` on all admin endpoints.
+
+## Awards
+
+- **FR-15**: Any registered user can create multiple awards (title required, description optional). New awards start in `Draft`.
+- **FR-16**: Each award gets a unique 12-character URL-safe slug used in its share link; the platform has no public award listing (unlisted access only).
+- **FR-17**: `GET /api/awards/{slug}` returns the award with categories and nominees. Non-owners (except global admin) receive `404` while the award is in `Draft`.
+- **FR-18**: Only the owner (or global admin) can edit title/description, and only while the award is in `Draft`.
+- **FR-19**: Only the owner (or global admin) can delete an award, in any status. Deleting cascades to categories, nominees, votes, and removes uploaded images (best effort).
+- **FR-20**: The owner sees the share link and can copy it to invite voters.
+
+## Categories & nominees
+
+- **FR-21**: The owner can add, rename, reorder, and delete categories while the award is in `Draft`.
+- **FR-22**: The owner can add, edit, reorder, and delete nominees (name required; description optional) while the award is in `Draft`.
+- **FR-23**: The owner can upload an optional photo per nominee: jpg/png/webp only, max 2 MB, stored with a GUID filename.
+- **FR-24**: Once the award is opened, category/nominee structure is **locked**: all structure mutations return `409 Conflict`.
+- **FR-25**: Deleting a category cascades to its nominees and votes.
+
+## Opening & closing
+
+- **FR-26**: The owner opens a `Draft` award for voting. Opening requires at least 1 category and every category to have at least 2 nominees; otherwise `409 Conflict`.
+- **FR-27**: The owner closes an `Open` award. The lifecycle is strictly forward: `Draft → Open → Closed`. There is no reopen and no un-reveal.
+
+## Voting
+
+- **FR-28**: While the award is `Open`, any logged-in user with the link (including the owner) can cast **one vote per category**.
+- **FR-29**: A vote can be changed any number of times while the award is `Open` (upsert semantics per user per category).
+- **FR-30**: Votes are rejected with `409 Conflict` when the award is not `Open`; with `400 Bad Request` when the chosen nominee does not belong to the voted category.
+- **FR-31**: A user can retrieve their own votes for an award (`{categoryId: nomineeId}` map).
+- **FR-32**: Vote contents are never exposed to anyone except through revealed results (aggregate counts only).
+
+## Reveal & results
+
+- **FR-33**: The owner (or global admin) reveals a category **only** when the award is `Closed` and the category was not revealed before (`409 Conflict` otherwise).
+- **FR-34**: A category's results (per-nominee vote counts) are hidden (`403`) until revealed.
+- **FR-35**: After reveal, results show every nominee's vote count; **winners are all nominees with the maximum vote count** (ties produce multiple winners). If no votes were cast, the category has no winner.
+- **FR-36**: `GET /api/awards/{slug}/results` returns results for revealed categories only.
+- **FR-37**: Revealed results are permanently visible via the award link.
+
+## Voters panel (owner)
+
+- **FR-38**: While voting is open (and after), the owner (or global admin) can see **which users voted**: display name + number of categories voted — never the vote contents.
+- **FR-39**: The voters panel is owner-only (`403` for anyone else).
+
+## Images
+
+- **FR-40**: Nominee images are served publicly via `GET /uploads/{filename}` with the stored content type and `X-Content-Type-Options: nosniff`. Uploads replace the previous image (old file deleted, best effort).

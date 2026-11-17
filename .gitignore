@@ -1,0 +1,26 @@
+# .NET
+bin/
+obj/
+*.user
+*.sln.docstates
+
+# Node / Angular
+node_modules/
+dist/
+.angular/
+npm-debug.log*
+
+# SQLite / data
+*.db
+*.db-shm
+*.db-wal
+/data/
+
+# IDE
+.idea/
+.vs/
+.vscode/
+
+# OS
+.DS_Store
+Thumbs.db
