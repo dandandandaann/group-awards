@@ -1,0 +1,78 @@
+@if (loading()) {
+  <p>Carregando…</p>
+} @else if (unavailable()) {
+  <p>Este award não está disponível.</p>
+} @else if (award(); as a) {
+  <h1>{{ a.title }}</h1>
+  @if (a.description) {
+    <p class="muted">{{ a.description }}</p>
+  }
+
+  @if (a.status === 1) {
+    @if (saved()) {
+      <div class="banner">Voto salvo! Você pode alterá-lo até o fim da votação.</div>
+    }
+    @if (error()) {
+      <p class="error">{{ error() }}</p>
+    }
+  }
+
+  @for (category of a.categories; track category.id) {
+    <div class="category-card" data-testid="category-card">
+      <h2>{{ category.name }}</h2>
+
+      @if (a.status === 1) {
+        @for (nominee of category.nominees; track nominee.id) {
+          <label class="nominee-option">
+            <input type="radio" [name]="category.id" [value]="nominee.id"
+              [ngModel]="selection[category.id]"
+              (ngModelChange)="selection[category.id] = $event" />
+            @if (nominee.imageUrl) {
+              <img [src]="nominee.imageUrl" [alt]="nominee.name" />
+            }
+            <div>
+              <strong>{{ nominee.name }}</strong>
+              @if (nominee.description) {
+                <div class="muted">{{ nominee.description }}</div>
+              }
+            </div>
+          </label>
+        }
+        <button class="btn primary" (click)="saveVote(category.id)">Salvar voto</button>
+      } @else if (results().has(category.id)) {
+        @if (results().get(category.id); as result) {
+          @for (nominee of result.nominees; track nominee.id) {
+            <div class="nominee-option">
+              @if (nominee.imageUrl) {
+                <img [src]="nominee.imageUrl" [alt]="nominee.name" />
+              }
+              <div style="flex: 1">
+                <div>
+                  <strong [class.winner]="result.winnerIds.includes(nominee.id)">
+                    {{ nominee.name }}</strong>
+                  @if (result.winnerIds.includes(nominee.id)) {
+                    <span class="winner">🏆 Vencedor(es)</span>
+                  }
+                </div>
+                <div class="bar-track">
+                  <div class="bar-fill"
+                    [style.width.%]="(nominee.voteCount / maxVotes(result)) * 100"></div>
+                </div>
+                <div class="muted">{{ nominee.voteCount }} votos</div>
+              </div>
+            </div>
+          }
+          @if (result.winnerIds.length === 0) {
+            <p class="muted">Sem votos nesta categoria</p>
+          }
+        }
+      }
+    </div>
+  }
+
+  @if (a.status === 2 && a.categories.every(c => !c.revealedAt && !results().has(c.id))) {
+    <div class="banner">
+      Votação encerrada — aguardando revelação dos resultados
+    </div>
+  }
+}
