@@ -109,8 +109,10 @@ import {
     </div>
   `,
   host: {
-    // ESC works regardless of where focus is while the dialog is open.
+    // ESC and TAB work regardless of where focus is while the dialog is open
+    // (TAB is trapped to keep focus inside the aria-modal dialog, WCAG 2.1.2).
     '(document:keydown.escape)': 'resolve(false)',
+    '(document:keydown.tab)': 'onKeydown($any($event))',
   },
 })
 export class ConfirmDialog {
