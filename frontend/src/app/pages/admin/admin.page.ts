@@ -84,7 +84,7 @@ interface AdminUser {
     .badge::before { content: ''; width: 6px; height: 6px; border-radius: 50%;
       background: currentColor; }
     .badge[data-status='banned'] { color: var(--state-error); background: var(--state-error-bg); }
-    .badge[data-status='admin'] { color: var(--color-gold-deep); background: var(--color-paper); }
+    .badge[data-status='admin'] { color: var(--color-gold-ink); background: var(--color-paper); }
     .badge[data-status='active'] { color: var(--state-success); background: var(--state-success-bg); }
 
     .actions { display: flex; gap: var(--space-1); flex-wrap: wrap; }

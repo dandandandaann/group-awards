@@ -7,6 +7,10 @@ import { AuthService } from '../../core/auth.service';
 @Component({
   selector: 'app-vote-award',
   imports: [FormsModule, RouterLink],
+  // anyComponentStyle warning budget is 8 kB (angular.json): the shared
+  // envelope-liner / seal-crack / reveal primitives were extracted to
+  // styles.css; what remains here is genuinely page-specific craft
+  // (nominee radio cards, printed banners, vote bars) measured at 5.77 kB.
   templateUrl: './vote-award.page.html',
   styles: `
     .va-page {
@@ -62,44 +66,15 @@ import { AuthService } from '../../core/auth.service';
         10% 100%, 6% calc(100% - 4px), 3% 100%, 0 calc(100% - 6px));
     }
 
-    /* navy liner pattern, visible only at the fold under the content */
-    .va-envelope-liner {
-      position: absolute;
-      inset: auto 0 0 0;
-      height: 42%;
-      background:
-        repeating-linear-gradient(45deg,
-          rgba(52, 63, 99, 0.55) 0 10px,
-          rgba(27, 36, 64, 0.55) 10px 20px),
-        var(--color-navy);
-      opacity: 0;
-      pointer-events: none;
-    }
-
-    .va-envelope:has(.va-results-revealed) .va-envelope-liner { opacity: 1; }
-
-    /* wax seal has cracked — torn crimson edge across the card head */
-    .va-seal-crack {
-      position: absolute;
-      top: 0;
-      left: 0;
-      right: 0;
-      height: 3px;
-      background: linear-gradient(90deg,
-        var(--color-crimson-deep) 0 12%, transparent 12% 18%,
-        var(--color-crimson) 18% 34%, transparent 34% 40%,
-        var(--color-crimson-deep) 40% 62%, transparent 62% 68%,
-        var(--color-crimson) 68% 86%, transparent 86% 92%,
-        var(--color-crimson-deep) 92% 100%);
-      animation: va-crack-snap 420ms var(--ease-tension) both;
-    }
+    /* navy liner pattern lives in styles.css (.envelope-liner);
+       this card opens when its results are revealed */
 
     .va-envelope-head {
       display: flex;
       align-items: center;
       gap: var(--space-3);
       padding-bottom: var(--space-4);
-      border-bottom: 1px dashed #c9c2b2;
+      border-bottom: 1px dashed var(--color-paper-line-strong);
       margin-bottom: var(--space-4);
     }
 
@@ -110,7 +85,7 @@ import { AuthService } from '../../core/auth.service';
       color: var(--color-navy);
     }
 
-    .va-voted-tag { color: var(--color-gold-deep); white-space: nowrap; }
+    .va-voted-tag { color: var(--color-gold-ink); white-space: nowrap; }
 
     /* ---------- Wax seal stamp (category icon) ---------- */
     .va-wax-seal {
@@ -120,7 +95,7 @@ import { AuthService } from '../../core/auth.service';
       border-radius: 50%;
       display: grid;
       place-items: center;
-      background: radial-gradient(circle at 35% 30%, #c8434e, var(--color-crimson) 55%, var(--color-crimson-deep));
+      background: radial-gradient(circle at 35% 30%, var(--color-crimson-lift), var(--color-crimson) 55%, var(--color-crimson-deep));
       color: var(--color-paper-raised);
       box-shadow: var(--shadow-seal), inset 0 -3px 5px rgba(0, 0, 0, 0.25), inset 0 2px 4px rgba(255, 255, 255, 0.2);
     }
@@ -140,7 +115,7 @@ import { AuthService } from '../../core/auth.service';
       gap: var(--space-3);
       padding: var(--space-3);
       background: var(--color-paper);
-      border: 1px solid #ddd5c4;
+      border: 1px solid var(--color-paper-line);
       border-radius: var(--radius-md);
       cursor: pointer;
       transition: border-color var(--dur-fast) var(--ease-settle),
@@ -196,7 +171,7 @@ import { AuthService } from '../../core/auth.service';
       width: 1rem;
       height: 1rem;
       border-radius: 50%;
-      border: 1.5px solid #c9c2b2;
+      border: 1.5px solid var(--ink-faint);
     }
 
     .va-nominee-photo {
@@ -204,7 +179,7 @@ import { AuthService } from '../../core/auth.service';
       height: 48px;
       object-fit: cover;
       border-radius: var(--radius-sm);
-      border: 1px solid #ddd5c4;
+      border: 1px solid var(--color-paper-line);
       flex: none;
     }
 
@@ -224,20 +199,18 @@ import { AuthService } from '../../core/auth.service';
       gap: var(--space-3);
       padding: var(--space-3) var(--space-4);
       border-radius: var(--radius-md);
-      border: 1px solid #ddd5c4;
+      border: 1px solid var(--color-paper-line);
       background: var(--color-paper-raised);
       font-size: var(--text-sm);
     }
 
     .va-banner-auth {
-      border-left: 3px solid var(--color-navy);
       justify-content: space-between;
     }
 
     .va-banner-actions { display: flex; gap: var(--space-2); }
 
     .va-banner-saved {
-      border-left: 3px solid var(--state-success);
       background: var(--state-success-bg);
       color: var(--state-success);
       font-weight: 600;
@@ -251,7 +224,6 @@ import { AuthService } from '../../core/auth.service';
     }
 
     .va-banner-error {
-      border-left: 3px solid var(--state-error);
       background: var(--state-error-bg);
       color: var(--state-error);
       font-weight: 600;
@@ -259,76 +231,32 @@ import { AuthService } from '../../core/auth.service';
 
     .va-banner-waiting {
       justify-content: center;
-      border-left: 3px solid var(--color-gold);
       color: var(--ink-soft);
       letter-spacing: 0.04em;
     }
 
-    /* ---------- Results: the reveal ---------- */
+    /* ---------- Results: the reveal ----------
+       Orchestration (unfold, row rise, gold rise) lives in styles.css
+       (.reveal-unfold / .reveal-row / .reveal-gold). */
+
     .va-results {
       display: flex;
       flex-direction: column;
       gap: var(--space-3);
     }
 
-    /* THE REVEAL — orchestrated sequence on .va-results-revealed:
-       1) card unfolds (rotateX from the fold) with exponential settle,
-       2) result rows rise staggered from the fold,
-       3) winner names rise in gold. */
-
-    .va-results-revealed {
-      transform-origin: top center;
-      animation: va-unfold 640ms var(--ease-settle) 120ms both;
-    }
-
-    @keyframes va-unfold {
-      from {
-        opacity: 0;
-        transform: perspective(800px) rotateX(-14deg) translateY(14px) scale(0.97);
-      }
-      to {
-        opacity: 1;
-        transform: none;
-      }
-    }
-
-    .va-results-revealed .va-result-row {
-      animation: va-rise 480ms var(--ease-settle) both;
-      animation-delay: calc(420ms + var(--row-index, 0) * 90ms);
-    }
-
-    @keyframes va-rise {
-      from { opacity: 0; transform: translateY(10px); }
-      to { opacity: 1; transform: none; }
-    }
-
-    .va-results-revealed .va-winner-tag {
-      animation: va-gold-rise 560ms var(--ease-settle) both;
-      animation-delay: calc(520ms + var(--row-index, 0) * 90ms);
-    }
-
-    @keyframes va-gold-rise {
-      from { opacity: 0; transform: translateY(8px); }
-      to { opacity: 1; transform: none; }
-    }
-
-    /* results only re-animate when the reveal actually lands */
-    .va-results:not(.va-results-revealed) .va-result-row { animation: none; }
-
     .va-result-row {
       display: flex;
       align-items: center;
       gap: var(--space-3);
       padding: var(--space-3);
-      border: 1px solid #ddd5c4;
+      border: 1px solid var(--color-paper-line);
       border-radius: var(--radius-md);
       background: var(--color-paper);
     }
 
     .va-result-winner {
-      background: linear-gradient(180deg, var(--color-paper-raised), #f7efdb);
       border-color: var(--color-gold);
-      box-shadow: inset 3px 0 0 var(--color-gold), var(--shadow-paper);
     }
 
     .va-result-body { flex: 1; display: flex; flex-direction: column; gap: var(--space-1); min-width: 0; }
@@ -345,19 +273,7 @@ import { AuthService } from '../../core/auth.service';
     .va-result-winner .va-result-name {
       font-family: var(--font-display);
       font-size: var(--text-lg);
-      color: var(--color-gold-deep);
-    }
-
-    .va-winner-tag {
-      font-size: var(--text-xs);
-      font-weight: 600;
-      text-transform: uppercase;
-      letter-spacing: var(--tracking-caps);
-      color: var(--color-navy);
-      background: var(--color-gold);
-      padding: 0.15rem 0.55rem;
-      border-radius: 999px;
-      white-space: nowrap;
+      color: var(--color-gold-ink);
     }
 
     .va-bar-track {
@@ -392,15 +308,6 @@ import { AuthService } from '../../core/auth.service';
 
     .va-unavailable-text { margin: 0; font-size: var(--text-md); }
 
-    /* ---------- Reduced motion: everything appears, nothing animates ---------- */
-    @media (prefers-reduced-motion: reduce) {
-      .va-seal-crack,
-      .va-results-revealed,
-      .va-results-revealed .va-result-row,
-      .va-results-revealed .va-winner-tag {
-        animation: none !important;
-      }
-    }
   `,
 })
 export class VoteAwardPage implements OnInit {

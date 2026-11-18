@@ -46,10 +46,12 @@
 
     <!-- ---------- Categories: sealed envelopes ---------- -->
     @for (category of a.categories; track category.id) {
-      <article class="ma-envelope" data-testid="category-card">
+      <article class="ma-envelope" data-testid="category-card"
+        [class.envelope-opened]="!!category.revealedAt">
         @if (category.revealedAt) {
-          <div class="ma-seal-crack" aria-hidden="true"></div>
+          <div class="seal-crack" aria-hidden="true"></div>
         }
+        <div class="envelope-liner" aria-hidden="true"></div>
         <div class="ma-envelope-head">
           <h2>{{ category.name }}</h2>
           @if (category.revealedAt) {
@@ -80,6 +82,7 @@
                   <label class="btn btn-ghost ma-btn-sm">
                     Enviar foto
                     <input type="file" accept="image/jpeg,image/png,image/webp" hidden
+                      aria-label="Foto (opcional)"
                       (change)="uploadImage(nominee, $event)" />
                   </label>
                   <button class="btn btn-ghost ma-btn-sm" (click)="editNominee(nominee)">Editar</button>
@@ -107,11 +110,11 @@
         } @else if (category.revealedAt) {
           <div
             class="ma-reveal-block"
-            [class.ma-reveal-anim]="justRevealedId() === category.id"
+            [class.reveal-unfold]="justRevealedId() === category.id"
           >
             @if (winnerNames(category.id); as names) {
-              <div class="ma-winner" [style.--row-index]="category.nominees.length">
-                <span class="ma-winner-tag">Vencedor</span>
+              <div class="ma-winner winner-gold reveal-gold" [style.--row-index]="category.nominees.length">
+                <span class="winner-tag">Vencedor</span>
                 <span class="ma-winner-name">{{ names }}</span>
               </div>
             }

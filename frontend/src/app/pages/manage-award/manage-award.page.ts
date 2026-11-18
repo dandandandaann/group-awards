@@ -7,6 +7,9 @@ import { ConfirmDialog } from '../../shared/confirm-dialog';
 @Component({
   selector: 'app-manage-award',
   imports: [FormsModule],
+  // Note: shared envelope/reveal primitives live in styles.css; this
+  // component keeps only owner-console-specific styles (now under the
+  // 4 kB anyComponentStyle budget).
   templateUrl: './manage-award.page.html',
   styles: `
     .ma-page { max-width: 46rem; margin: 0 auto; padding: var(--space-7) var(--space-5); }
@@ -33,8 +36,7 @@ import { ConfirmDialog } from '../../shared/confirm-dialog';
       display: flex; align-items: center; gap: var(--space-3);
       flex-wrap: wrap;
       background: var(--color-paper-raised);
-      border: 1px solid #ddd5c4;
-      border-left: 3px solid var(--color-gold);
+      border: 1px solid var(--color-gold);
       border-radius: var(--radius-md);
       box-shadow: var(--shadow-paper);
       padding: var(--space-3) var(--space-4);
@@ -45,7 +47,7 @@ import { ConfirmDialog } from '../../shared/confirm-dialog';
       font-size: var(--text-sm); color: var(--ink-soft);
       word-break: break-all;
     }
-    .ma-copied { color: var(--color-gold-deep); font-weight: 600; font-size: var(--text-sm); }
+    .ma-copied { color: var(--color-gold-ink); font-weight: 600; font-size: var(--text-sm); }
 
     .ma-error {
       background: var(--state-error-bg);
@@ -60,7 +62,7 @@ import { ConfirmDialog } from '../../shared/confirm-dialog';
     .ma-envelope {
       position: relative;
       background: var(--color-paper-raised);
-      border: 1px solid #ddd5c4;
+      border: 1px solid var(--color-paper-line);
       border-radius: var(--radius-lg);
       box-shadow: var(--shadow-paper);
       padding: var(--space-5);
@@ -68,45 +70,15 @@ import { ConfirmDialog } from '../../shared/confirm-dialog';
       overflow: hidden;
     }
 
-    .ma-envelope:has(.ma-reveal-block) .ma-envelope-liner { opacity: 1; }
+    /* navy liner pattern lives in styles.css (.envelope-liner);
+       this card opens when its category is revealed */
 
-    .ma-envelope-liner {
-      position: absolute;
-      inset: auto 0 0 0;
-      height: 42%;
-      background:
-        repeating-linear-gradient(45deg,
-          rgba(52, 63, 99, 0.55) 0 10px,
-          rgba(27, 36, 64, 0.55) 10px 20px),
-        var(--color-navy);
-      opacity: 0;
-      pointer-events: none;
-    }
-
-    /* wax seal has cracked — torn crimson edge across the card head */
-    .ma-seal-crack {
-      position: absolute;
-      top: 0; left: 0; right: 0;
-      height: 3px;
-      background: linear-gradient(90deg,
-        var(--color-crimson-deep) 0 12%, transparent 12% 18%,
-        var(--color-crimson) 18% 34%, transparent 34% 40%,
-        var(--color-crimson-deep) 40% 62%, transparent 62% 68%,
-        var(--color-crimson) 68% 86%, transparent 86% 92%,
-        var(--color-crimson-deep) 92% 100%);
-      animation: ma-crack-snap 420ms var(--ease-tension) both;
-    }
-
-    @keyframes ma-crack-snap {
-      0% { transform: scaleX(0.3); opacity: 0; }
-      55% { transform: scaleX(1.04); opacity: 1; }
-      100% { transform: scaleX(1); opacity: 1; }
-    }
+    /* wax seal has cracked — torn crimson edge lives in styles.css (.seal-crack) */
 
     .ma-envelope-head {
       display: flex; align-items: center; gap: var(--space-3);
       padding-bottom: var(--space-3);
-      border-bottom: 1px dashed #c9c2b2;
+      border-bottom: 1px dashed var(--color-paper-line-strong);
       margin-bottom: var(--space-4);
     }
     .ma-envelope-head h2 {
@@ -122,7 +94,7 @@ import { ConfirmDialog } from '../../shared/confirm-dialog';
     .ma-nominee-row {
       display: flex; align-items: center; gap: var(--space-3);
       padding: var(--space-2) var(--space-3);
-      border: 1px solid #e3dccb;
+      border: 1px solid var(--color-paper-line-faint);
       border-radius: var(--radius-md);
       background: var(--color-paper);
     }
@@ -130,7 +102,7 @@ import { ConfirmDialog } from '../../shared/confirm-dialog';
       width: 44px; height: 44px;
       object-fit: cover;
       border-radius: var(--radius-sm);
-      border: 1px solid #ddd5c4;
+      border: 1px solid var(--color-paper-line);
     }
     .ma-nominee-body { flex: 1; min-width: 0; }
     .ma-nominee-name { color: var(--ink); font-size: var(--text-md); }
@@ -154,96 +126,47 @@ import { ConfirmDialog } from '../../shared/confirm-dialog';
     }
     .ma-new-form .input, .ma-new-form .textarea { flex: 1; min-width: 10rem; }
 
-    /* ---------- Reveal: the wax-seal action ---------- */
+    /* ---------- Reveal: the wax-seal action ----------
+       Orchestration (unfold, row rise, gold rise) lives in styles.css
+       (.reveal-unfold / .reveal-row / .reveal-gold). ---------- */
     .ma-seal-btn { position: relative; }
+
     .ma-seal-btn::before {
       content: '';
       width: 0.9rem; height: 0.9rem;
       border-radius: 50%;
-      background: radial-gradient(circle at 38% 32%, #cf4650, #f4efe6 55%, #e6ddd0);
+      background: radial-gradient(circle at 38% 32%, var(--color-crimson-lift), var(--color-paper) 55%, var(--color-seal-porcelain));
       box-shadow: inset 0 -1px 2px rgba(0, 0, 0, 0.2);
     }
 
     /* ---------- Revealed winner display (Phase 4 grammar) ---------- */
     .ma-reveal-block { position: relative; }
 
-    .ma-reveal-anim {
-      transform-origin: top center;
-      animation: ma-unfold 640ms var(--ease-settle) 120ms both;
-    }
-    @keyframes ma-unfold {
-      from {
-        opacity: 0;
-        transform: perspective(800px) rotateX(-14deg) translateY(14px) scale(0.97);
-      }
-      to { opacity: 1; transform: none; }
-    }
-
-    .ma-reveal-anim .ma-nominee-row {
-      animation: ma-rise 480ms var(--ease-settle) both;
-      animation-delay: calc(420ms + var(--row-index, 0) * 90ms);
-    }
-    @keyframes ma-rise {
-      from { opacity: 0; transform: translateY(10px); }
-      to { opacity: 1; transform: none; }
-    }
-
-    .ma-reveal-anim .ma-winner {
-      animation: ma-gold-rise 560ms var(--ease-settle) both;
-      animation-delay: calc(520ms + var(--row-index, 0) * 90ms);
-    }
-    @keyframes ma-gold-rise {
-      from { opacity: 0; transform: translateY(8px); }
-      to { opacity: 1; transform: none; }
-    }
-
     .ma-revealed-tag {
       font-size: var(--text-xs);
       font-weight: 600;
       text-transform: uppercase;
       letter-spacing: var(--tracking-caps);
-      color: var(--color-gold-deep);
+      color: var(--color-gold-ink);
     }
 
     .ma-winner {
       display: flex; align-items: center; gap: var(--space-3);
       margin-top: var(--space-3);
       padding: var(--space-3) var(--space-4);
-      background: linear-gradient(180deg, var(--color-paper-raised), #f7efdb);
       border: 1px solid var(--color-gold);
       border-radius: var(--radius-md);
-      box-shadow: inset 3px 0 0 var(--color-gold), var(--shadow-paper);
-    }
-    .ma-winner-tag {
-      font-size: var(--text-xs);
-      font-weight: 600;
-      text-transform: uppercase;
-      letter-spacing: var(--tracking-caps);
-      color: var(--color-navy);
-      background: var(--color-gold);
-      padding: 0.15rem 0.55rem;
-      border-radius: 999px;
-      white-space: nowrap;
     }
     .ma-winner-name {
       font-family: var(--font-display);
       font-size: var(--text-lg);
-      color: var(--color-gold-deep);
+      color: var(--color-gold-ink);
     }
 
     /* ---------- Voters panel ---------- */
     .ma-voters-note { color: var(--ink-soft); font-style: italic; margin: 0; }
     .ma-voter-count { color: var(--ink-soft); font-size: var(--text-xs); }
 
-    /* ---------- Reduced motion: everything appears, nothing animates ---------- */
-    @media (prefers-reduced-motion: reduce) {
-      .ma-seal-crack,
-      .ma-reveal-anim,
-      .ma-reveal-anim .ma-nominee-row,
-      .ma-reveal-anim .ma-winner {
-        animation: none !important;
-      }
-    }
   `,
 })
 export class ManageAwardPage implements OnInit {

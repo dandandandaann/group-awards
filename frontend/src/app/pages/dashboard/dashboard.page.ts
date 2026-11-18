@@ -86,7 +86,7 @@ const StatusKeys: Record<number, string> = {
     .envelope {
       position: relative;
       background: var(--color-paper-raised);
-      border: 1px solid #ddd5c4;
+      border: 1px solid var(--color-paper-line);
       border-radius: var(--radius-lg);
       box-shadow: var(--shadow-paper);
       padding: var(--space-5);
@@ -124,7 +124,7 @@ const StatusKeys: Record<number, string> = {
       right: 0;
       height: 1.5rem;
       background: var(--color-paper-raised);
-      border-bottom: 1px solid #ddd5c4;
+      border-bottom: 1px solid var(--color-paper-line);
       clip-path: polygon(0 0, 100% 0, 100% 55%, 50% 100%, 0 55%);
     }
 

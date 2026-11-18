@@ -20,7 +20,7 @@
   width: 1.75rem;
   height: 1.75rem;
   border-radius: 50%;
-  background: radial-gradient(circle at 38% 32%, #cf4650, var(--color-crimson) 55%, var(--color-crimson-deep));
+  background: radial-gradient(circle at 38% 32%, var(--color-crimson-lift), var(--color-crimson) 55%, var(--color-crimson-deep));
   box-shadow: var(--shadow-seal);
   position: relative;
   opacity: 0;

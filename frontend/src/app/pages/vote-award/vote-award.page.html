@@ -50,11 +50,12 @@
 
     <section class="va-envelope-shelf">
       @for (category of a.categories; track category.id) {
-        <article class="card va-envelope" data-testid="category-card">
+        <article class="card va-envelope" data-testid="category-card"
+          [class.envelope-opened]="a.status === 2 && results().has(category.id)">
           @if (a.status === 2 && results().has(category.id)) {
-            <div class="va-seal-crack" aria-hidden="true"></div>
+            <div class="seal-crack" aria-hidden="true"></div>
           }
-          <div class="va-envelope-liner" aria-hidden="true"></div>
+          <div class="envelope-liner" aria-hidden="true"></div>
 
           <div class="va-envelope-head">
             <span class="va-wax-seal" aria-hidden="true">
@@ -98,12 +99,13 @@
               <button class="btn btn-primary va-save-btn" (click)="saveVote(category.id)">Salvar voto</button>
             </div>
           } @else if (results().get(category.id); as result) {
-            <div class="va-results" [class.va-results-revealed]="results().has(category.id)">
+            <div class="va-results" [class.reveal-unfold]="results().has(category.id)">
               @for (nominee of result.nominees; track nominee.id; let rowIndex = $index) {
                 <div
-                  class="va-result-row"
+                  class="va-result-row reveal-row"
                   [style.--row-index]="rowIndex"
-                  [class.va-result-winner]="result.winnerIds.includes(nominee.id)">
+                  [class.va-result-winner]="result.winnerIds.includes(nominee.id)"
+                  [class.winner-gold]="result.winnerIds.includes(nominee.id)">
                   @if (nominee.imageUrl) {
                     <img class="va-nominee-photo" [src]="nominee.imageUrl" [alt]="nominee.name" />
                   }
@@ -111,7 +113,7 @@
                     <div class="va-result-line">
                       <strong class="va-result-name">{{ nominee.name }}</strong>
                       @if (result.winnerIds.includes(nominee.id)) {
-                        <span class="va-winner-tag">Vencedor(es)</span>
+                        <span class="winner-tag">Vencedor(es)</span>
                       }
                     </div>
                     <div class="va-bar-track">

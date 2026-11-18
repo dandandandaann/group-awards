@@ -33,7 +33,7 @@ import { ApiService } from '../../core/api.service';
       margin: var(--space-7) auto;
       padding: var(--space-6);
       background: var(--color-paper-raised);
-      border: 1px solid #ddd5c4;
+      border: 1px solid var(--color-paper-line);
       border-radius: var(--radius-lg);
       box-shadow: var(--shadow-lifted);
     }
