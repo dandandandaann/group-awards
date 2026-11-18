@@ -1,4 +1,4 @@
-import { Component, OnInit, signal } from '@angular/core';
+import { Component, OnDestroy, OnInit, signal } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { ApiService, AwardDetail, CategoryResult } from '../../core/api.service';
@@ -315,7 +315,7 @@ import { AuthService } from '../../core/auth.service';
 
   `,
 })
-export class VoteAwardPage implements OnInit {
+export class VoteAwardPage implements OnInit, OnDestroy {
   award = signal<AwardDetail | null>(null);
   results = signal<Map<string, CategoryResult>>(new Map());
   myVotes = signal<Record<string, string>>({});
@@ -329,6 +329,7 @@ export class VoteAwardPage implements OnInit {
   private inFlight = new Map<string, string>();
   /** categoryId → nomineeId desired while a PUT is in flight. */
   private pending = new Map<string, string>();
+  private savedTimer: ReturnType<typeof setTimeout> | null = null;
   private slug = '';
 
   constructor(private api: ApiService, private route: ActivatedRoute, private auth: AuthService) {}
@@ -351,11 +352,17 @@ export class VoteAwardPage implements OnInit {
     });
   }
 
+  ngOnDestroy(): void {
+    if (this.savedTimer !== null) {
+      clearTimeout(this.savedTimer);
+    }
+  }
+
   private loadMyVotes(slug: string): void {
     this.api.myVotes(slug).subscribe({
       next: (res) => {
         this.myVotes.set(res.votes);
-        this.selection.set({ ...res.votes });
+        this.selection.update((s) => ({ ...s, ...res.votes }));
       },
     });
   }
@@ -396,11 +403,18 @@ export class VoteAwardPage implements OnInit {
         }
         this.saved.set(true);
         this.error.set('');
-        setTimeout(() => this.saved.set(false), 2000);
+        this.savedTimer = setTimeout(() => this.saved.set(false), 2000);
       },
       error: (err) => {
         this.inFlight.delete(categoryId);
+        const queued = this.pending.get(categoryId);
         this.pending.delete(categoryId);
+        if (queued) {
+          // the user's latest click must still be sent; its own failure
+          // (e.g. 409 "Votação encerrada.") surfaces via the normal path
+          this.sendVote(categoryId, queued);
+          return;
+        }
         if (err.status === 409) {
           this.error.set(err.error?.error ?? 'Votação encerrada.');
         } else {

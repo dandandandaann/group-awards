@@ -121,6 +121,24 @@ describe('VoteAwardPage', () => {
     expect(banner?.textContent).toContain('Votação encerrada.');
   });
 
+  it('retries the queued selection when an in-flight PUT fails', () => {
+    component.vote('c1', 'n1');
+    component.vote('c1', 'n2'); // queued while first PUT is in flight
+
+    const first = http.expectOne('/api/categories/c1/vote');
+    expect(first.request.body).toEqual({ nomineeId: 'n1' });
+    first.flush({ error: 'boom' }, { status: 500, statusText: 'Server Error' });
+
+    // queued click is retried instead of being discarded
+    const retry = http.expectOne('/api/categories/c1/vote');
+    expect(retry.request.body).toEqual({ nomineeId: 'n2' });
+    retry.flush(null);
+
+    expect(component.selection()['c1']).toBe('n2');
+    expect(component.myVotes()['c1']).toBe('n2');
+    expect(component.error()).toBe('');
+  });
+
   it('does not render a save button', () => {
     fixture.detectChanges();
     const saveButton = fixture.nativeElement.querySelector('.va-save-btn');
