@@ -8,7 +8,7 @@ Angular SPA. All user-facing text in **pt-BR**. This table is the canonical stri
 |-------|------|--------|
 | `/login` | Login ("Entrar") | anonymous |
 | `/registrar` | Registration ("Criar conta") | anonymous |
-| `/` | Dashboard "Meus Awards" — list of owned awards + "Criar award" | logged in |
+| `/` | Dashboard "Meus Awards" — list of owned awards + awards the user voted in + "Criar award" | logged in |
 | `/awards/novo` | Create award form (título, descrição) | logged in |
 | `/awards/:slug/gerenciar` | Award management (owner): structure CRUD, photo upload, open/close, voters panel, reveal per category, share-link copy box | owner/admin |
 | `/awards/:slug` | Voting & results (voter): vote per category, edit while open, results with counts after reveal | logged in |
@@ -31,6 +31,8 @@ Shell header: app name "Group Awards" + "Sair" (logout) when logged in.
 | auth.registerTitle | Criar conta |
 | dashboard.title | Meus Awards |
 | dashboard.createAward | Criar award |
+| dashboard.votedTitle | Awards que você votou |
+| dashboard.votedMeta | {voted} de {total} categorias votadas |
 | award.newTitle | Novo award |
 | award.title | Título |
 | award.description | Descrição |

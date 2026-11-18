@@ -12,6 +12,17 @@ export interface Award {
   categoryCount: number;
 }
 
+export interface VotedAward {
+  id: string;
+  ownerId: string;
+  slug: string;
+  title: string;
+  description: string | null;
+  status: number; // 0 Draft, 1 Open, 2 Closed
+  votedCategoryCount: number;
+  categoryCount: number;
+}
+
 export interface Category {
   id: string;
   name: string;
@@ -70,6 +81,10 @@ export class ApiService {
 
   myAwards(): Observable<Award[]> {
     return this.http.get<Award[]>('/api/awards/mine');
+  }
+
+  votedAwards(): Observable<VotedAward[]> {
+    return this.http.get<VotedAward[]>('/api/awards/voted');
   }
 
   getAwardBySlug(slug: string): Observable<AwardDetail> {

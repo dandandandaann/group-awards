@@ -48,6 +48,32 @@ public class AwardsController(GroupAwardsDbContext db, ImageStorageService image
         return Ok(awards.Select(a => a.ToDto()));
     }
 
+    /// <summary>Awards the current user has voted in (≥1 vote), any status (FR-41).</summary>
+    [HttpGet("voted")]
+    public async Task<ActionResult<IEnumerable<VotedAwardDto>>> Voted()
+    {
+        var userId = AccessControlService.GetUserId(User);
+
+        // One vote per user per category (unique index), so count == distinct categories voted.
+        var voteCounts = await db.Votes
+            .Where(v => v.VoterId == userId)
+            .Join(db.Categories, v => v.CategoryId, c => c.Id, (v, c) => c.AwardId)
+            .GroupBy(awardId => awardId)
+            .Select(g => new { AwardId = g.Key, VotedCategoryCount = g.Count() })
+            .ToDictionaryAsync(x => x.AwardId, x => x.VotedCategoryCount);
+
+        var awardIds = voteCounts.Keys.ToList();
+        var awards = await db.Awards
+            .Where(a => awardIds.Contains(a.Id))
+            .Include(a => a.Categories)
+            .OrderByDescending(a => a.CreatedAt)
+            .ToListAsync();
+
+        return Ok(awards.Select(a => new VotedAwardDto(
+            a.Id, a.OwnerId, a.Slug, a.Title, a.Description, a.Status,
+            voteCounts.GetValueOrDefault(a.Id), a.Categories.Count)));
+    }
+
     /// <summary>Public read by slug; Draft hidden from non-owners (FR-16, FR-17).</summary>
     [AllowAnonymous]
     [HttpGet("{slug}")]

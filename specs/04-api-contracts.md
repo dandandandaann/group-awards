@@ -21,6 +21,7 @@ All JSON under `/api`. JWT bearer auth; `[Authorize]` unless marked anonymous. O
 |--------|-------|-------|---------|--------|
 | POST | `/api/awards` | any user | 201 award (Draft) | 400 |
 | GET | `/api/awards/mine` | owner's awards + category counts | 200 list | 401 |
+| GET | `/api/awards/voted` | awards where current user has ≥1 vote (any status) | 200 `[{id, slug, title, status, votedCategoryCount, categoryCount}]` | 401 |
 | GET | `/api/awards/{slug}` | owner/admin: any status; others: non-Draft only | 200 award + categories + nominees (no results) | 404 (Draft or unknown, non-owner) |
 | PUT | `/api/awards/{id}` | owner/admin, Draft only | 200 | 403; 409 not Draft |
 | DELETE | `/api/awards/{id}` | owner/admin, any status | 204 | 403 |

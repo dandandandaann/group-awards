@@ -228,7 +228,7 @@ Paper edges with two signatures:
 - Admin page overlays its own compact square-ish variant (4px radius): `banned` (error), `admin` (gold-ink on paper), `active` (success).
 
 ### Status Badges & Envelope Shelf Rows (dashboard)
-- `.envelope` rows: paper card + navy liner strip at top (`repeating-linear-gradient(±45deg)` navy pattern) + clipped flap + centered wax seal dot that reads status: crimson when sealed (draft/closed), gold foil when open. Hover lifts the row. "Gerenciar" (ghost) + "Ver" (secondary) actions right.
+- `.envelope` rows: paper card + navy liner strip at top (`repeating-linear-gradient(±45deg)` navy pattern) + clipped flap + centered wax seal dot that reads status: crimson when sealed (draft/closed), gold foil when open. Hover lifts the row. "Gerenciar" (ghost) + "Ver" (secondary) actions right. The "Awards que você votou" section below reuses the same envelope row without owner actions ("Ver" only) plus an ink-soft meta line of categories voted.
 
 ### The Owner Console (manage page)
 Call-sheet header (display title + description + status badge + primary open/close action), gold-bordered share-link copy box ("Link de votação" + Copiar/Copiado!), per-category envelope articles with head actions (Editar / btn-danger Excluir), nominee roster rows with photo upload (Enviar foto label wrapping a hidden file input), inline add forms, and a single primary "Revelar" button per concealed category. Revealed categories show the gold winner block: `.winner-gold` (gradient paper→gold-tint, gold border, 3px gold inset stroke) + `.winner-tag` pill + reveal-gold motion. "Quem votou" panel uses `.list` with per-voter category counts.

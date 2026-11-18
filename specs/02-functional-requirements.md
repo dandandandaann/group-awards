@@ -65,6 +65,10 @@ Identifiers are stable; new requirements are appended, never renumbered.
 - **FR-38**: While voting is open (and after), the owner (or global admin) can see **which users voted**: display name + number of categories voted — never the vote contents.
 - **FR-39**: The voters panel is owner-only (`403` for anyone else).
 
+## Dashboard
+
+- **FR-41**: The dashboard shows, alongside the user's owned awards, every award the current user has voted in (≥1 vote), with per-award counts of categories voted vs. total categories.
+
 ## Images
 
 - **FR-40**: Nominee images are served publicly via `GET /uploads/{filename}` with the stored content type and `X-Content-Type-Options: nosniff`. Uploads replace the previous image (old file deleted, best effort).

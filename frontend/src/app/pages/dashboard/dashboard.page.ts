@@ -1,6 +1,6 @@
 import { Component, OnInit, signal } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
-import { ApiService, Award } from '../../core/api.service';
+import { ApiService, Award, VotedAward } from '../../core/api.service';
 
 const StatusLabels: Record<number, string> = {
   0: 'Rascunho',
@@ -56,6 +56,31 @@ const StatusKeys: Record<number, string> = {
             </li>
           }
         </ul>
+      }
+
+      @if (votedAwards().length > 0) {
+        <div class="voted-section">
+          <span class="caps-label">Sua cédula</span>
+          <h2>Awards que você votou</h2>
+          <ul class="award-shelf">
+            @for (award of votedAwards(); track award.id) {
+              <li class="envelope" [attr.data-status]="statusKey(award.status)">
+                <div class="envelope-liner envelope-liner--throat" aria-hidden="true"></div>
+                <div class="envelope-flap" aria-hidden="true"></div>
+                <div class="envelope-body">
+                  <div class="envelope-info">
+                    <strong class="envelope-title">{{ award.title }}</strong>
+                    <span class="badge" [attr.data-status]="statusKey(award.status)">{{ statusLabel(award.status) }}</span>
+                    <span class="voted-meta">{{ award.votedCategoryCount }} de {{ award.categoryCount }} categorias votadas</span>
+                  </div>
+                  <div class="actions">
+                    <a class="btn btn-secondary" [routerLink]="['/awards', award.slug]">Ver</a>
+                  </div>
+                </div>
+              </li>
+            }
+          </ul>
+        </div>
       }
     </section>
   `,
@@ -177,6 +202,15 @@ const StatusKeys: Record<number, string> = {
 
     .loading-text { margin: 0; }
 
+    .voted-section { margin-top: var(--space-7); }
+    .voted-section .caps-label { display: block; margin-bottom: var(--space-1); }
+    .voted-section h2 { margin: 0 0 var(--space-5); }
+
+    .voted-meta {
+      font-size: var(--text-sm);
+      color: var(--ink-soft);
+    }
+
     .empty-state p { margin: 0; }
 
     @media (max-width: 34rem) {
@@ -187,6 +221,7 @@ const StatusKeys: Record<number, string> = {
 })
 export class DashboardPage implements OnInit {
   awards = signal<Award[]>([]);
+  votedAwards = signal<VotedAward[]>([]);
   loading = signal(true);
 
   constructor(private api: ApiService, private router: Router) {}
@@ -198,6 +233,11 @@ export class DashboardPage implements OnInit {
         this.loading.set(false);
       },
       error: () => this.loading.set(false),
+    });
+    // Voted section is supplementary: on failure it stays empty, never breaks the owned shelf.
+    this.api.votedAwards().subscribe({
+      next: (voted) => this.votedAwards.set(voted),
+      error: () => this.votedAwards.set([]),
     });
   }
 

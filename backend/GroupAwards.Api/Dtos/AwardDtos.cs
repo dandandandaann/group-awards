@@ -7,6 +7,8 @@ public record CreateAwardRequest(string Title, string? Description);
 public record UpdateAwardRequest(string Title, string? Description);
 public record AwardDto(Guid Id, Guid OwnerId, string Slug, string Title, string? Description,
     AwardStatus Status, int CategoryCount);
+public record VotedAwardDto(Guid Id, Guid OwnerId, string Slug, string Title, string? Description,
+    AwardStatus Status, int VotedCategoryCount, int CategoryCount);
 public record AwardDetailDto(Guid Id, Guid OwnerId, string Slug, string Title, string? Description,
     AwardStatus Status, List<CategoryDto> Categories);
 public record CategoryDto(Guid Id, string Name, int DisplayOrder, DateTime? RevealedAt,
