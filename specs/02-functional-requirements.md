@@ -46,8 +46,8 @@ Identifiers are stable; new requirements are appended, never renumbered.
 
 ## Voting
 
-- **FR-28**: While the award is `Open`, any logged-in user with the link (including the owner) can cast **one vote per category**.
-- **FR-29**: A vote can be changed any number of times while the award is `Open` (upsert semantics per user per category).
+- **FR-28**: While the award is `Open`, any logged-in user with the link (including the owner) can cast **one vote per category**. The UI commits each vote on selection (optimistic update + immediate per-category PUT upsert) — no separate save step.
+- **FR-29**: A vote can be changed any number of times while the award is `Open` (upsert semantics per user per category). The UI commits each change on click; rapid re-selections converge to the last click.
 - **FR-30**: Votes are rejected with `409 Conflict` when the award is not `Open`; with `400 Bad Request` when the chosen nominee does not belong to the voted category.
 - **FR-31**: A user can retrieve their own votes for an award (`{categoryId: nomineeId}` map).
 - **FR-32**: Vote contents are never exposed to anyone except through revealed results (aggregate counts only).

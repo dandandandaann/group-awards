@@ -82,7 +82,7 @@
                     [name]="category.id"
                     [value]="nominee.id"
                     [ngModel]="selection()[category.id]"
-                    (ngModelChange)="setSelection(category.id, $event)" />
+                    (ngModelChange)="vote(category.id, $event)" />
                   @if (nominee.imageUrl) {
                     <img class="va-nominee-photo" [src]="nominee.imageUrl" [alt]="nominee.name" />
                   }
@@ -94,7 +94,6 @@
                   </span>
                 </label>
               }
-              <button class="btn btn-primary va-save-btn" (click)="saveVote(category.id)">Salvar voto</button>
             </div>
           } @else if (results().get(category.id); as result) {
             <div class="va-results" [class.reveal-unfold]="results().has(category.id)">

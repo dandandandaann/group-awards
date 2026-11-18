@@ -190,8 +190,6 @@ import { AuthService } from '../../core/auth.service';
 
     .va-nominee-desc { color: var(--ink-soft); font-size: var(--text-sm); }
 
-    .va-save-btn { align-self: flex-start; margin-top: var(--space-3); }
-
     /* ---------- Banners: printed notices ---------- */
     .va-banner {
       display: flex;
@@ -327,17 +325,23 @@ export class VoteAwardPage implements OnInit {
   error = signal('');
   saved = signal(false);
 
+  /** categoryId → nomineeId currently being sent (latest-wins queue). */
+  private inFlight = new Map<string, string>();
+  /** categoryId → nomineeId desired while a PUT is in flight. */
+  private pending = new Map<string, string>();
+  private slug = '';
+
   constructor(private api: ApiService, private route: ActivatedRoute, private auth: AuthService) {}
 
   ngOnInit(): void {
-    const slug = this.route.snapshot.paramMap.get('slug') ?? '';
-    this.api.getAwardBySlug(slug).subscribe({
+    this.slug = this.route.snapshot.paramMap.get('slug') ?? '';
+    this.api.getAwardBySlug(this.slug).subscribe({
       next: (award) => {
         this.award.set(award);
         if (this.auth.currentUser()) {
-          this.loadMyVotes(slug);
+          this.loadMyVotes(this.slug);
         }
-        this.loadResults(slug);
+        this.loadResults(this.slug);
         this.loading.set(false);
       },
       error: () => {
@@ -368,20 +372,62 @@ export class VoteAwardPage implements OnInit {
     });
   }
 
-  setSelection(categoryId: string, nomineeId: string): void {
+  /** Instant voting: optimistic update + immediate per-category upsert (latest-wins). */
+  vote(categoryId: string, nomineeId: string): void {
     this.selection.update((s) => ({ ...s, [categoryId]: nomineeId }));
+    if (this.inFlight.has(categoryId)) {
+      this.pending.set(categoryId, nomineeId);
+      return;
+    }
+    this.sendVote(categoryId, nomineeId);
   }
 
-  saveVote(categoryId: string): void {
-    const nomineeId = this.selection()[categoryId];
-    if (!nomineeId) return;
+  private sendVote(categoryId: string, nomineeId: string): void {
+    this.inFlight.set(categoryId, nomineeId);
     this.api.vote(categoryId, nomineeId).subscribe({
       next: () => {
+        this.inFlight.delete(categoryId);
+        this.myVotes.update((v) => ({ ...v, [categoryId]: nomineeId }));
+        const next = this.pending.get(categoryId);
+        this.pending.delete(categoryId);
+        if (next && next !== nomineeId) {
+          this.sendVote(categoryId, next);
+          return;
+        }
         this.saved.set(true);
         this.error.set('');
         setTimeout(() => this.saved.set(false), 2000);
       },
-      error: (err) => this.error.set(err.error?.error ?? 'Não foi possível salvar o voto.'),
+      error: (err) => {
+        this.inFlight.delete(categoryId);
+        this.pending.delete(categoryId);
+        if (err.status === 409) {
+          this.error.set(err.error?.error ?? 'Votação encerrada.');
+        } else {
+          this.error.set(err.error?.error ?? 'Não foi possível salvar o voto.');
+        }
+        // revert the optimistic selection to the last confirmed vote
+        this.selection.update((s) => {
+          const reverted = { ...s };
+          const confirmed = this.myVotes()[categoryId];
+          if (confirmed) {
+            reverted[categoryId] = confirmed;
+          } else {
+            delete reverted[categoryId];
+          }
+          return reverted;
+        });
+        // re-fetch so the page morphs to closed/results if truly closed
+        this.api.getAwardBySlug(this.slug).subscribe({
+          next: (award) => {
+            this.award.set(award);
+            if (this.auth.currentUser()) {
+              this.loadMyVotes(this.slug);
+            }
+            this.loadResults(this.slug);
+          },
+        });
+      },
     });
   }
 

@@ -52,9 +52,7 @@ Shell header: app name "Group Awards" + "Sair" (logout) when logged in.
 | nominee.description | Descrição |
 | nominee.photo | Foto (opcional) |
 | nominee.upload | Enviar foto |
-| voting.vote | Salvar voto |
 | voting.voteSaved | Voto salvo! |
-| voting.editVote | Editar voto |
 | voting.closed | Votação encerrada |
 | voting.waitingReveal | Aguardando revelação dos resultados |
 | voting.unavailable | Este award não está disponível |
@@ -80,7 +78,7 @@ Shell header: app name "Group Awards" + "Sair" (logout) when logged in.
 
 ## UX rules
 
-- Voting view shows one card per category; radio-select among nominees; current vote pre-selected from `my-votes`.
+- Voting view shows one card per category; radio-select among nominees; current vote pre-selected from `my-votes`. Voting commits immediately on selection: the UI updates optimistically and a per-category PUT upsert (`PUT /api/categories/{categoryId}/vote`) fires right away — there is no save button. Confirmation = transient "Voto salvo!" banner (`role="status"`) plus the persistent "Voto registrado" tag per category. Rapid re-selections converge (latest click wins, one in-flight PUT per category). On failure the selection reverts to the last confirmed vote and the "Votação encerrada." / "Não foi possível salvar o voto." error banner (`role="alert"`) is shown.
 - After close, before reveal: "Votação encerrada — aguardando revelação dos resultados".
 - Revealed categories show per-nominee counts (bar layout), winner highlight; ties show multiple winners; zero votes shows "Sem votos nesta categoria".
 - Non-owner opening an unknown slug or a Draft award sees a single generic message: "Este award não está disponível" (API returns 404 for both).
