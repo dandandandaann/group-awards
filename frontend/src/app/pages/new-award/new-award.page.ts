@@ -8,26 +8,59 @@ import { ApiService } from '../../core/api.service';
   imports: [FormsModule, RouterLink],
   template: `
     <section class="form-card">
+      <span class="caps-label">Nova correspondência</span>
       <h1>Novo award</h1>
-      <p class="error">{{ error() }}</p>
+      <p class="error" data-testid="new-award-error">{{ error() }}</p>
       <form (ngSubmit)="submit()">
-        <label>Título
-          <input type="text" [(ngModel)]="title" name="title" required />
-        </label>
-        <label>Descrição
-          <textarea [(ngModel)]="description" name="description" rows="3"></textarea>
-        </label>
-        <button type="submit" [disabled]="busy()">Criar</button>
-        <a routerLink="/">Cancelar</a>
+        <div>
+          <label class="field-label" for="award-title">Título</label>
+          <input class="input" type="text" id="award-title" [(ngModel)]="title" name="title" required />
+        </div>
+        <div>
+          <label class="field-label" for="award-description">Descrição</label>
+          <textarea class="textarea" id="award-description" [(ngModel)]="description" name="description" rows="3"></textarea>
+        </div>
+        <div class="form-actions">
+          <button type="submit" class="btn btn-primary" [disabled]="busy()">Criar</button>
+          <a routerLink="/" class="btn btn-ghost">Cancelar</a>
+        </div>
       </form>
     </section>
   `,
   styles: `
-    .form-card { max-width: 28rem; margin: 3rem auto; padding: 2rem;
-      border: 1px solid #ddd; border-radius: 8px; }
-    form { display: flex; flex-direction: column; gap: 1rem; }
-    label { display: flex; flex-direction: column; gap: 0.25rem; }
-    .error { color: #c0392b; min-height: 1.2em; }
+    .form-card {
+      max-width: 30rem;
+      margin: var(--space-7) auto;
+      padding: var(--space-6);
+      background: var(--color-paper-raised);
+      border: 1px solid #ddd5c4;
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-lifted);
+    }
+
+    .form-card .caps-label { display: block; margin-bottom: var(--space-2); }
+
+    .form-card h1 { font-size: var(--text-2xl); margin-bottom: var(--space-3); }
+
+    .error {
+      color: var(--state-error);
+      font-size: var(--text-sm);
+      min-height: 1.2em;
+      margin-bottom: var(--space-3);
+    }
+
+    form {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-4);
+    }
+
+    .form-actions {
+      display: flex;
+      align-items: center;
+      gap: var(--space-3);
+      margin-top: var(--space-2);
+    }
   `,
 })
 export class NewAwardPage {

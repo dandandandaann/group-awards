@@ -8,30 +8,50 @@ const StatusLabels: Record<number, string> = {
   2: 'Votação encerrada',
 };
 
+const StatusKeys: Record<number, string> = {
+  0: 'draft',
+  1: 'open',
+  2: 'closed',
+};
+
 @Component({
   selector: 'app-dashboard',
   imports: [RouterLink],
   template: `
-    <section>
+    <section class="dashboard">
       <div class="header-row">
-        <h1>Meus Awards</h1>
-        <a routerLink="/awards/novo" class="btn primary">Criar award</a>
+        <div class="heading">
+          <span class="caps-label">A cerimônia</span>
+          <h1>Meus Awards</h1>
+        </div>
+        <a routerLink="/awards/novo" class="btn btn-primary">Criar award</a>
       </div>
+
       @if (loading()) {
-        <p>Carregando…</p>
+        <div class="loading-state" data-testid="dashboard-loading">
+          <div class="spinner"></div>
+          <p class="loading-text">Carregando…</p>
+        </div>
       } @else if (awards().length === 0) {
-        <p>Você ainda não criou nenhum award.</p>
+        <div class="empty-state" data-testid="dashboard-empty">
+          <span class="caps-label">O envelope está vazio</span>
+          <p>Você ainda não criou nenhum award.</p>
+        </div>
       } @else {
-        <ul class="award-list">
+        <ul class="award-shelf">
           @for (award of awards(); track award.id) {
-            <li>
-              <div>
-                <strong>{{ award.title }}</strong>
-                <span class="badge" [attr.data-status]="award.status">{{ statusLabel(award.status) }}</span>
-              </div>
-              <div class="actions">
-                <a [routerLink]="['/awards', award.slug, 'gerenciar']">Gerenciar</a>
-                <a [routerLink]="['/awards', award.slug]">Ver</a>
+            <li class="envelope" [attr.data-status]="statusKey(award.status)">
+              <div class="envelope-liner" aria-hidden="true"></div>
+              <div class="envelope-flap" aria-hidden="true"></div>
+              <div class="envelope-body">
+                <div class="envelope-info">
+                  <strong class="envelope-title">{{ award.title }}</strong>
+                  <span class="badge" [attr.data-status]="statusKey(award.status)">{{ statusLabel(award.status) }}</span>
+                </div>
+                <div class="actions">
+                  <a class="btn btn-ghost" [routerLink]="['/awards', award.slug, 'gerenciar']">Gerenciar</a>
+                  <a class="btn btn-secondary" [routerLink]="['/awards', award.slug]">Ver</a>
+                </div>
               </div>
             </li>
           }
@@ -40,15 +60,133 @@ const StatusLabels: Record<number, string> = {
     </section>
   `,
   styles: `
-    .header-row { display: flex; justify-content: space-between; align-items: center; }
-    .award-list { list-style: none; padding: 0; display: flex; flex-direction: column; gap: 0.75rem; }
-    .award-list li { border: 1px solid #ddd; border-radius: 8px; padding: 1rem;
-      display: flex; justify-content: space-between; align-items: center; }
-    .badge { margin-left: 0.5rem; padding: 0.15rem 0.5rem; border-radius: 999px;
-      background: #eee; font-size: 0.8rem; }
-    .btn { text-decoration: none; padding: 0.4rem 0.9rem; border-radius: 6px;
-      border: 1px solid #ddd; }
-    .btn.primary { background: #2563eb; color: white; border-color: #2563eb; }
+    .dashboard { max-width: 46rem; margin: 0 auto; padding: var(--space-7) var(--space-5); }
+
+    .header-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: var(--space-4);
+      margin-bottom: var(--space-6);
+    }
+
+    .heading .caps-label { display: block; margin-bottom: var(--space-1); }
+    .heading h1 { margin-bottom: 0; }
+
+    /* --- Shelf of sealed envelopes --- */
+    .award-shelf {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-4);
+    }
+
+    .envelope {
+      position: relative;
+      background: var(--color-paper-raised);
+      border: 1px solid #ddd5c4;
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-paper);
+      padding: var(--space-5);
+      padding-top: calc(var(--space-5) + 1.5rem);
+      overflow: hidden;
+      transition: box-shadow var(--dur-base) var(--ease-settle),
+        transform var(--dur-base) var(--ease-settle);
+    }
+
+    .envelope:hover {
+      box-shadow: var(--shadow-lifted);
+      transform: translateY(-2px);
+    }
+
+    /* Navy liner peeking from the throat of the envelope */
+    .envelope-liner {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 1.5rem;
+      background: var(--color-navy);
+      background-image: repeating-linear-gradient(
+        -45deg,
+        var(--color-navy-soft) 0px, var(--color-navy-soft) 6px,
+        var(--color-navy) 6px, var(--color-navy) 12px
+      );
+    }
+
+    /* Paper flap folded down over the liner */
+    .envelope-flap {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 1.5rem;
+      background: var(--color-paper-raised);
+      border-bottom: 1px solid #ddd5c4;
+      clip-path: polygon(0 0, 100% 0, 100% 55%, 50% 100%, 0 55%);
+    }
+
+    /* Wax seal: crimson when sealed shut (draft / closed), gold foil when open */
+    .envelope::after {
+      content: '';
+      position: absolute;
+      top: 0.95rem;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 1.4rem;
+      height: 1.4rem;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 30%, var(--color-crimson), var(--color-crimson-deep));
+      box-shadow: var(--shadow-seal);
+      transition: background var(--dur-base) var(--ease-settle);
+    }
+
+    .envelope[data-status='open']::after {
+      background: radial-gradient(circle at 35% 30%, var(--color-gold-soft), var(--color-gold-deep));
+      box-shadow: 0 1px 2px rgba(27, 36, 64, 0.12), 0 6px 16px rgba(201, 162, 39, 0.3);
+    }
+
+    .envelope-body {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-4);
+      flex-wrap: wrap;
+    }
+
+    .envelope-info {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: var(--space-2);
+      min-width: 0;
+    }
+
+    .envelope-title {
+      font-family: var(--font-display);
+      font-weight: 400;
+      font-size: var(--text-lg);
+      color: var(--color-navy);
+      line-height: var(--leading-tight);
+      overflow-wrap: anywhere;
+    }
+
+    .actions {
+      display: flex;
+      gap: var(--space-2);
+      flex-shrink: 0;
+    }
+
+    .loading-text { margin: 0; }
+
+    .empty-state p { margin: 0; }
+
+    @media (max-width: 34rem) {
+      .header-row { flex-direction: column; align-items: stretch; }
+      .header-row .btn { justify-content: center; }
+    }
   `,
 })
 export class DashboardPage implements OnInit {
@@ -69,5 +207,9 @@ export class DashboardPage implements OnInit {
 
   statusLabel(status: number): string {
     return StatusLabels[status] ?? '—';
+  }
+
+  statusKey(status: number): string {
+    return StatusKeys[status] ?? 'draft';
   }
 }
