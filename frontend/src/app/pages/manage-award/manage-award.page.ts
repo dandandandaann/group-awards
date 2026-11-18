@@ -1,8 +1,9 @@
-import { Component, Injector, OnInit, computed, inject, signal } from '@angular/core';
+import { Component, ElementRef, Injector, OnInit, QueryList, ViewChildren, computed, inject, signal } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { ApiService, AwardDetail, Category, CategoryResult, Nominee, Voter } from '../../core/api.service';
 import { ConfirmDialog } from '../../shared/confirm-dialog';
+import { confettiBurst } from '../../shared/confetti-burst';
 
 @Component({
   selector: 'app-manage-award',
@@ -184,6 +185,7 @@ export class ManageAwardPage implements OnInit {
   justRevealedId = signal<string | null>(null);
 
   private readonly injector = inject(Injector);
+  @ViewChildren('categoryCard') categoryCards!: QueryList<ElementRef<HTMLElement>>;
 
   newCategoryName = '';
   newNomineeNames: Record<string, string> = {};
@@ -367,6 +369,9 @@ export class ManageAwardPage implements OnInit {
     this.api.reveal(category.id).subscribe({
       next: () => {
         this.justRevealedId.set(category.id);
+        const card = this.categoryCards?.find((el: ElementRef<HTMLElement>) =>
+          el.nativeElement.querySelector('[data-category-id]')?.getAttribute('data-category-id') === category.id);
+        if (card) confettiBurst(card.nativeElement);
         this.refresh();
       },
       error: (err) => this.error.set(err.error?.error ?? 'Erro ao revelar.'),

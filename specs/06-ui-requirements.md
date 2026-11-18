@@ -85,3 +85,4 @@ Shell header: app name "Group Awards" + "Sair" (logout) when logged in.
 - Revealed categories show per-nominee counts (bar layout), winner highlight; ties show multiple winners; zero votes shows "Sem votos nesta categoria".
 - Non-owner opening an unknown slug or a Draft award sees a single generic message: "Este award não está disponível" (API returns 404 for both).
 - Destructive actions (open, close, reveal, delete category/award) require a confirmation dialog.
+- Revealing a category plays a one-shot confetti burst around the category card (skipped under reduced motion).

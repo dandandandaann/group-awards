@@ -46,7 +46,8 @@
 
     <!-- ---------- Categories: sealed envelopes ---------- -->
     @for (category of a.categories; track category.id) {
-      <article class="ma-envelope" data-testid="category-card"
+      <article #categoryCard class="ma-envelope" data-testid="category-card"
+        [attr.data-category-id]="category.id"
         [class.envelope-opened]="!!category.revealedAt">
         @if (category.revealedAt) {
           <div class="seal-crack" aria-hidden="true"></div>
