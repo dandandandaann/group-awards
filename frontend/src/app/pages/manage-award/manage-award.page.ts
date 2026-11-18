@@ -370,7 +370,7 @@ export class ManageAwardPage implements OnInit {
       next: () => {
         this.justRevealedId.set(category.id);
         const card = this.categoryCards?.find((el: ElementRef<HTMLElement>) =>
-          el.nativeElement.querySelector('[data-category-id]')?.getAttribute('data-category-id') === category.id);
+          el.nativeElement.getAttribute('data-category-id') === category.id);
         if (card) confettiBurst(card.nativeElement);
         this.refresh();
       },

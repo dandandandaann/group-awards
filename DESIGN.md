@@ -259,7 +259,7 @@ All reveal words live in `styles.css` as shared primitives. Easings: `--ease-set
 4. **Gold winner** — `.reveal-gold`: 560ms rise delayed `520ms + var(--row-index) * 90ms`; surfaces use `.winner-gold` + `.winner-tag`.
 5. **Settle entrances** — `.envelope-card` (14px rise), confirm dialog (`translateY(-10px) scale(.98)` fade), brand seal stamp.
 6. **Confetti popper** — on owner reveal success, a one-shot burst of ~28 gold/crimson/navy/paper-deep paper pieces rises from the card's wax-seal spot, fans out and falls with gravity, settling with `cubic-bezier(0.22, 1, 0.36, 1)` over ~1.4s. Implemented in `shared/confetti-burst.ts` (plain DOM + Web Animations API, no dependencies, aria-hidden fixed overlay removed after the burst); skipped under prefers-reduced-motion or when the tab is hidden.
-7. **Reduced motion:**** the reveal/envelope animations are killed outright (`animation: none !important` — delay overrides alone would still fire) plus a global 0.01ms duration/iteration fallback for everything else.
+7. **Reduced motion:** the reveal/envelope animations are killed outright (`animation: none !important` — delay overrides alone would still fire) plus a global 0.01ms duration/iteration fallback for everything else.
 
 **The Settle Rule.** Nothing on this system bounces or linear-moves; entrances settle exponentially and mechanical snaps use tension, never bounce.
 
