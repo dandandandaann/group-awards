@@ -1,12 +1,15 @@
 <header class="app-header">
-  <a routerLink="/" class="brand">Group Awards</a>
+  <a routerLink="/" class="brand">
+    <span class="brand-seal" [class.stamped]="sealStamped()" aria-hidden="true"></span>
+    <span class="brand-name">Group Awards</span>
+  </a>
   <nav>
     @if (auth.currentUser(); as user) {
       <span class="user-name">{{ user.displayName }}</span>
       @if (user.isGlobalAdmin) {
-        <a routerLink="/admin">Administração</a>
+        <a routerLink="/admin" class="admin-link">Administração</a>
       }
-      <button (click)="logout()" class="link-btn">Sair</button>
+      <button (click)="logout()" class="btn btn-ghost logout-btn">Sair</button>
     }
   </nav>
 </header>

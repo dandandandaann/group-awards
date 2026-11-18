@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+  <circle cx="16" cy="16" r="13" fill="#B3202C"/>
+  <circle cx="16" cy="16" r="10" fill="none" stroke="#8F1A24" stroke-width="1.5"/>
+  <circle cx="16" cy="16" r="9.5" fill="#C22A35"/>
+  <text x="16" y="21" text-anchor="middle" font-family="Georgia, serif" font-weight="bold" font-size="13" fill="#F4EFE6">G</text>
+</svg>

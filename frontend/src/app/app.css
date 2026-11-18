@@ -2,38 +2,103 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 0.75rem 1.5rem;
-  border-bottom: 1px solid #ddd;
+  padding: 1rem 2rem;
+  background: var(--color-navy);
+  border-bottom: 3px solid var(--color-gold);
+  color: var(--color-paper);
 }
 
 .brand {
-  font-weight: 700;
-  font-size: 1.1rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.75rem;
   text-decoration: none;
-  color: #2563eb;
+  color: var(--color-paper);
+}
+
+.brand-seal {
+  width: 1.75rem;
+  height: 1.75rem;
+  border-radius: 50%;
+  background: radial-gradient(circle at 38% 32%, #cf4650, var(--color-crimson) 55%, var(--color-crimson-deep));
+  box-shadow: var(--shadow-seal);
+  position: relative;
+  opacity: 0;
+  transform: scale(1.6) rotate(-8deg);
+  transition:
+    opacity var(--dur-slow) var(--ease-settle),
+    transform var(--dur-slow) var(--ease-tension);
+}
+
+.brand-seal::after {
+  content: '';
+  position: absolute;
+  inset: 18%;
+  border-radius: 50%;
+  border: 1.5px solid rgba(244, 239, 230, 0.5);
+}
+
+.brand-seal.stamped {
+  opacity: 1;
+  transform: scale(1) rotate(0deg);
+}
+
+.brand-name {
+  font-family: var(--font-display);
+  font-size: 1.4rem;
+  letter-spacing: 0.02em;
 }
 
 nav {
   display: flex;
   align-items: center;
-  gap: 1rem;
+  gap: 1.25rem;
 }
 
 .user-name {
-  color: #666;
+  color: var(--color-gold-soft);
+  font-weight: 600;
 }
 
-.link-btn {
-  background: none;
-  border: none;
-  color: #2563eb;
-  cursor: pointer;
-  padding: 0;
-  font: inherit;
+.admin-link {
+  color: var(--color-paper);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  letter-spacing: var(--tracking-caps);
+  text-transform: uppercase;
+  text-decoration: none;
+  border-bottom: 1px solid transparent;
+  padding-bottom: 2px;
+  transition: border-color var(--dur-fast) var(--ease-settle);
+}
+
+.admin-link:hover {
+  color: var(--color-gold-soft);
+  border-bottom-color: var(--color-gold-soft);
+}
+
+.logout-btn {
+  color: var(--color-paper);
+  padding: 0.45rem 0.9rem;
+}
+
+.logout-btn:hover:not(:disabled) {
+  background: var(--color-navy-soft);
+  color: var(--color-gold-soft);
 }
 
 main {
-  max-width: 60rem;
+  max-width: 62rem;
   margin: 0 auto;
-  padding: 1.5rem;
+  padding: 2rem 1.5rem 4rem;
+}
+
+@media (max-width: 40rem) {
+  .app-header {
+    padding: 0.75rem 1rem;
+  }
+
+  .user-name {
+    display: none;
+  }
 }

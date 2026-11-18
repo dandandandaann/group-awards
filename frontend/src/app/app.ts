@@ -1,4 +1,4 @@
-import { Component, inject } from '@angular/core';
+import { Component, inject, signal } from '@angular/core';
 import { Router, RouterLink, RouterOutlet } from '@angular/router';
 import { AuthService } from './core/auth.service';
 
@@ -11,6 +11,13 @@ import { AuthService } from './core/auth.service';
 export class App {
   readonly auth = inject(AuthService);
   private router = inject(Router);
+
+  /** Authored moment: the brand seal stamps in once on load. */
+  readonly sealStamped = signal(false);
+
+  constructor() {
+    setTimeout(() => this.sealStamped.set(true), 60);
+  }
 
   logout(): void {
     this.auth.logout();
