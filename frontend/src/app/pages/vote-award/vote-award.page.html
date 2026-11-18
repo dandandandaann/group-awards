@@ -55,8 +55,6 @@
           @if (a.status === 2 && results().has(category.id)) {
             <div class="seal-crack" aria-hidden="true"></div>
           }
-          <div class="envelope-liner" aria-hidden="true"></div>
-
           <div class="va-envelope-head">
             <span class="va-wax-seal" aria-hidden="true">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"
@@ -100,6 +98,7 @@
             </div>
           } @else if (results().get(category.id); as result) {
             <div class="va-results" [class.reveal-unfold]="results().has(category.id)">
+              <div class="envelope-liner envelope-liner--interior" aria-hidden="true"></div>
               @for (nominee of result.nominees; track nominee.id; let rowIndex = $index) {
                 <div
                   class="va-result-row reveal-row"

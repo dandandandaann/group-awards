@@ -448,22 +448,34 @@ a:hover { color: var(--color-crimson-deep); }
   text-align: center;
 }
 
-/* Navy liner pattern, revealed only inside opened envelopes.
-   Mark the container .envelope-opened once its seal has cracked. */
+/* Navy liner pattern. Placement-agnostic: use a modifier to position it.
+   --throat: always-visible strip peeking from the envelope top (dashboard).
+   --interior: fills the reveal block, shown only once .envelope-opened is set. */
 .envelope-liner {
   position: absolute;
-  inset: auto 0 0 0;
-  height: 42%;
   background:
     repeating-linear-gradient(45deg,
       rgba(52, 63, 99, 0.55) 0 10px,
       rgba(27, 36, 64, 0.55) 10px 20px),
     var(--color-navy);
-  opacity: 0;
   pointer-events: none;
 }
 
-.envelope-opened .envelope-liner { opacity: 1; }
+.envelope-liner--throat {
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 1.5rem;
+  opacity: 1;
+}
+
+.envelope-liner--interior {
+  inset: 0;
+  opacity: 0;
+  transition: opacity var(--dur-base) var(--ease-settle);
+}
+
+.envelope-opened .envelope-liner--interior { opacity: 1; }
 
 /* Wax seal has cracked — torn crimson edge across the card head */
 .seal-crack {

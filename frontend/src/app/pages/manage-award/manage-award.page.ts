@@ -104,7 +104,7 @@ import { ConfirmDialog } from '../../shared/confirm-dialog';
       border-radius: var(--radius-sm);
       border: 1px solid var(--color-paper-line);
     }
-    .ma-nominee-body { flex: 1; min-width: 0; }
+    .ma-nominee-body { flex: 1; min-width: 5rem; }
     .ma-nominee-name { color: var(--ink); font-size: var(--text-md); }
     .ma-nominee-desc { color: var(--ink-soft); font-size: var(--text-xs); }
     .ma-nominee-actions { display: flex; gap: var(--space-2); flex-wrap: wrap; }
@@ -120,11 +120,13 @@ import { ConfirmDialog } from '../../shared/confirm-dialog';
 
     /* ---------- Add forms ---------- */
     .ma-new-form {
-      display: flex; gap: var(--space-2);
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+      gap: var(--space-2);
       margin-top: var(--space-4);
-      flex-wrap: wrap;
     }
-    .ma-new-form .input, .ma-new-form .textarea { flex: 1; min-width: 10rem; }
+    .ma-new-form .input, .ma-new-form .textarea { width: 100%; }
 
     /* ---------- Reveal: the wax-seal action ----------
        Orchestration (unfold, row rise, gold rise) lives in styles.css
@@ -151,11 +153,13 @@ import { ConfirmDialog } from '../../shared/confirm-dialog';
     }
 
     .ma-winner {
+      position: relative; /* keeps the chip above the absolute .envelope-liner--interior */
       display: flex; align-items: center; gap: var(--space-3);
       margin-top: var(--space-3);
       padding: var(--space-3) var(--space-4);
       border: 1px solid var(--color-gold);
       border-radius: var(--radius-md);
+      background: var(--color-paper);
     }
     .ma-winner-name {
       font-family: var(--font-display);
@@ -183,6 +187,7 @@ export class ManageAwardPage implements OnInit {
 
   newCategoryName = '';
   newNomineeNames: Record<string, string> = {};
+  newNomineeDescriptions: Record<string, string> = {};
 
   readonly shareUrl = computed(() =>
     this.award() ? `${window.location.origin}/awards/${this.award()!.slug}` : '');
@@ -315,9 +320,11 @@ export class ManageAwardPage implements OnInit {
   addNominee(category: Category): void {
     const name = this.newNomineeNames[category.id]?.trim();
     if (!name) return;
-    this.api.addNominee(category.id, name, null).subscribe({
+    const description = this.newNomineeDescriptions[category.id]?.trim() || null;
+    this.api.addNominee(category.id, name, description).subscribe({
       next: () => {
         this.newNomineeNames[category.id] = '';
+        this.newNomineeDescriptions[category.id] = '';
         this.refresh();
       },
       error: (err) => this.error.set(err.error?.error ?? 'Erro ao adicionar indicado.'),

@@ -41,7 +41,7 @@ const StatusKeys: Record<number, string> = {
         <ul class="award-shelf">
           @for (award of awards(); track award.id) {
             <li class="envelope" [attr.data-status]="statusKey(award.status)">
-              <div class="envelope-liner" aria-hidden="true"></div>
+              <div class="envelope-liner envelope-liner--throat" aria-hidden="true"></div>
               <div class="envelope-flap" aria-hidden="true"></div>
               <div class="envelope-body">
                 <div class="envelope-info">
@@ -101,13 +101,9 @@ const StatusKeys: Record<number, string> = {
       transform: translateY(-2px);
     }
 
-    /* Navy liner peeking from the throat of the envelope */
+    /* Navy liner peeking from the throat; base pattern/positioning comes
+       from styles.css (.envelope-liner--throat). Custom diagonal pattern: */
     .envelope-liner {
-      position: absolute;
-      top: 0;
-      left: 0;
-      right: 0;
-      height: 1.5rem;
       background: var(--color-navy);
       background-image: repeating-linear-gradient(
         -45deg,

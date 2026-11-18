@@ -51,7 +51,6 @@
         @if (category.revealedAt) {
           <div class="seal-crack" aria-hidden="true"></div>
         }
-        <div class="envelope-liner" aria-hidden="true"></div>
         <div class="ma-envelope-head">
           <h2>{{ category.name }}</h2>
           @if (category.revealedAt) {
@@ -101,6 +100,9 @@
           <div class="ma-new-form">
             <input class="input" type="text" placeholder="Nome do indicado"
               [(ngModel)]="newNomineeNames[category.id]" [name]="'nominee-' + category.id" />
+            <label class="caps-label" [for]="'nominee-desc-' + category.id">Descrição</label>
+            <textarea class="textarea" rows="2" placeholder="Descrição (opcional)"
+              [(ngModel)]="newNomineeDescriptions[category.id]" [name]="'nominee-desc-' + category.id"></textarea>
             <button class="btn btn-secondary" (click)="addNominee(category)">Adicionar indicado</button>
           </div>
         } @else if (a.status === 2 && !category.revealedAt) {
@@ -112,6 +114,7 @@
             class="ma-reveal-block"
             [class.reveal-unfold]="justRevealedId() === category.id"
           >
+            <div class="envelope-liner envelope-liner--interior" aria-hidden="true"></div>
             @if (winnerNames(category.id); as names) {
               <div class="ma-winner winner-gold reveal-gold" [style.--row-index]="category.nominees.length">
                 <span class="winner-tag">Vencedor</span>

@@ -244,9 +244,11 @@ import { AuthService } from '../../core/auth.service';
       display: flex;
       flex-direction: column;
       gap: var(--space-3);
+      position: relative;
     }
 
     .va-result-row {
+      position: relative; /* paints above the absolute .envelope-liner--interior */
       display: flex;
       align-items: center;
       gap: var(--space-3);
@@ -297,11 +299,15 @@ import { AuthService } from '../../core/auth.service';
     .va-result-count { font-size: var(--text-xs); color: var(--ink-soft); }
 
     .va-no-votes {
+      position: relative; /* paints above the absolute .envelope-liner--interior */
       color: var(--ink-soft);
       font-style: italic;
       margin: 0;
       text-align: center;
       padding: var(--space-3);
+      background: var(--color-paper);
+      border: 1px solid var(--color-paper-line-faint);
+      border-radius: var(--radius-md);
     }
 
     /* ---------- Unavailable state ---------- */
