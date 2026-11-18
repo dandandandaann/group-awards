@@ -86,5 +86,18 @@ export function confettiBurst(anchor: HTMLElement): void {
     ));
   }
 
-  Promise.allSettled(animations.map((a) => a.finished)).then(() => overlay.remove());
+  let cleanedUp = false;
+  // Idempotent: removes the overlay exactly once, canceling any still-running
+  // animations. Wired to both the promise fast path and a guaranteed timeout net.
+  const cleanup = (): void => {
+    if (cleanedUp) return;
+    cleanedUp = true;
+    for (const a of animations) a.cancel();
+    overlay.remove();
+  };
+
+  Promise.allSettled(animations.map((a) => a.finished)).then(cleanup);
+  // Safety net: covers WAAPI `finished` promises that never resolve in practice
+  // (e.g. tab throttling). Max delay is 120ms; add margin beyond LIFE_MS.
+  setTimeout(cleanup, LIFE_MS + 120 + 500);
 }
