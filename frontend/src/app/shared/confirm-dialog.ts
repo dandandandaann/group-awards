@@ -5,20 +5,22 @@ import {
   ChangeDetectionStrategy,
   Component,
   ElementRef,
+  NgZone,
+  afterNextRender,
   createComponent,
+  inject,
   signal,
   viewChild,
 } from '@angular/core';
-import { FormsModule } from '@angular/forms';
 
 /**
  * Modal confirm dialog styled as a paper card with a wax-seal accent.
  * Usage: `const confirmed = await ConfirmDialog.open(injector, 'Mensagem?')`
  * Returns a Promise<boolean>. ESC and backdrop click resolve false.
+ * The dialog fully destroys itself on every exit path.
  */
 @Component({
   selector: 'app-confirm-dialog',
-  imports: [FormsModule],
   changeDetection: ChangeDetectionStrategy.OnPush,
   styles: `
     .backdrop {
@@ -92,7 +94,6 @@ import { FormsModule } from '@angular/forms';
         role="alertdialog"
         aria-modal="true"
         [attr.aria-label]="message()"
-        (keydown)="onKeydown($event)"
       >
         <div class="seal" aria-hidden="true"></div>
         <p class="message">{{ message() }}</p>
@@ -107,11 +108,16 @@ import { FormsModule } from '@angular/forms';
       </div>
     </div>
   `,
+  host: {
+    // ESC works regardless of where focus is while the dialog is open.
+    '(document:keydown.escape)': 'resolve(false)',
+  },
 })
 export class ConfirmDialog {
   readonly message = signal('');
   private resolveFn: ((value: boolean) => void) | null = null;
-  private readonly focusables = signal<HTMLElement[]>([]);
+  private destroyed = false;
+  private readonly zone = inject(NgZone);
 
   private readonly confirmRef = viewChild<ElementRef<HTMLElement>>('confirmBtn');
   private readonly cancelRef = viewChild<ElementRef<HTMLElement>>('cancelBtn');
@@ -125,37 +131,38 @@ export class ConfirmDialog {
     });
     componentRef.instance.message.set(message);
     appRef.attachView(componentRef.hostView);
-    document.body.appendChild(componentRef.location.nativeElement);
-    return componentRef.instance.opened;
+    const element = componentRef.location.nativeElement as HTMLElement;
+    document.body.appendChild(element);
+    return componentRef.instance.opened.finally(() => {
+      appRef.detachView(componentRef.hostView);
+      componentRef.destroy();
+      element.remove();
+    });
+  }
+
+  constructor() {
+    // Zoneless-safe timing: wait for the first real render before focusing.
+    afterNextRender(() => {
+      this.confirmRef()?.nativeElement?.focus();
+    });
   }
 
   readonly opened: Promise<boolean> = new Promise<boolean>((resolve) => {
-    queueMicrotask(() => {
-      this.resolveFn = resolve;
-      this.confirmRef()?.nativeElement?.focus();
-      const buttons = [this.confirmRef()?.nativeElement, this.cancelRef()?.nativeElement]
-        .filter((el): el is HTMLElement => !!el);
-      this.focusables.set(buttons);
-    });
+    this.resolveFn = resolve;
   });
 
   private onKeydown(event: KeyboardEvent): void {
-    if (event.key === 'Escape') {
-      event.preventDefault();
-      this.resolve(false);
-      return;
-    }
-    if (event.key === 'Tab') {
-      const focusables = this.focusables();
-      if (focusables.length < 2) return;
-      event.preventDefault();
-      const active = document.activeElement as HTMLElement | null;
-      const currentIndex = focusables.indexOf(active ?? focusables[0]);
-      const nextIndex = event.shiftKey
-        ? (currentIndex <= 0 ? focusables.length - 1 : currentIndex - 1)
-        : (currentIndex === focusables.length - 1 ? 0 : currentIndex + 1);
-      focusables[nextIndex].focus();
-    }
+    if (event.key !== 'Tab') return;
+    const focusables = [this.confirmRef()?.nativeElement, this.cancelRef()?.nativeElement]
+      .filter((el): el is HTMLElement => !!el);
+    if (focusables.length < 2) return;
+    event.preventDefault();
+    const active = document.activeElement as HTMLElement | null;
+    const currentIndex = focusables.indexOf(active ?? focusables[0]);
+    const nextIndex = event.shiftKey
+      ? (currentIndex <= 0 ? focusables.length - 1 : currentIndex - 1)
+      : (currentIndex === focusables.length - 1 ? 0 : currentIndex + 1);
+    this.zone.run(() => focusables[nextIndex].focus());
   }
 
   private onBackdropClick(event: MouseEvent): void {
@@ -165,6 +172,8 @@ export class ConfirmDialog {
   }
 
   private resolve(value: boolean): void {
+    if (this.destroyed) return;
+    this.destroyed = true;
     this.resolveFn?.(value);
   }
 }

@@ -25,3 +25,6 @@ uploads-dev/
 # OS
 .DS_Store
 Thumbs.db
+
+# Scratch
+.tmp/
