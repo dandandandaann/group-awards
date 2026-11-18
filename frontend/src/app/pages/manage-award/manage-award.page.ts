@@ -203,6 +203,9 @@ export class ManageAwardPage implements OnInit {
     }
   });
 
+  readonly hasUnrevealed = computed(() =>
+    !!this.award()?.categories.some((c) => !c.revealedAt));
+
   constructor(private api: ApiService, private route: ActivatedRoute) {}
 
   ngOnInit(): void {

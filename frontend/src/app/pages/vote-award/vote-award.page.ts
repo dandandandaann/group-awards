@@ -72,7 +72,8 @@ import { AuthService } from '../../core/auth.service';
     .va-envelope-head {
       display: flex;
       align-items: center;
-      gap: var(--space-3);
+      gap: var(--space-2) var(--space-3);
+      flex-wrap: wrap;
       padding-bottom: var(--space-4);
       border-bottom: 1px dashed var(--color-paper-line-strong);
       margin-bottom: var(--space-4);

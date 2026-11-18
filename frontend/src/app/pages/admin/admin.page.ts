@@ -21,7 +21,8 @@ interface AdminUser {
     @if (error()) {
       <p class="error">{{ error() }}</p>
     }
-    <table data-testid="users-table">
+    <div class="ma-table-scroll">
+      <table data-testid="users-table">
       <thead>
         <tr>
           <th><span class="caps-label">E-mail</span></th><th><span class="caps-label">Nome</span></th><th><span class="caps-label">Status</span></th><th><span class="caps-label">Awards</span></th><th><span class="caps-label">Ações</span></th>
@@ -55,8 +56,26 @@ interface AdminUser {
         }
       </tbody>
     </table>
+    </div>
   `,
   styles: `
+    /* Scroll container keeps a wide table from forcing the page itself to
+       scroll horizontally on small viewports. */
+    .ma-table-scroll {
+      overflow-x: auto;
+      border-radius: var(--radius-md);
+    }
+    .ma-table-scroll::-webkit-scrollbar { height: 8px; }
+    .ma-table-scroll::-webkit-scrollbar-track { background: var(--color-paper-deep); }
+    .ma-table-scroll::-webkit-scrollbar-thumb {
+      background: var(--color-navy-soft);
+      border-radius: 999px;
+    }
+    .ma-table-scroll {
+      scrollbar-width: thin;
+      scrollbar-color: var(--color-navy-soft) var(--color-paper-deep);
+    }
+
     .section-label { font-family: var(--font-body); font-size: var(--text-xs); font-weight: 600;
       letter-spacing: var(--tracking-caps); text-transform: uppercase; color: var(--ink-soft);
       margin-bottom: var(--space-4); }

@@ -145,7 +145,9 @@ export class ConfirmDialog {
   constructor() {
     // Zoneless-safe timing: wait for the first real render before focusing.
     afterNextRender(() => {
-      this.confirmRef()?.nativeElement?.focus();
+      // Initial focus lands on the safe action (cancel), never the
+      // destructive confirm, so a stray Enter can't trigger it.
+      this.cancelRef()?.nativeElement?.focus();
     });
   }
 
