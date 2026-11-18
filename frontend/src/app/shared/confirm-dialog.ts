@@ -36,7 +36,7 @@ import {
 
     .paper-card {
       background: var(--color-paper-raised);
-      border: 1px solid #ddd5c4;
+      border: 1px solid var(--color-paper-line);
       border-radius: var(--radius-lg);
       box-shadow: var(--shadow-lifted);
       max-width: 28rem;
@@ -54,7 +54,7 @@ import {
       width: 2.3rem;
       height: 2.3rem;
       border-radius: 50%;
-      background: radial-gradient(circle at 38% 32%, #cf4650, var(--color-crimson) 55%, var(--color-crimson-deep));
+      background: radial-gradient(circle at 38% 32%, var(--color-crimson-lift), var(--color-crimson) 55%, var(--color-crimson-deep));
       box-shadow: var(--shadow-seal);
     }
 
