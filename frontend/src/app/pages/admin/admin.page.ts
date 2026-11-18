@@ -17,38 +17,38 @@ interface AdminUser {
   imports: [FormsModule],
   template: `
     <h1>Administração</h1>
-    <h2>Usuários</h2>
+    <h2 class="caps-label section-label">Usuários</h2>
     @if (error()) {
       <p class="error">{{ error() }}</p>
     }
     <table data-testid="users-table">
       <thead>
         <tr>
-          <th>E-mail</th><th>Nome</th><th>Status</th><th>Awards</th><th>Ações</th>
+          <th><span class="caps-label">E-mail</span></th><th><span class="caps-label">Nome</span></th><th><span class="caps-label">Status</span></th><th><span class="caps-label">Awards</span></th><th><span class="caps-label">Ações</span></th>
         </tr>
       </thead>
       <tbody>
         @for (user of users(); track user.id) {
           <tr>
-            <td>{{ user.email }}</td>
+            <td class="email">{{ user.email }}</td>
             <td>{{ user.displayName }}</td>
             <td>
-              @if (user.isBanned) { Banido }
-              @if (user.isGlobalAdmin) { Admin }
-              @if (!user.isBanned && !user.isGlobalAdmin) { Ativo }
+              @if (user.isBanned) { <span class="badge" data-status="banned">Banido</span> }
+              @if (user.isGlobalAdmin) { <span class="badge" data-status="admin">Admin</span> }
+              @if (!user.isBanned && !user.isGlobalAdmin) { <span class="badge" data-status="active">Ativo</span> }
             </td>
-            <td>{{ user.awardCount }}</td>
+            <td class="awards">{{ user.awardCount }}</td>
             <td class="actions">
               @if (user.isBanned) {
-                <button class="btn" (click)="unban(user)">Desbanir</button>
+                <button class="btn btn-ghost" (click)="unban(user)">Desbanir</button>
               } @else {
-                <button class="btn danger" (click)="ban(user)">Banir</button>
+                <button class="btn btn-danger" (click)="ban(user)">Banir</button>
               }
-              <button class="btn" (click)="resetPassword(user)">Resetar senha</button>
+              <button class="btn btn-ghost" (click)="resetPassword(user)">Resetar senha</button>
               @if (user.isGlobalAdmin) {
-                <button class="btn" (click)="setAdmin(user, false)">Remover admin</button>
+                <button class="btn btn-ghost" (click)="setAdmin(user, false)">Remover admin</button>
               } @else {
-                <button class="btn" (click)="setAdmin(user, true)">Promover a admin</button>
+                <button class="btn btn-ghost" (click)="setAdmin(user, true)">Promover a admin</button>
               }
             </td>
           </tr>
@@ -57,13 +57,42 @@ interface AdminUser {
     </table>
   `,
   styles: `
-    table { border-collapse: collapse; width: 100%; }
-    th, td { border: 1px solid #ddd; padding: 0.5rem 0.75rem; text-align: left; }
-    .actions { display: flex; gap: 0.4rem; flex-wrap: wrap; }
-    .btn { padding: 0.25rem 0.6rem; border: 1px solid #ddd; border-radius: 6px;
-      background: #f8f8f8; cursor: pointer; }
-    .btn.danger { background: #dc2626; color: white; border-color: #dc2626; }
-    .error { color: #c0392b; }
+    .section-label { font-family: var(--font-body); font-size: var(--text-xs); font-weight: 600;
+      letter-spacing: var(--tracking-caps); text-transform: uppercase; color: var(--ink-soft);
+      margin-bottom: var(--space-4); }
+
+    table { border-collapse: collapse; width: 100%; background: var(--color-paper-raised);
+      border: 1px solid var(--color-navy-line); border-radius: var(--radius-md);
+      overflow: hidden; box-shadow: var(--shadow-paper); }
+
+    th { text-align: left; padding: var(--space-2) var(--space-4);
+      border-bottom: 2px solid var(--color-navy); background: var(--color-paper-deep); }
+
+    td { padding: var(--space-3) var(--space-4); text-align: left;
+      border-bottom: 1px solid rgba(27, 36, 64, 0.12); vertical-align: middle; }
+    tbody tr:last-child td { border-bottom: none; }
+    tbody tr { transition: background-color var(--dur-fast) var(--ease-settle); }
+    tbody tr:hover { background-color: rgba(27, 36, 64, 0.03); }
+
+    .email { font-size: var(--text-sm); color: var(--ink-soft); }
+    .awards { font-variant-numeric: tabular-nums; }
+
+    .badge { display: inline-flex; align-items: center; gap: var(--space-1);
+      font-size: var(--text-xs); font-weight: 600; letter-spacing: 0.06em;
+      text-transform: uppercase; padding: 0.15rem 0.55rem;
+      border-radius: var(--radius-sm); border: 1px solid currentColor; }
+    .badge::before { content: ''; width: 6px; height: 6px; border-radius: 50%;
+      background: currentColor; }
+    .badge[data-status='banned'] { color: var(--state-error); background: var(--state-error-bg); }
+    .badge[data-status='admin'] { color: var(--color-gold-deep); background: var(--color-paper); }
+    .badge[data-status='active'] { color: var(--state-success); background: var(--state-success-bg); }
+
+    .actions { display: flex; gap: var(--space-1); flex-wrap: wrap; }
+    .actions .btn { padding: 0.25rem 0.6rem; font-size: var(--text-xs); }
+
+    .error { color: var(--state-error); background: var(--state-error-bg);
+      border: 1px solid var(--color-crimson); border-radius: var(--radius-md);
+      padding: var(--space-2) var(--space-4); }
   `,
 })
 export class AdminPage implements OnInit {
