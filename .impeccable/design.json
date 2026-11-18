@@ -1,0 +1,181 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2025-01-01T00:00:00Z",
+  "title": "Design System: Group Awards",
+  "extensions": {
+    "colorMeta": {
+      "paper": { "role": "neutral", "displayName": "Paper", "canonical": "#f4efe6", "tonalRamp": ["#3a3630", "#57524a", "#757065", "#948f84", "#b3aea3", "#d1ccbe", "#e9dfd0", "#f7f3ec"] },
+      "paper-raised": { "role": "neutral", "displayName": "Paper Raised", "canonical": "#fbf8f1", "tonalRamp": ["#3d3a33", "#5b574e", "#7a756b", "#9a9590", "#bbb7b2", "#dcdad3", "#f2eee6", "#fbf8f1"] },
+      "paper-deep": { "role": "neutral", "displayName": "Paper Deep", "canonical": "#ece5d8", "tonalRamp": ["#38352e", "#565249", "#756f63", "#948d7f", "#b2ab9c", "#cfc7b7", "#e2dbcb", "#f2ede2"] },
+      "paper-line": { "role": "neutral", "displayName": "Paper Line", "canonical": "#ddd5c4", "tonalRamp": ["#35322b", "#524e44", "#6f6a5d", "#8c8677", "#a9a292", "#c6bfae", "#ddd5c4", "#efeae0"] },
+      "paper-line-strong": { "role": "neutral", "displayName": "Paper Line Strong", "canonical": "#c9c2b2", "tonalRamp": ["#312f29", "#4a473f", "#636055", "#7d7970", "#97938a", "#b1ada2", "#c9c2b2", "#e4e0d8"] },
+      "paper-line-faint": { "role": "neutral", "displayName": "Paper Line Faint", "canonical": "#e3dccb", "tonalRamp": ["#37342d", "#535046", "#706c5f", "#8e897a", "#aca696", "#cac3b2", "#e3dccb", "#f3efe5"] },
+      "seal-porcelain": { "role": "neutral", "displayName": "Seal Porcelain", "canonical": "#e6ddd0", "tonalRamp": ["#36322c", "#524c43", "#6e665b", "#8b8274", "#a89e8e", "#c5baa9", "#e6ddd0", "#f4eee6"] },
+      "navy": { "role": "secondary", "displayName": "Navy Liner", "canonical": "#1b2440", "tonalRamp": ["#171e35", "#1b2440", "#2a3557", "#343f63", "#4a5579", "#697393", "#9aa0b8", "#e0e2ea"] },
+      "navy-soft": { "role": "secondary", "displayName": "Navy Soft", "canonical": "#2a3557", "tonalRamp": ["#1b2440", "#222c4a", "#2a3557", "#3a4566", "#525c80", "#757ea0", "#a1a8c0", "#e2e4ec"] },
+      "navy-line": { "role": "secondary", "displayName": "Navy Line", "canonical": "#343f63", "tonalRamp": ["#1e2742", "#283352", "#343f63", "#46517a", "#5d6894", "#7c86ad", "#a7aed0", "#e4e6ef"] },
+      "crimson": { "role": "primary", "displayName": "Wax-Seal Crimson", "canonical": "#b3202c", "tonalRamp": ["#5c1219", "#871a23", "#b3202c", "#c2424c", "#cf4650", "#dc7a77", "#eba9a2", "#fadcd6"] },
+      "crimson-lift": { "role": "primary", "displayName": "Crimson Lift", "canonical": "#cf4650", "tonalRamp": ["#681a20", "#9c2c35", "#cf4650", "#d65f61", "#de7c74", "#e79d90", "#f0c1b1", "#fbe2d5"] },
+      "crimson-deep": { "role": "primary", "displayName": "Crimson Deep", "canonical": "#8f1a24", "tonalRamp": ["#4c0e13", "#6d141c", "#8f1a24", "#a12c34", "#b33f45", "#c4676a", "#d99aa0", "#f3dde0"] },
+      "gold": { "role": "tertiary", "displayName": "Foil Gold", "canonical": "#c9a227", "tonalRamp": ["#64501a", "#8a6f1f", "#c9a227", "#d9b64d", "#e3c76e", "#ecd794", "#f4e5ba", "#fbf2da"] },
+      "gold-soft": { "role": "tertiary", "displayName": "Gold Soft", "canonical": "#d9b64d", "tonalRamp": ["#6d5a21", "#978127", "#d9b64d", "#e0c26a", "#e7cf88", "#eddea6", "#f4ebc4", "#fbf6e2"] },
+      "gold-deep": { "role": "tertiary", "displayName": "Gold Deep", "canonical": "#a5851d", "tonalRamp": ["#53420f", "#766016", "#a5851d", "#b5982f", "#c4aa44", "#d3bd67", "#e2d399", "#f2ead0"] },
+      "gold-ink": { "role": "tertiary", "displayName": "Gold Ink", "canonical": "#756011", "tonalRamp": ["#3b3009", "#58470d", "#756011", "#8a7322", "#9f8735", "#b5a057", "#cbb888", "#e6ddc2"] },
+      "gold-tint": { "role": "tertiary", "displayName": "Gold Tint", "canonical": "#f7efdb", "tonalRamp": ["#6f5c1c", "#7d6a26", "#a08a37", "#bca85e", "#d3c48a", "#e7dcba", "#f2ead2", "#f7efdb"] },
+      "ink": { "role": "neutral", "displayName": "Ink", "canonical": "#23283b", "tonalRamp": ["#161927", "#1d2131", "#23283b", "#3a4056", "#5a5f73", "#868a9c", "#b6b9c5", "#e5e6ec"] },
+      "ink-soft": { "role": "neutral", "displayName": "Ink Soft", "canonical": "#5a5f73", "tonalRamp": ["#242733", "#394050", "#5a5f73", "#717587", "#8b8fa0", "#a7aab8", "#c6c8d1", "#e9eaee"] },
+      "ink-faint": { "role": "neutral", "displayName": "Ink Faint", "canonical": "#666980", "tonalRamp": ["#282a35", "#414451", "#666980", "#7c7f93", "#9497a7", "#aeb0bc", "#caccd4", "#eceef1"] },
+      "state-success": { "role": "semantic", "displayName": "State Success", "canonical": "#2f6b3a", "tonalRamp": ["#1a3a21", "#24522d", "#2f6b3a", "#437d4b", "#5f9464", "#86b289", "#b3d2b2", "#e4edda"] },
+      "state-success-bg": { "role": "semantic", "displayName": "State Success Background", "canonical": "#e4edda", "tonalRamp": ["#22301d", "#314a29", "#48653c", "#6a8359", "#90a37d", "#b5c5a6", "#d4dfc8", "#e4edda"] },
+      "state-warning": { "role": "semantic", "displayName": "State Warning", "canonical": "#8a6d1a", "tonalRamp": ["#453710", "#685216", "#8a6d1a", "#9d8029", "#b09541", "#c3af67", "#d6ca96", "#f4ead0"] },
+      "state-warning-bg": { "role": "semantic", "displayName": "State Warning Background", "canonical": "#f4ead0", "tonalRamp": ["#4b3f1d", "#5b5024", "#77692f", "#8f8244", "#a89b61", "#c2b685", "#dbd1aa", "#f4ead0"] },
+      "state-error": { "role": "semantic", "displayName": "State Error", "canonical": "#b3202c", "tonalRamp": ["#5c1219", "#871a23", "#b3202c", "#c2424c", "#cf4650", "#dc7a77", "#eba9a2", "#fadcd6"] },
+      "state-error-bg": { "role": "semantic", "displayName": "State Error Background", "canonical": "#f5dedd", "tonalRamp": ["#4b1f1e", "#5d2a29", "#773b3a", "#935550", "#b07a71", "#c9a197", "#e0c6bf", "#f5dedd"] }
+    },
+    "typographyMeta": {
+      "display": { "displayName": "Display", "purpose": "Page h1 (award titles). Abril Fatface at weight 400 only." },
+      "headline": { "displayName": "Headline", "purpose": "In-card h1 and large h2 on ceremony surfaces." },
+      "title": { "displayName": "Title", "purpose": "Category / section h2 headings." },
+      "body": { "displayName": "Body", "purpose": "Running text; max 70ch (52ch for vote-page descriptions)." },
+      "label": { "displayName": "Caps Label", "purpose": "Kickers, field labels, badges — uppercase, +0.14em tracking, weight 600." }
+    },
+    "shadows": [
+      { "name": "shadow-paper", "value": "0 1px 2px rgba(27,36,64,.08), 0 4px 14px rgba(27,36,64,.10)", "purpose": "Resting depth for cards, envelopes, list rows, tables." },
+      { "name": "shadow-lifted", "value": "0 2px 4px rgba(27,36,64,.10), 0 10px 28px rgba(27,36,64,.16)", "purpose": "Auth/form cards, confirm dialog, envelope hover lift." },
+      { "name": "shadow-seal", "value": "0 1px 2px rgba(27,36,64,.12), 0 6px 16px rgba(179,32,44,.25)", "purpose": "Crimson cast under wax seals and primary buttons; gold variant swaps the cast for rgba(201,162,39,.30)." },
+      { "name": "focus-ring", "value": "0 0 0 2px #f4efe6, 0 0 0 4px #c9a227", "purpose": "Global :focus-visible double ring (paper gap + gold stroke)." }
+    ],
+    "motion": [
+      { "name": "ease-settle", "value": "cubic-bezier(0.22, 1, 0.36, 1)", "purpose": "Exponential settle for all entrances, hovers, transitions." },
+      { "name": "ease-tension", "value": "cubic-bezier(0.6, 0, 0.2, 1)", "purpose": "Mechanical snap: seal crack, button press, seal stamp-in." },
+      { "name": "dur-fast", "value": "150ms", "purpose": "State transitions (hover, focus, press)." },
+      { "name": "dur-base", "value": "280ms", "purpose": "Liner fade, dialog backdrop, error reveal." },
+      { "name": "dur-slow", "value": "450ms", "purpose": "Card settle entrances, bar fill growth." },
+      { "name": "seal-crack-snap", "value": "scaleX(0.3 -> 1.04 -> 1), 420ms ease-tension", "purpose": "Seal-crack strip snapping across the card head." },
+      { "name": "reveal-unfold", "value": "perspective(800px) rotateX(-14deg) translateY(14px) scale(0.97) -> none, 640ms ease-settle, 120ms delay", "purpose": "Unfold of the revealed envelope from the top fold." },
+      { "name": "reveal-rise", "value": "translateY(10px) -> none, 480ms ease-settle, delay 420ms + --row-index * 90ms", "purpose": "Staggered rise of result rows." },
+      { "name": "reveal-gold-rise", "value": "translateY(8px) -> none, 560ms ease-settle, delay 520ms + --row-index * 90ms", "purpose": "Gold winner emphasis rising after rows." }
+    ],
+    "breakpoints": [
+      { "name": "sm", "value": "34rem", "purpose": "Dashboard header-row stacks; action buttons center full-width." },
+      { "name": "md", "value": "40rem", "purpose": "Shell header compacts; .user-name hidden." }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Crimson wax-seal pill — the main action on every surface.",
+      "html": "<button class=\"ds-btn-primary\">Salvar voto</button>",
+      "css": ".ds-btn-primary { display: inline-flex; align-items: center; justify-content: center; gap: var(--space-2, .5rem); font-family: var(--font-body, 'Bricolage Grotesque Variable', system-ui, sans-serif); font-size: var(--text-sm, .9375rem); font-weight: 600; line-height: 1; padding: .7rem 1.25rem; border-radius: 999px; border: 1px solid transparent; cursor: pointer; background: var(--color-crimson, #b3202c); color: var(--color-paper-raised, #fbf8f1); box-shadow: var(--shadow-seal, 0 1px 2px rgba(27,36,64,.12), 0 6px 16px rgba(179,32,44,.25)); transition: transform 150ms cubic-bezier(.6,0,.2,1), box-shadow 150ms cubic-bezier(.22,1,.36,1), background-color 150ms cubic-bezier(.22,1,.36,1); } .ds-btn-primary:hover { background: var(--color-crimson-deep, #8f1a24); } .ds-btn-primary:active { transform: translateY(1px) scale(.99); } .ds-btn-primary:focus-visible { outline: none; box-shadow: var(--focus-ring, 0 0 0 2px #f4efe6, 0 0 0 4px #c9a227); }"
+    },
+    {
+      "name": "Secondary Button",
+      "kind": "button",
+      "refersTo": "button-secondary",
+      "description": "Navy liner pill for steady, non-headline actions.",
+      "html": "<button class=\"ds-btn-secondary\">Ver</button>",
+      "css": ".ds-btn-secondary { display: inline-flex; align-items: center; font-family: var(--font-body, system-ui, sans-serif); font-size: var(--text-sm, .9375rem); font-weight: 600; line-height: 1; padding: .7rem 1.25rem; border-radius: 999px; border: 1px solid transparent; cursor: pointer; background: var(--color-navy, #1b2440); color: var(--color-paper-raised, #fbf8f1); transition: background-color 150ms cubic-bezier(.22,1,.36,1); } .ds-btn-secondary:hover { background: var(--color-navy-soft, #2a3557); } .ds-btn-secondary:focus-visible { outline: none; box-shadow: var(--focus-ring, 0 0 0 2px #f4efe6, 0 0 0 4px #c9a227); }"
+    },
+    {
+      "name": "Ghost Button",
+      "kind": "button",
+      "refersTo": "button-ghost",
+      "description": "Transparent pill for low-stakes and table actions; fills paper-deep on hover.",
+      "html": "<button class=\"ds-btn-ghost\">Gerenciar</button>",
+      "css": ".ds-btn-ghost { display: inline-flex; align-items: center; font-family: var(--font-body, system-ui, sans-serif); font-size: var(--text-sm, .9375rem); font-weight: 600; line-height: 1; padding: .7rem 1.25rem; border-radius: 999px; border: 1px solid transparent; background: transparent; color: var(--color-navy, #1b2440); cursor: pointer; transition: background-color 150ms cubic-bezier(.22,1,.36,1); } .ds-btn-ghost:hover { background: var(--color-paper-deep, #ece5d8); } .ds-btn-ghost:focus-visible { outline: none; box-shadow: var(--focus-ring, 0 0 0 2px #f4efe6, 0 0 0 4px #c9a227); }"
+    },
+    {
+      "name": "Danger Button",
+      "kind": "button",
+      "refersTo": "button-danger",
+      "description": "Outlined crimson pill for destructive actions; washes state-error-bg on hover.",
+      "html": "<button class=\"ds-btn-danger\">Excluir</button>",
+      "css": ".ds-btn-danger { display: inline-flex; align-items: center; font-family: var(--font-body, system-ui, sans-serif); font-size: var(--text-sm, .9375rem); font-weight: 600; line-height: 1; padding: .7rem 1.25rem; border-radius: 999px; border: 1px solid var(--color-crimson, #b3202c); background: transparent; color: var(--color-crimson, #b3202c); cursor: pointer; transition: background-color 150ms cubic-bezier(.22,1,.36,1); } .ds-btn-danger:hover { background: var(--state-error-bg, #f5dedd); } .ds-btn-danger:focus-visible { outline: none; box-shadow: var(--focus-ring, 0 0 0 2px #f4efe6, 0 0 0 4px #c9a227); }"
+    },
+    {
+      "name": "Input",
+      "kind": "input",
+      "refersTo": "input",
+      "description": "Paper field with gold glow on focus and crimson caret.",
+      "html": "<label><span class=\"ds-caps-label\">E-mail</span><input class=\"ds-input\" type=\"email\" /></label>",
+      "css": ".ds-input { font-family: var(--font-body, system-ui, sans-serif); font-size: 1rem; color: var(--ink, #23283b); background: var(--color-paper-raised, #fbf8f1); border: 1px solid var(--color-paper-line-strong, #c9c2b2); border-radius: var(--radius-md, 8px); padding: .6rem .85rem; width: 100%; box-sizing: border-box; caret-color: var(--color-crimson, #b3202c); transition: border-color 150ms cubic-bezier(.22,1,.36,1), box-shadow 150ms cubic-bezier(.22,1,.36,1); } .ds-input:hover { border-color: var(--color-navy-line, #343f63); } .ds-input:focus { outline: none; border-color: var(--color-gold-deep, #a5851d); box-shadow: 0 0 0 3px rgba(201,162,39,.25); } .ds-caps-label { display: block; font-size: var(--text-xs, .8125rem); font-weight: 600; text-transform: uppercase; letter-spacing: .14em; color: var(--ink-soft, #5a5f73); margin-bottom: .5rem; }"
+    },
+    {
+      "name": "Card",
+      "kind": "card",
+      "refersTo": "card",
+      "description": "Raised paper stock card — the base container for all content.",
+      "html": "<div class=\"ds-card\"><h3 class=\"ds-card-title\">Título</h3><p>Conteúdo do cartão em papel.</p></div>",
+      "css": ".ds-card { background: var(--color-paper-raised, #fbf8f1); border: 1px solid var(--color-paper-line, #ddd5c4); border-radius: var(--radius-lg, 14px); box-shadow: var(--shadow-paper, 0 1px 2px rgba(27,36,64,.08), 0 4px 14px rgba(27,36,64,.10)); padding: var(--space-5, 1.5rem); color: var(--ink, #23283b); } .ds-card-title { font-family: var(--font-display, 'Abril Fatface', serif); font-weight: 400; font-size: 1.5rem; line-height: 1.15; letter-spacing: .01em; color: var(--color-navy, #1b2440); margin: 0 0 1rem; }"
+    },
+    {
+      "name": "Status Badge",
+      "kind": "chip",
+      "refersTo": "badge",
+      "description": "Pill badge with a leading status dot; state driven by data-status.",
+      "html": "<span class=\"ds-badge ds-badge-open\">Votação aberta</span> <span class=\"ds-badge ds-badge-draft\">Rascunho</span> <span class=\"ds-badge ds-badge-closed\">Votação encerrada</span>",
+      "css": ".ds-badge { display: inline-flex; align-items: center; gap: .4em; font-size: var(--text-xs, .8125rem); font-weight: 600; text-transform: uppercase; letter-spacing: .14em; padding: .3rem .7rem; border-radius: 999px; border: 1px solid currentColor; } .ds-badge::before { content: ''; width: .55em; height: .55em; border-radius: 50%; background: currentColor; } .ds-badge-draft { color: var(--ink-soft, #5a5f73); background: var(--color-paper-deep, #ece5d8); } .ds-badge-open { color: var(--state-success, #2f6b3a); background: var(--state-success-bg, #e4edda); } .ds-badge-closed { color: var(--color-navy, #1b2440); background: #dde0ea; }"
+    },
+    {
+      "name": "Envelope Card (auth invitation)",
+      "kind": "custom",
+      "refersTo": "card",
+      "description": "Narrow centered invitation card with a gold shimmer at the paper fold and a settle entrance.",
+      "html": "<section class=\"ds-envelope-card\"><span class=\"ds-caps-label\">Cerimônia privada</span><h1>Entrar</h1></section>",
+      "css": ".ds-envelope-card { max-width: 24rem; margin: 4rem auto; padding: 3rem 2rem 2rem; background: linear-gradient(180deg, rgba(201,162,39,.07) 0%, transparent 38%), var(--color-paper-raised, #fbf8f1); border: 1px solid var(--color-paper-line, #ddd5c4); border-radius: var(--radius-lg, 14px); box-shadow: var(--shadow-lifted, 0 2px 4px rgba(27,36,64,.10), 0 10px 28px rgba(27,36,64,.16)); color: var(--ink, #23283b); animation: ds-settle 450ms cubic-bezier(.22,1,.36,1) both; } .ds-envelope-card h1 { font-family: var(--font-display, 'Abril Fatface', serif); font-weight: 400; font-size: 2rem; margin: 0; } .ds-caps-label { font-size: var(--text-xs, .8125rem); font-weight: 600; text-transform: uppercase; letter-spacing: .14em; color: var(--ink-soft, #5a5f73); } @keyframes ds-settle { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } } @media (prefers-reduced-motion: reduce) { .ds-envelope-card { animation: none; } }"
+    },
+    {
+      "name": "Envelope with Seal Crack & Liner",
+      "kind": "custom",
+      "refersTo": "card",
+      "description": "Signature opened-envelope state: torn crimson crack across the head over a navy-patterned liner.",
+      "html": "<article class=\"ds-envelope-opened\"><div class=\"ds-liner\"></div><div class=\"ds-crack\"></div><h2>Categoria revelada</h2></article>",
+      "css": ".ds-envelope-opened { position: relative; overflow: hidden; max-width: 24rem; background: var(--color-paper-raised, #fbf8f1); border: 1px solid var(--color-paper-line, #ddd5c4); border-radius: var(--radius-lg, 14px); box-shadow: var(--shadow-paper, 0 1px 2px rgba(27,36,64,.08), 0 4px 14px rgba(27,36,64,.10)); padding: 2.5rem 1.5rem 1.5rem; } .ds-envelope-opened h2 { font-family: var(--font-display, 'Abril Fatface', serif); font-weight: 400; font-size: 1.5rem; color: var(--color-navy, #1b2440); margin: 0; position: relative; } .ds-liner { position: absolute; inset: auto 0 0 0; height: 42%; background: repeating-linear-gradient(45deg, rgba(52,63,99,.55) 0 10px, rgba(27,36,64,.55) 10px 20px), var(--color-navy, #1b2440); pointer-events: none; } .ds-crack { position: absolute; top: 0; left: 0; right: 0; height: 3px; background: linear-gradient(90deg, #8f1a24 0 12%, transparent 12% 18%, #b3202c 18% 34%, transparent 34% 40%, #8f1a24 40% 62%, transparent 62% 68%, #b3202c 68% 86%, transparent 86% 92%, #8f1a24 92% 100%); }"
+    },
+    {
+      "name": "Winner (gold)",
+      "kind": "custom",
+      "refersTo": "card",
+      "description": "Gold-foil winner row: gold-tint surface, inset gold stroke, foil pill tag.",
+      "html": "<div class=\"ds-winner\"><span class=\"ds-winner-tag\">Vencedor(es)</span><span class=\"ds-winner-name\">Nome do indicado</span></div>",
+      "css": ".ds-winner { display: flex; align-items: center; gap: .5rem; flex-wrap: wrap; padding: .75rem; background: linear-gradient(180deg, var(--color-paper-raised, #fbf8f1), var(--color-gold-tint, #f7efdb)); border: 1px solid var(--color-gold, #c9a227); border-radius: var(--radius-md, 8px); box-shadow: inset 3px 0 0 var(--color-gold, #c9a227), var(--shadow-paper, 0 1px 2px rgba(27,36,64,.08), 0 4px 14px rgba(27,36,64,.10)); } .ds-winner-tag { font-size: var(--text-xs, .8125rem); font-weight: 600; text-transform: uppercase; letter-spacing: .14em; color: var(--color-navy, #1b2440); background: var(--color-gold, #c9a227); padding: .15rem .55rem; border-radius: 999px; white-space: nowrap; } .ds-winner-name { font-family: var(--font-display, 'Abril Fatface', serif); font-size: var(--text-lg, 1.1875rem); color: var(--color-gold-ink, #756011); }"
+    }
+  ],
+  "narrative": {
+    "northStar": "O Envelope",
+    "overview": "Group Awards is a private awards ceremony conducted entirely through paper. Every surface is a physical object from that ceremony: awards are sealed envelopes in a shelf, categories are envelopes with a pressed wax seal, a revealed result is an envelope whose seal has cracked open to show a navy-patterned liner, and the winner rises in gold foil. The design world holds one metaphor and never mixes registers — there is no glassmorphism, no SaaS dashboard chrome, no neon.\n\nThe palette is stationery stock: warm paper off-whites (with a faint woven-paper texture rendered as two repeating hairline gradients on the body), navy liner ink, wax-seal crimson, and foil gold. Crimson is the only color allowed to carry a physical \"seal\" treatment (radial gradients and a crimson-tinted shadow); gold appears only as reward — winner emphasis, focus rings, share-link borders, active envelope seals. Depth is modeled as paper softness: small offset-and-blur shadows in navy ink at very low opacity, never gray drop shadows.\n\nDensity is airy. Content lives in narrow single-column stages (max 46rem; forms 24–30rem) with generous vertical padding. Motion is tactile and always settles exponentially; tension easings are reserved for seals cracking and button presses.",
+    "keyCharacteristics": [
+      "Paper-textured light surfaces on warm off-white; everything reads as printed stationery.",
+      "Wax-seal crimson as the single physical/accent material; pill-shaped buttons.",
+      "Navy liner pattern and torn crimson seal crack as the signature \"opened envelope\" state.",
+      "Gold reserved for reward and reveal; --color-gold-ink is the text-grade gold (≥4.5:1 on paper).",
+      "Letterpress caps labels (.caps-label) as kickers and field labels throughout.",
+      "Reveal motion grammar: seal crack → unfold → staggered row rise → gold winner."
+    ],
+    "rules": [
+      { "name": "The One Wax Rule", "body": "Crimson is the only wax. Seal-shaped treatments (radial gradients + --shadow-seal) appear only in crimson — on the brand mark, category seals, confirm-dialog seal, and envelope closures; open awards substitute gold foil for the same shape.", "section": "colors" },
+      { "name": "The Gold Is Reward Rule", "body": "Gold never decorates ordinary chrome. If an element is gold, it is a winner, a focus ring, an open seal, or the share link — nothing else.", "section": "colors" },
+      { "name": "The Gold-Ink Rule", "body": "Raw --color-gold (#c9a227) is never used as text on paper; text uses --color-gold-ink (#756011), which clears 4.5:1.", "section": "colors" },
+      { "name": "The Kicker Rule", "body": "Every title block opens with a .caps-label kicker above the display heading — never below, never beside.", "section": "typography" },
+      { "name": "The Hover-Lift Rule", "body": "Depth responds to state, not decoration: envelopes lift (translateY(-2px) + --shadow-lifted) on hover; pressed buttons drop translateY(1px) scale(0.99).", "section": "elevation" },
+      { "name": "The Settle Rule", "body": "Nothing on this system bounces or linear-moves; entrances settle exponentially and mechanical snaps use tension, never bounce.", "section": "motion" }
+    ],
+    "dos": [
+      "Do start every title block with a .caps-label kicker in soft ink (crimson for vote-page kickers).",
+      "Do use .envelope-liner + .seal-crack together on any container that \"opens\" after a reveal, toggled by a parent .envelope-opened class.",
+      "Do mark winners with the full gold kit: .winner-gold surface + .winner-tag pill + gold bar/gradients; winner names in Abril Fatface with --color-gold-ink.",
+      "Do route every destructive or irreversible action (open, close, reveal, deletes) through ConfirmDialog.",
+      "Do use --space-* steps and the 4/8/14px radius scale; page widths 46rem (stages) / 24–30rem (form cards)."
+    ],
+    "donts": [
+      "Don't use raw --color-gold or its lift/deep stops as text on paper — text-grade gold is --color-gold-ink only.",
+      "Don't apply seal treatments (radial crimson gradients, --shadow-seal) to anything that isn't a seal.",
+      "Don't introduce shadows outside the three paper tokens, gray drop shadows, or glass/blur surfaces — depth is navy-tinted paper, full stop.",
+      "Don't unify the corner radius — buttons/badges stay pills; cards stay 14px; inputs stay 8px.",
+      "Don't add new motion: entrances settle with --ease-settle, snaps use --ease-tension, and any new reveal-step animation must be added to the prefers-reduced-motion suppression list.",
+      "Don't hardcode English copy or improvise UI strings outside specs/06-ui-requirements.md."
+    ]
+  }
+}
