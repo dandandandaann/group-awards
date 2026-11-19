@@ -4,8 +4,9 @@
  * Colors come strictly from the "O Envelope" design tokens.
  */
 
-const PIECE_COUNT = 28;
-const LIFE_MS = 1400;
+const PIECE_COUNT = 64;
+const LIFE_MS = 2600;
+const MAX_DELAY_MS = 260;
 const SETTLE_EASE = 'cubic-bezier(0.22, 1, 0.36, 1)';
 
 const COLORS = [
@@ -46,7 +47,7 @@ export function confettiBurst(anchor: HTMLElement): void {
   const animations: Animation[] = [];
   for (let i = 0; i < PIECE_COUNT; i++) {
     const piece = document.createElement('div');
-    const size = 6 + Math.random() * 4;
+    const size = 6 + Math.random() * 6;
     const round = Math.random() < 0.35;
     Object.assign(piece.style, {
       position: 'absolute',
@@ -60,14 +61,15 @@ export function confettiBurst(anchor: HTMLElement): void {
     });
     overlay.appendChild(piece);
 
-    // Initial velocity: upward fan, spread across the head width.
-    const angle = (-90 + (Math.random() - 0.5) * 110) * (Math.PI / 180);
-    const speed = 180 + Math.random() * 260;
+    // Initial velocity: upward fan, wide spread across the head width.
+    // Gentle pop then slow drift down — lively launch, long floaty fall.
+    const angle = (-90 + (Math.random() - 0.5) * 140) * (Math.PI / 180);
+    const speed = 120 + Math.random() * 170;
     const driftX = Math.cos(angle) * speed * (0.6 + Math.random() * 0.5);
     const riseY = Math.sin(angle) * speed; // negative → up
-    const fallY = 320 + Math.random() * 220; // gravity pull
-    const spin = (Math.random() - 0.5) * 720;
-    const delay = Math.random() * 120;
+    const fallY = 200 + Math.random() * 140; // gentle gravity pull
+    const spin = (Math.random() - 0.5) * 420;
+    const delay = Math.random() * MAX_DELAY_MS;
 
     animations.push(piece.animate(
       [
@@ -98,6 +100,6 @@ export function confettiBurst(anchor: HTMLElement): void {
 
   Promise.allSettled(animations.map((a) => a.finished)).then(cleanup);
   // Safety net: covers WAAPI `finished` promises that never resolve in practice
-  // (e.g. tab throttling). Max delay is 120ms; add margin beyond LIFE_MS.
-  setTimeout(cleanup, LIFE_MS + 120 + 500);
+  // (e.g. tab throttling). Max delay is 260ms; add margin beyond LIFE_MS.
+  setTimeout(cleanup, LIFE_MS + MAX_DELAY_MS + 500);
 }
