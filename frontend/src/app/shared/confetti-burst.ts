@@ -1,105 +1,65 @@
 /**
- * One-shot confetti popper burst, DOM + Web Animations API only.
- * Decorative: aria-hidden overlay, pointer-events none, removed on completion.
+ * One-shot confetti popper burst backed by the canvas-confetti library
+ * (https://github.com/catdad/canvas-confetti — zero-dependency, ISC license).
  * Colors come strictly from the "O Envelope" design tokens.
+ *
+ * Tuned for BIGGER pieces and SLOWER, more natural motion per user feedback
+ * ("too small and they move unnaturally fast"): low start velocity, gentle
+ * gravity, high tick count for a long floaty fall.
+ *
+ * canvas-confetti keeps ONE global full-screen canvas alive by design (it is
+ * reused across bursts and hidden when idle); we never need to clean it up.
  */
 
-const PIECE_COUNT = 64;
-const LIFE_MS = 2600;
-const MAX_DELAY_MS = 260;
-const SETTLE_EASE = 'cubic-bezier(0.22, 1, 0.36, 1)';
+import confetti, { type Shape } from 'canvas-confetti';
 
-const COLORS = [
-  'var(--color-gold)',
-  'var(--color-gold-soft)',
-  'var(--color-crimson)',
-  'var(--color-navy)',
-  'var(--color-paper-deep)',
+const FALLBACK_COLORS = ['#d4a855', '#e8c98a', '#a32638', '#1f2a44', '#3a3532'];
+
+const TOKEN_PROPERTIES = [
+  '--color-gold',
+  '--color-gold-soft',
+  '--color-crimson',
+  '--color-navy',
+  '--color-paper-deep',
 ];
+
+function tokenColors(): string[] {
+  const styles = getComputedStyle(document.documentElement);
+  const colors = TOKEN_PROPERTIES.map((prop) => styles.getPropertyValue(prop).trim()).filter(Boolean);
+  return colors.length === TOKEN_PROPERTIES.length ? colors : FALLBACK_COLORS;
+}
 
 function reducedMotion(): boolean {
   return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 }
 
-export function confettiBurst(anchor: HTMLElement): void {
-  if (reducedMotion() || document.hidden || typeof anchor.animate !== 'function') return;
+export function confettiBurst(anchor: HTMLElement): Promise<void> | undefined {
+  if (reducedMotion() || document.hidden) return;
 
   const rect = anchor.getBoundingClientRect();
   if (rect.width === 0 && rect.height === 0) return;
 
-  const overlay = document.createElement('div');
-  overlay.setAttribute('aria-hidden', 'true');
-  Object.assign(overlay.style, {
-    position: 'fixed',
-    left: '0',
-    top: '0',
-    width: '100%',
-    height: '100%',
-    pointerEvents: 'none',
-    zIndex: '9999',
-  });
-  document.body.appendChild(overlay);
-
   // Popper origin: the wax-seal spot at the card head center.
-  const originX = rect.left + rect.width / 2;
-  const originY = rect.top + 34;
-
-  const animations: Animation[] = [];
-  for (let i = 0; i < PIECE_COUNT; i++) {
-    const piece = document.createElement('div');
-    const size = 6 + Math.random() * 6;
-    const round = Math.random() < 0.35;
-    Object.assign(piece.style, {
-      position: 'absolute',
-      left: `${originX}px`,
-      top: `${originY}px`,
-      width: `${size}px`,
-      height: `${round ? size : size * 1.6}px`,
-      borderRadius: round ? '50%' : '2px',
-      background: COLORS[i % COLORS.length],
-      opacity: '0',
-    });
-    overlay.appendChild(piece);
-
-    // Initial velocity: upward fan, wide spread across the head width.
-    // Gentle pop then slow drift down — lively launch, long floaty fall.
-    const angle = (-90 + (Math.random() - 0.5) * 140) * (Math.PI / 180);
-    const speed = 120 + Math.random() * 170;
-    const driftX = Math.cos(angle) * speed * (0.6 + Math.random() * 0.5);
-    const riseY = Math.sin(angle) * speed; // negative → up
-    const fallY = 200 + Math.random() * 140; // gentle gravity pull
-    const spin = (Math.random() - 0.5) * 420;
-    const delay = Math.random() * MAX_DELAY_MS;
-
-    animations.push(piece.animate(
-      [
-        { transform: 'translate(0, 0) rotate(0deg)', opacity: 1, offset: 0 },
-        {
-          transform: `translate(${driftX * 0.45}px, ${riseY * 0.45}px) rotate(${spin * 0.4}deg)`,
-          opacity: 1,
-          offset: 0.28,
-        },
-        {
-          transform: `translate(${driftX}px, ${riseY * 0.1 + fallY}px) rotate(${spin}deg)`,
-          opacity: 0,
-        },
-      ],
-      { duration: LIFE_MS, delay, easing: SETTLE_EASE, fill: 'forwards' },
-    ));
-  }
-
-  let cleanedUp = false;
-  // Idempotent: removes the overlay exactly once, canceling any still-running
-  // animations. Wired to both the promise fast path and a guaranteed timeout net.
-  const cleanup = (): void => {
-    if (cleanedUp) return;
-    cleanedUp = true;
-    for (const a of animations) a.cancel();
-    overlay.remove();
+  const origin = {
+    x: (rect.left + rect.width / 2) / window.innerWidth,
+    y: (rect.top + 34) / window.innerHeight,
   };
 
-  Promise.allSettled(animations.map((a) => a.finished)).then(cleanup);
-  // Safety net: covers WAAPI `finished` promises that never resolve in practice
-  // (e.g. tab throttling). Max delay is 260ms; add margin beyond LIFE_MS.
-  setTimeout(cleanup, LIFE_MS + MAX_DELAY_MS + 500);
+  const options = {
+    particleCount: 110,
+    spread: 65,
+    startVelocity: 35,
+    gravity: 0.9,
+    decay: 0.9,
+    ticks: 320,
+    scalar: 1.6,
+    drift: 0.5,
+    shapes: ['square', 'circle'] as Shape[],
+    origin,
+    colors: tokenColors(),
+    zIndex: 9999,
+    disableForReducedMotion: true,
+  };
+
+  return confetti(options)?.then(() => undefined);
 }
