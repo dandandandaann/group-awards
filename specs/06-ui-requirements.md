@@ -55,6 +55,8 @@ Shell header: app name "Group Awards" + "Sair" (logout) when logged in.
 | nominee.photo | Foto (opcional) |
 | nominee.upload | Enviar foto |
 | voting.voteSaved | Voto salvo! |
+| voting.expandImage | Ver imagem em tela cheia |
+| voting.closeImage | Fechar |
 | voting.closed | Votação encerrada |
 | voting.waitingReveal | Aguardando revelação dos resultados |
 | voting.unavailable | Este award não está disponível |
@@ -80,7 +82,7 @@ Shell header: app name "Group Awards" + "Sair" (logout) when logged in.
 
 ## UX rules
 
-- Voting view shows one card per category; radio-select among nominees; current vote pre-selected from `my-votes`. Voting commits immediately on selection: the UI updates optimistically and a per-category PUT upsert (`PUT /api/categories/{categoryId}/vote`) fires right away — there is no save button. Confirmation = "Voto salvo!" toast fixed to the top-right of the viewport (overlays the page, so the layout never shifts; `role="status"` live region stays mounted; shown 2s, a new commit restarts the timer) plus the persistent "Voto registrado" tag per category. Rapid re-selections converge (latest click wins, one in-flight PUT per category). On failure the selection reverts to the last confirmed vote and the "Votação encerrada." / "Não foi possível salvar o voto." error banner (`role="alert"`) is shown.
+- Voting view shows one card per category; radio-select among nominees; current vote pre-selected from `my-votes`. Voting commits immediately on selection: the UI updates optimistically and a per-category PUT upsert (`PUT /api/categories/{categoryId}/vote`) fires right away — there is no save button. Confirmation = "Voto salvo!" toast fixed to the top-right of the viewport (overlays the page, so the layout never shifts; `role="status"` live region stays mounted; shown 2s, a new commit restarts the timer) plus the persistent "Voto registrado" tag per category. Rapid re-selections converge (latest click wins, one in-flight PUT per category). On failure the selection reverts to the last confirmed vote and the "Votação encerrada." / "Não foi possível salvar o voto." error banner (`role="alert"`) is shown. Nominee photos (voting and results views) carry a small "Ver imagem em tela cheia" button on their top-right corner; it opens the photo in a fullscreen viewer and never casts a vote. Nominees without a photo get no button.
 - After close, before reveal: "Votação encerrada — aguardando revelação dos resultados".
 - Revealed categories show per-nominee counts (bar layout), winner highlight; ties show multiple winners; zero votes shows "Sem votos nesta categoria".
 - Opening an unknown slug, or a Draft award while signed out, shows a single generic message: "Este award não está disponível" (API returns 404 for both), plus sign-in links when signed out.

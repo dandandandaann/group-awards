@@ -1,13 +1,14 @@
-import { Component, OnDestroy, OnInit, signal } from '@angular/core';
+import { Component, OnDestroy, OnInit, signal, viewChild } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { ApiService, AwardDetail, CategoryResult } from '../../core/api.service';
 import { AuthService } from '../../core/auth.service';
 import { ManageAwardPage } from '../manage-award/manage-award.page';
+import { ImageViewer } from '../../shared/image-viewer';
 
 @Component({
   selector: 'app-vote-award',
-  imports: [FormsModule, RouterLink, ManageAwardPage],
+  imports: [FormsModule, RouterLink, ManageAwardPage, ImageViewer],
   // anyComponentStyle warning budget is 8 kB (angular.json): the shared
   // envelope-liner / seal-crack / reveal primitives were extracted to
   // styles.css; what remains here is genuinely page-specific craft
@@ -147,7 +148,7 @@ import { ManageAwardPage } from '../manage-award/manage-award.page';
       height: 1px;
     }
 
-    .va-radio:focus-visible + .va-nominee-photo,
+    .va-radio:focus-visible + .va-photo-wrap .va-nominee-photo,
     .va-radio:focus-visible ~ .va-nominee-info {
       box-shadow: var(--focus-ring);
     }
@@ -184,6 +185,35 @@ import { ManageAwardPage } from '../manage-award/manage-award.page';
       border: 1px solid var(--color-paper-line);
       flex: none;
     }
+
+    /* expand button: always visible (touch), corner of the photo */
+    .va-photo-wrap { position: relative; flex: none; display: flex; }
+
+    .va-expand {
+      position: absolute;
+      top: -6px;
+      right: -6px;
+      width: 22px;
+      height: 22px;
+      padding: 0;
+      display: grid;
+      place-items: center;
+      border: 1px solid var(--color-paper-line);
+      border-radius: 50%;
+      background: var(--color-paper-raised);
+      color: var(--color-navy);
+      box-shadow: var(--shadow-paper);
+      cursor: zoom-in;
+    }
+
+    /* 34px hit area; bigger would swallow taps meant to vote */
+    .va-expand::after { content: ''; position: absolute; inset: -6px; }
+
+    .va-expand:hover { border-color: var(--color-navy-line); }
+
+    .va-expand:focus-visible { outline: none; box-shadow: var(--focus-ring); }
+
+    .va-expand svg { width: 12px; height: 12px; }
 
     .va-nominee-info { display: flex; flex-direction: column; min-width: 0; }
 
@@ -504,6 +534,15 @@ export class VoteAwardPage implements OnInit, OnDestroy {
         });
       },
     });
+  }
+
+  private viewer = viewChild(ImageViewer);
+
+  /** Opens the photo fullscreen; the button sits inside the radio label, so never vote. */
+  expand(event: MouseEvent, src: string, alt: string): void {
+    event.preventDefault();
+    event.stopPropagation();
+    this.viewer()?.open(src, alt, event.currentTarget as HTMLElement);
   }
 
   maxVotes(result: CategoryResult): number {

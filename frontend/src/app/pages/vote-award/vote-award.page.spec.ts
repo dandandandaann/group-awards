@@ -171,6 +171,89 @@ describe('VoteAwardPage', () => {
     }
   });
 
+  describe('image viewer', () => {
+    // jsdom has no showModal(); a minimal stand-in that keeps open + close event semantics
+    beforeAll(() => {
+      const proto = HTMLDialogElement.prototype as unknown as Record<string, unknown>;
+      proto['showModal'] ??= function (this: HTMLDialogElement) { this.setAttribute('open', ''); };
+      proto['close'] ??= function (this: HTMLDialogElement) {
+        if (!this.hasAttribute('open')) return;
+        this.removeAttribute('open');
+        this.dispatchEvent(new Event('close'));
+      };
+    });
+
+    const withImages = (status: number): AwardDetail => ({
+      ...award,
+      status,
+      categories: [{
+        ...award.categories[0],
+        nominees: [
+          { id: 'n1', name: 'Movie A', description: null, imageUrl: '/img/a.png', displayOrder: 0 },
+          { id: 'n2', name: 'Movie B', description: null, imageUrl: null, displayOrder: 1 },
+        ],
+      }],
+    });
+    const q = (sel: string) => fixture.nativeElement.querySelector(sel);
+
+    it('expand opens the viewer without voting; Fechar closes it and returns focus', () => {
+      component.award.set(withImages(1));
+      fixture.detectChanges();
+
+      const buttons = fixture.nativeElement.querySelectorAll('.va-expand');
+      expect(buttons.length).toBe(1); // no button for the nominee without imageUrl
+      const expand = buttons[0] as HTMLButtonElement;
+      expect(expand.type).toBe('button');
+      expect(expand.getAttribute('aria-label')).toBe('Ver imagem em tela cheia');
+
+      expand.focus();
+      expand.click();
+      fixture.detectChanges();
+
+      http.expectNone('/api/categories/c1/vote');
+      expect(component.selection()['c1']).toBeUndefined();
+      expect((q('.va-radio') as HTMLInputElement).checked).toBe(false);
+
+      const dialog = q('dialog.iv-dialog') as HTMLDialogElement;
+      expect(dialog.open).toBe(true);
+      expect((q('.iv-image') as HTMLImageElement).getAttribute('src')).toBe('/img/a.png');
+      expect(document.activeElement).toBe(q('.iv-close'));
+      expect(document.documentElement.style.overflow).toBe('hidden');
+
+      (q('.iv-close') as HTMLButtonElement).click();
+      fixture.detectChanges();
+      expect(dialog.open).toBe(false);
+      expect(document.activeElement).toBe(expand);
+      expect(document.documentElement.style.overflow).toBe('');
+    });
+
+    it('opens from the results view and closes on backdrop click', () => {
+      component.award.set(withImages(2));
+      component.results.set(new Map([['c1', {
+        categoryId: 'c1', winnerIds: ['n1'],
+        nominees: [
+          { id: 'n1', name: 'Movie A', imageUrl: '/img/a.png', voteCount: 2 },
+          { id: 'n2', name: 'Movie B', imageUrl: null, voteCount: 0 },
+        ],
+      } as never]]));
+      fixture.detectChanges();
+
+      const expand = q('.va-result-row .va-expand') as HTMLButtonElement;
+      expand.click();
+      fixture.detectChanges();
+      const dialog = q('dialog.iv-dialog') as HTMLDialogElement;
+      expect(dialog.open).toBe(true);
+
+      (q('.iv-image') as HTMLElement).click(); // clicks on the image keep it open
+      expect(dialog.open).toBe(true);
+
+      dialog.click(); // target === dialog: the dark area
+      fixture.detectChanges();
+      expect(dialog.open).toBe(false);
+      expect(document.activeElement).toBe(expand);
+    });
+  });
+
   it('does not render a save button', () => {
     fixture.detectChanges();
     const saveButton = fixture.nativeElement.querySelector('.va-save-btn');

@@ -99,7 +99,16 @@
                     [ngModel]="selection()[category.id]"
                     (ngModelChange)="vote(category.id, $event)" />
                   @if (nominee.imageUrl) {
-                    <img class="va-nominee-photo" [src]="nominee.imageUrl" [alt]="nominee.name" />
+                    <span class="va-photo-wrap">
+                      <img class="va-nominee-photo" [src]="nominee.imageUrl" [alt]="nominee.name" />
+                      <button type="button" class="va-expand" aria-label="Ver imagem em tela cheia"
+                        (click)="expand($event, nominee.imageUrl, nominee.name)">
+                        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8"
+                          stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                          <path d="M10 2.5h3.5V6M6 13.5H2.5V10M13.5 2.5 9 7M2.5 13.5 7 9" />
+                        </svg>
+                      </button>
+                    </span>
                   }
                   <span class="va-nominee-info">
                     <strong class="va-nominee-name">{{ nominee.name }}</strong>
@@ -120,7 +129,16 @@
                   [class.va-result-winner]="result.winnerIds.includes(nominee.id)"
                   [class.winner-gold]="result.winnerIds.includes(nominee.id)">
                   @if (nominee.imageUrl) {
-                    <img class="va-nominee-photo" [src]="nominee.imageUrl" [alt]="nominee.name" />
+                    <span class="va-photo-wrap">
+                      <img class="va-nominee-photo" [src]="nominee.imageUrl" [alt]="nominee.name" />
+                      <button type="button" class="va-expand" aria-label="Ver imagem em tela cheia"
+                        (click)="expand($event, nominee.imageUrl, nominee.name)">
+                        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8"
+                          stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                          <path d="M10 2.5h3.5V6M6 13.5H2.5V10M13.5 2.5 9 7M2.5 13.5 7 9" />
+                        </svg>
+                      </button>
+                    </span>
                   }
                   <div class="va-result-body">
                     <div class="va-result-line">
@@ -148,6 +166,8 @@
         </article>
       }
     </section>
+
+    <app-image-viewer />
 
     @if (a.status === 2 && a.categories.every(c => !c.revealedAt && !results().has(c.id))) {
       <div class="va-banner va-banner-waiting" role="status">
