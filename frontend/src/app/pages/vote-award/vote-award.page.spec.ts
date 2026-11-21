@@ -139,6 +139,38 @@ describe('VoteAwardPage', () => {
     expect(component.error()).toBe('');
   });
 
+  it('shows one mounted "Voto salvo!" toast and restarts its 2s timer on re-vote', () => {
+    vi.useFakeTimers();
+    try {
+      const toasts = () => fixture.nativeElement.querySelectorAll('[role="status"]');
+      expect(toasts().length).toBe(1); // live region mounted before any vote
+      expect(toasts()[0].textContent.trim()).toBe('');
+
+      component.vote('c1', 'n1');
+      http.expectOne('/api/categories/c1/vote').flush(null);
+      fixture.detectChanges();
+      expect(component.saved()).toBe(true);
+      expect(toasts()[0].textContent).toContain('Voto salvo!');
+
+      vi.advanceTimersByTime(1500);
+      component.vote('c2', 'n3');
+      http.expectOne('/api/categories/c2/vote').flush(null);
+      fixture.detectChanges();
+      expect(toasts().length).toBe(1);
+
+      vi.advanceTimersByTime(1500); // 3s after first vote, 1.5s after second
+      expect(component.saved()).toBe(true);
+
+      vi.advanceTimersByTime(500 + 300);
+      fixture.detectChanges();
+      expect(component.saved()).toBe(false);
+      expect(toasts().length).toBe(1);
+      expect(toasts()[0].textContent.trim()).toBe('');
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it('does not render a save button', () => {
     fixture.detectChanges();
     const saveButton = fixture.nativeElement.querySelector('.va-save-btn');

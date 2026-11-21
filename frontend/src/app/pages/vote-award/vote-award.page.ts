@@ -210,10 +210,51 @@ import { ManageAwardPage } from '../manage-award/manage-award.page';
 
     .va-banner-actions { display: flex; gap: var(--space-2); }
 
-    .va-banner-saved {
+    /* "Voto salvo!" toast: fixed overlay, out of flow, so nothing shifts.
+       Sits just below the app header so it never covers Sair; no actions,
+       so pointer-events: none lets clicks pass through. */
+    .va-toast {
+      position: fixed;
+      top: 4.75rem;
+      right: var(--space-4);
+      z-index: 1000;
+      max-width: calc(100vw - 2 * var(--space-4));
+      display: flex;
+      align-items: center;
+      gap: var(--space-3);
+      padding: var(--space-3) var(--space-4);
+      border-radius: var(--radius-md);
+      border: 1px solid var(--color-paper-line);
       background: var(--state-success-bg);
       color: var(--state-success);
+      font-size: var(--text-sm);
       font-weight: 600;
+      box-shadow: var(--shadow-paper);
+      pointer-events: none;
+      opacity: 0;
+      transform: translateY(-8px);
+      transition: opacity var(--dur-base) var(--ease-settle),
+        transform var(--dur-base) var(--ease-settle);
+    }
+
+    .va-toast-visible {
+      opacity: 1;
+      transform: none;
+    }
+
+    @media (max-width: 480px) {
+      .va-toast {
+        right: var(--space-3);
+        max-width: calc(100vw - 2 * var(--space-3));
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .va-toast,
+      .va-toast-visible {
+        transform: none;
+        transition: none;
+      }
     }
 
     .va-seal-dot {
@@ -324,13 +365,17 @@ export class VoteAwardPage implements OnInit, OnDestroy {
   loading = signal(true);
   unavailable = signal(false);
   error = signal('');
+  /** Drives the toast's visibility. */
   saved = signal(false);
+  /** Live-region content; cleared only after the fade-out so it doesn't empty mid-fade. */
+  savedText = signal('');
 
   /** categoryId → nomineeId currently being sent (latest-wins queue). */
   private inFlight = new Map<string, string>();
   /** categoryId → nomineeId desired while a PUT is in flight. */
   private pending = new Map<string, string>();
-  private savedTimer: ReturnType<typeof setTimeout> | null = null;
+  private savedTimer: ReturnType<typeof setTimeout> | undefined;
+  private savedClearTimer: ReturnType<typeof setTimeout> | undefined;
   protected slug = '';
 
   constructor(private api: ApiService, private route: ActivatedRoute, private auth: AuthService) {}
@@ -359,9 +404,20 @@ export class VoteAwardPage implements OnInit, OnDestroy {
   }
 
   ngOnDestroy(): void {
-    if (this.savedTimer !== null) {
-      clearTimeout(this.savedTimer);
-    }
+    clearTimeout(this.savedTimer);
+    clearTimeout(this.savedClearTimer);
+  }
+
+  /** Shows the toast for 2s; a new vote restarts the timer instead of stacking. */
+  private showSaved(): void {
+    clearTimeout(this.savedTimer);
+    clearTimeout(this.savedClearTimer);
+    this.savedText.set('Voto salvo!');
+    this.saved.set(true);
+    this.savedTimer = setTimeout(() => {
+      this.saved.set(false);
+      this.savedClearTimer = setTimeout(() => this.savedText.set(''), 300);
+    }, 2000);
   }
 
   private loadMyVotes(slug: string): void {
@@ -407,9 +463,8 @@ export class VoteAwardPage implements OnInit, OnDestroy {
           this.sendVote(categoryId, next);
           return;
         }
-        this.saved.set(true);
         this.error.set('');
-        this.savedTimer = setTimeout(() => this.saved.set(false), 2000);
+        this.showSaved();
       },
       error: (err) => {
         this.inFlight.delete(categoryId);

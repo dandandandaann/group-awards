@@ -51,12 +51,13 @@
           </span>
         </div>
       }
-      @if (saved()) {
-        <div class="va-banner va-banner-saved" role="status">
+      <!-- live region stays mounted; only its content toggles, so it is announced reliably -->
+      <div class="va-toast" role="status" data-testid="saved-toast" [class.va-toast-visible]="saved()">
+        @if (savedText()) {
           <span class="va-seal-dot" aria-hidden="true"></span>
-          Voto salvo!
-        </div>
-      }
+          {{ savedText() }}
+        }
+      </div>
       @if (error()) {
         <div class="va-banner va-banner-error" role="alert">{{ error() }}</div>
       }
