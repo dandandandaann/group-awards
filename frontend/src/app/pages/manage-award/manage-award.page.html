@@ -20,7 +20,11 @@
       }
       <div class="ma-status-row">
         <span class="badge" [attr.data-status]="statusKey()">{{ statusLabel() }}</span>
-        @if (a.status === 0) {
+        @if (!isOwner()) {
+          @if (a.status === 0) {
+            <span class="ma-voters-note">Você pode criar e editar categorias e indicados.</span>
+          }
+        } @else if (a.status === 0) {
           <button class="btn btn-primary" (click)="openVoting()">Abrir votação</button>
         } @else if (a.status === 1) {
           <button class="btn btn-secondary" (click)="closeVoting()">Fechar votação</button>
@@ -30,15 +34,13 @@
       </div>
     </header>
 
-    @if (a.status !== 0) {
-      <div class="ma-share">
-        <span class="caps-label">Link de votação</span>
-        <span class="ma-share-url">{{ shareUrl() }}</span>
-        <button class="btn btn-ghost ma-btn-sm" (click)="copyLink()">
-          @if (copied()) { Copiado! } @else { Copiar }
-        </button>
-      </div>
-    }
+    <div class="ma-share">
+      <span class="caps-label">{{ a.status === 0 ? 'Link para colaborar' : 'Link de votação' }}</span>
+      <span class="ma-share-url">{{ shareUrl() }}</span>
+      <button class="btn btn-ghost ma-btn-sm" (click)="copyLink()">
+        @if (copied()) { Copiado! } @else { Copiar }
+      </button>
+    </div>
 
     @if (error()) {
       <p class="ma-error">{{ error() }}</p>
@@ -106,7 +108,7 @@
               [(ngModel)]="newNomineeDescriptions[category.id]" [name]="'nominee-desc-' + category.id"></textarea>
             <button class="btn btn-secondary" (click)="addNominee(category)">Adicionar indicado</button>
           </div>
-        } @else if (a.status === 2 && !category.revealedAt) {
+        } @else if (a.status === 2 && !category.revealedAt && isOwner()) {
           <div class="ma-new-form">
             <button class="btn btn-primary ma-seal-btn" (click)="reveal(category)">Revelar</button>
           </div>
@@ -142,7 +144,7 @@
     }
 
     <!-- ---------- Voters panel ---------- -->
-    @if (a.status !== 0) {
+    @if (a.status !== 0 && isOwner()) {
       <article class="ma-envelope">
         <div class="ma-envelope-head">
           <h2>Quem votou</h2>

@@ -23,11 +23,7 @@ public class CategoriesController(GroupAwardsDbContext db) : ControllerBase
             return NotFound();
         }
 
-        if (!await AccessControlService.IsOwnerOrGlobalAdminAsync(User, award, db))
-        {
-            return Forbid();
-        }
-
+        // Any signed-in link holder may edit the structure while Draft (FR-21).
         if (award.Status != AwardStatus.Draft)
         {
             return Conflict(new { error = "The award structure is locked once voting opens." });
@@ -69,11 +65,7 @@ public class CategoriesController(GroupAwardsDbContext db) : ControllerBase
             return NotFound();
         }
 
-        if (!await AccessControlService.IsOwnerOrGlobalAdminAsync(User, award, db))
-        {
-            return Forbid();
-        }
-
+        // Any signed-in link holder may edit the structure while Draft (FR-21).
         if (award.Status != AwardStatus.Draft)
         {
             return Conflict(new { error = "The award structure is locked once voting opens." });
@@ -110,11 +102,7 @@ public class CategoriesController(GroupAwardsDbContext db) : ControllerBase
             return NotFound();
         }
 
-        if (!await AccessControlService.IsOwnerOrGlobalAdminAsync(User, award, db))
-        {
-            return Forbid();
-        }
-
+        // Any signed-in link holder may edit the structure while Draft (FR-21).
         if (award.Status != AwardStatus.Draft)
         {
             return Conflict(new { error = "The award structure is locked once voting opens." });

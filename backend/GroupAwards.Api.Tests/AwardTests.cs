@@ -34,7 +34,7 @@ public class AwardTests : ApiTestBase
     }
 
     [Fact]
-    public async Task GetAward_BySlug_NonOwner_Draft_Returns404()
+    public async Task GetAward_BySlug_Draft_VisibleToSignedInLinkHolder_HiddenFromAnonymous()
     {
         var (ownerToken, otherToken) = await SetupTwoUsersAsync();
         Client.DefaultRequestHeaders.Authorization = new("Bearer", ownerToken);
@@ -42,11 +42,11 @@ public class AwardTests : ApiTestBase
             new { title = "Secreto" }));
         var slug = created.GetProperty("slug").GetString()!;
 
-        // Non-owner sees 404 while Draft.
+        // Signed-in non-owner with the link sees the Draft (collaborator).
         Client.DefaultRequestHeaders.Authorization = new("Bearer", otherToken);
-        Assert.Equal(HttpStatusCode.NotFound, (await Client.GetAsync($"/api/awards/{slug}")).StatusCode);
+        Assert.Equal(HttpStatusCode.OK, (await Client.GetAsync($"/api/awards/{slug}")).StatusCode);
 
-        // Anonymous sees 404 too.
+        // Anonymous sees 404.
         Client.DefaultRequestHeaders.Authorization = null;
         Assert.Equal(HttpStatusCode.NotFound, (await Client.GetAsync($"/api/awards/{slug}")).StatusCode);
     }
@@ -106,7 +106,7 @@ public class AwardTests : ApiTestBase
     }
 
     [Fact]
-    public async Task CategoryCrud_NonOwner_Returns403()
+    public async Task Collaborator_CanEditStructure_ButNotAwardOrStatus()
     {
         var (ownerToken, otherToken) = await SetupTwoUsersAsync();
         Client.DefaultRequestHeaders.Authorization = new("Bearer", ownerToken);
@@ -114,10 +114,55 @@ public class AwardTests : ApiTestBase
         var awardId = created.GetProperty("id").GetString()!;
 
         Client.DefaultRequestHeaders.Authorization = new("Bearer", otherToken);
-        Assert.Equal(HttpStatusCode.Forbidden, (await Client.PostAsJsonAsync(
-            $"/api/awards/{awardId}/categories", new { name = "Hijack" })).StatusCode);
+
+        // Categories and nominees: create / edit / delete (FR-21, FR-22).
+        var catResponse = await Client.PostAsJsonAsync($"/api/awards/{awardId}/categories", new { name = "Cat" });
+        Assert.Equal(HttpStatusCode.Created, catResponse.StatusCode);
+        var categoryId = (await ReadJsonAsync(catResponse)).GetProperty("id").GetString()!;
+        Assert.Equal(HttpStatusCode.OK, (await Client.PutAsJsonAsync(
+            $"/api/categories/{categoryId}", new { name = "Renamed" })).StatusCode);
+
+        var n1 = await Client.PostAsJsonAsync($"/api/categories/{categoryId}/nominees", new { name = "N1" });
+        Assert.Equal(HttpStatusCode.OK, n1.StatusCode);
+        var n1Id = (await ReadJsonAsync(n1)).GetProperty("id").GetString()!;
+        Assert.Equal(HttpStatusCode.OK, (await Client.PutAsJsonAsync(
+            $"/api/nominees/{n1Id}", new { name = "N1 edit" })).StatusCode);
+        await Client.PostAsJsonAsync($"/api/categories/{categoryId}/nominees", new { name = "N2" });
+        var n3 = await ReadJsonAsync(await Client.PostAsJsonAsync(
+            $"/api/categories/{categoryId}/nominees", new { name = "N3" }));
+        Assert.Equal(HttpStatusCode.NoContent, (await Client.DeleteAsync(
+            $"/api/nominees/{n3.GetProperty("id").GetString()}")).StatusCode);
+
+        // Award itself and its status stay owner-only (FR-18, FR-19, FR-26).
+        Assert.Equal(HttpStatusCode.Forbidden, (await Client.PutAsJsonAsync(
+            $"/api/awards/{awardId}", new { title = "Hijack" })).StatusCode);
+        Assert.Equal(HttpStatusCode.Forbidden, (await Client.PostAsync(
+            $"/api/awards/{awardId}/open", null)).StatusCode);
         Assert.Equal(HttpStatusCode.Forbidden, (await Client.DeleteAsync(
             $"/api/awards/{awardId}")).StatusCode);
+
+        // Owner opens; structure locks for everyone (FR-24).
+        Client.DefaultRequestHeaders.Authorization = new("Bearer", ownerToken);
+        Assert.Equal(HttpStatusCode.OK, (await Client.PostAsync($"/api/awards/{awardId}/open", null)).StatusCode);
+
+        Client.DefaultRequestHeaders.Authorization = new("Bearer", otherToken);
+        Assert.Equal(HttpStatusCode.Conflict, (await Client.PostAsJsonAsync(
+            $"/api/awards/{awardId}/categories", new { name = "Late" })).StatusCode);
+        Assert.Equal(HttpStatusCode.Forbidden, (await Client.PostAsync(
+            $"/api/awards/{awardId}/close", null)).StatusCode);
+    }
+
+    [Fact]
+    public async Task CategoryCrud_Anonymous_Returns401()
+    {
+        var (ownerToken, _) = await SetupTwoUsersAsync();
+        Client.DefaultRequestHeaders.Authorization = new("Bearer", ownerToken);
+        var created = await ReadJsonAsync(await Client.PostAsJsonAsync("/api/awards", new { title = "A" }));
+        var awardId = created.GetProperty("id").GetString()!;
+
+        Client.DefaultRequestHeaders.Authorization = null;
+        Assert.Equal(HttpStatusCode.Unauthorized, (await Client.PostAsJsonAsync(
+            $"/api/awards/{awardId}/categories", new { name = "Anon" })).StatusCode);
     }
 
     [Fact]

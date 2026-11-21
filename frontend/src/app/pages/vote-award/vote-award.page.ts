@@ -3,10 +3,11 @@ import { ActivatedRoute, RouterLink } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { ApiService, AwardDetail, CategoryResult } from '../../core/api.service';
 import { AuthService } from '../../core/auth.service';
+import { ManageAwardPage } from '../manage-award/manage-award.page';
 
 @Component({
   selector: 'app-vote-award',
-  imports: [FormsModule, RouterLink],
+  imports: [FormsModule, RouterLink, ManageAwardPage],
   // anyComponentStyle warning budget is 8 kB (angular.json): the shared
   // envelope-liner / seal-crack / reveal primitives were extracted to
   // styles.css; what remains here is genuinely page-specific craft
@@ -330,12 +331,17 @@ export class VoteAwardPage implements OnInit, OnDestroy {
   /** categoryId → nomineeId desired while a PUT is in flight. */
   private pending = new Map<string, string>();
   private savedTimer: ReturnType<typeof setTimeout> | null = null;
-  private slug = '';
+  protected slug = '';
 
   constructor(private api: ApiService, private route: ActivatedRoute, private auth: AuthService) {}
 
   ngOnInit(): void {
     this.slug = this.route.snapshot.paramMap.get('slug') ?? '';
+    this.load();
+  }
+
+  /** (Re)loads the award; also called when the embedded draft editor opens voting. */
+  load(): void {
     this.api.getAwardBySlug(this.slug).subscribe({
       next: (award) => {
         this.award.set(award);

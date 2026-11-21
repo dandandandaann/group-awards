@@ -9,7 +9,21 @@
       <span class="caps-label">Envelope extraviado</span>
       <p class="va-unavailable-text">Este award não está disponível.</p>
     </div>
+    @if (!auth.currentUser()) {
+      <div class="va-banner va-banner-auth">
+        <span class="va-banner-text">Se você recebeu este link, entre para ver o award.</span>
+        <span class="va-banner-actions">
+          <a class="btn btn-primary va-banner-btn"
+            routerLink="/login" [queryParams]="{ redirect: '/awards/' + slug }">Entrar</a>
+          <a class="btn btn-ghost va-banner-btn"
+            routerLink="/registrar" [queryParams]="{ redirect: '/awards/' + slug }">Criar conta</a>
+        </span>
+      </div>
+    }
   </div>
+} @else if (award()?.status === 0) {
+  <!-- Draft: same link, collaborative editor (status changes stay owner-only). -->
+  <app-manage-award (statusChanged)="load()" />
 } @else if (award(); as a) {
   <div class="va-page">
     <header class="va-header">

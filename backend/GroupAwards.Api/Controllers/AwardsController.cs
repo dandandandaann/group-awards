@@ -74,7 +74,7 @@ public class AwardsController(GroupAwardsDbContext db, ImageStorageService image
             voteCounts.GetValueOrDefault(a.Id), a.Categories.Count)));
     }
 
-    /// <summary>Public read by slug; Draft hidden from non-owners (FR-16, FR-17).</summary>
+    /// <summary>Public read by slug; Draft visible to any signed-in link holder (FR-16, FR-17).</summary>
     [AllowAnonymous]
     [HttpGet("{slug}")]
     public async Task<ActionResult<AwardDetailDto>> GetBySlug(string slug)
@@ -88,13 +88,8 @@ public class AwardsController(GroupAwardsDbContext db, ImageStorageService image
             return NotFound();
         }
 
+        // Draft: the share link invites collaborators, who must sign in to see and edit it.
         if (award.Status == AwardStatus.Draft && !User.Identity!.IsAuthenticated)
-        {
-            return NotFound();
-        }
-
-        if (award.Status == AwardStatus.Draft
-            && !await AccessControlService.IsOwnerOrGlobalAdminAsync(User, award, db))
         {
             return NotFound();
         }

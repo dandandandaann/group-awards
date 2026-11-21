@@ -1,7 +1,8 @@
-import { Component, ElementRef, Injector, OnInit, QueryList, ViewChildren, computed, inject, signal } from '@angular/core';
+import { Component, ElementRef, Injector, OnInit, QueryList, ViewChildren, computed, inject, output, signal } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { ApiService, AwardDetail, Category, CategoryResult, Nominee, Voter } from '../../core/api.service';
+import { AuthService } from '../../core/auth.service';
 import { ConfirmDialog } from '../../shared/confirm-dialog';
 import { confettiBurst } from '../../shared/confetti-burst';
 
@@ -213,6 +214,18 @@ export class ManageAwardPage implements OnInit {
   readonly hasUnrevealed = computed(() =>
     !!this.award()?.categories.some((c) => !c.revealedAt));
 
+  /** Owner or global admin controls status; other link holders only edit the structure. */
+  readonly isOwner = computed(() => {
+    const user = this.auth.currentUser();
+    const award = this.award();
+    return !!user && !!award && (user.id === award.ownerId || user.isGlobalAdmin);
+  });
+
+  private readonly auth = inject(AuthService);
+
+  /** Fires after the owner opens voting, so a host page (the share link) can switch views. */
+  readonly statusChanged = output<void>();
+
   constructor(private api: ApiService, private route: ActivatedRoute) {}
 
   ngOnInit(): void {
@@ -227,7 +240,7 @@ export class ManageAwardPage implements OnInit {
       next: (award) => {
         this.award.set(award);
         this.loading.set(false);
-        if (award.status !== 0) {
+        if (award.status !== 0 && this.isOwner()) {
           this.api.voters(award.id).subscribe((v) => this.voters.set(v));
           this.loadResults(award.slug);
         }
@@ -274,7 +287,10 @@ export class ManageAwardPage implements OnInit {
     }
     this.withAward((a) =>
       this.api.openAward(a.id).subscribe({
-        next: () => this.refresh(),
+        next: () => {
+          this.refresh();
+          this.statusChanged.emit();
+        },
         error: (err) => this.error.set(err.error?.error ?? 'Erro ao abrir a votação.'),
       }));
   }

@@ -26,16 +26,16 @@ Identifiers are stable; new requirements are appended, never renumbered.
 
 - **FR-15**: Any registered user can create multiple awards (title required, description optional). New awards start in `Draft`.
 - **FR-16**: Each award gets a unique 12-character URL-safe slug used in its share link; the platform has no public award listing (unlisted access only).
-- **FR-17**: `GET /api/awards/{slug}` returns the award with categories and nominees. Non-owners (except global admin) receive `404` while the award is in `Draft`.
+- **FR-17**: `GET /api/awards/{slug}` returns the award with categories and nominees. While the award is in `Draft`, any signed-in user with the link can read it; anonymous users receive `404`. The link is the same for Draft and voting.
 - **FR-18**: Only the owner (or global admin) can edit title/description, and only while the award is in `Draft`.
 - **FR-19**: Only the owner (or global admin) can delete an award, in any status. Deleting cascades to categories, nominees, votes, and removes uploaded images (best effort).
-- **FR-20**: The owner sees the share link and can copy it to invite voters.
+- **FR-20**: The share link is shown from `Draft` onward and can be copied to invite collaborators (in `Draft`) and voters (once open).
 
 ## Categories & nominees
 
-- **FR-21**: The owner can add, rename, reorder, and delete categories while the award is in `Draft`.
-- **FR-22**: The owner can add, edit, reorder, and delete nominees (name required; description optional) while the award is in `Draft`.
-- **FR-23**: The owner can upload an optional photo per nominee: jpg/png/webp only, max 2 MB, stored with a GUID filename.
+- **FR-21**: Any signed-in user with the link (owner included) can add, rename, reorder, and delete categories while the award is in `Draft`.
+- **FR-22**: Any signed-in user with the link (owner included) can add, edit, reorder, and delete nominees (name required; description optional) while the award is in `Draft`.
+- **FR-23**: Any signed-in user with the link can upload an optional photo per nominee: jpg/png/webp only, max 2 MB, stored with a GUID filename.
 - **FR-24**: Once the award is opened, category/nominee structure is **locked**: all structure mutations return `409 Conflict`.
 - **FR-25**: Deleting a category cascades to its nominees and votes.
 

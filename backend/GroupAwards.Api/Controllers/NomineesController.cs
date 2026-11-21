@@ -31,11 +31,7 @@ public class NomineesController(
             return NotFound();
         }
 
-        if (!await AccessControlService.IsOwnerOrGlobalAdminAsync(User, award, db))
-        {
-            return Forbid();
-        }
-
+        // Any signed-in link holder may edit the structure while Draft (FR-22).
         if (award.Status != AwardStatus.Draft)
         {
             return Conflict(new { error = "The award structure is locked once voting opens." });
@@ -79,11 +75,7 @@ public class NomineesController(
             return NotFound();
         }
 
-        if (!await AccessControlService.IsOwnerOrGlobalAdminAsync(User, award, db))
-        {
-            return Forbid();
-        }
-
+        // Any signed-in link holder may edit the structure while Draft (FR-22).
         if (award.Status != AwardStatus.Draft)
         {
             return Conflict(new { error = "The award structure is locked once voting opens." });
@@ -130,11 +122,7 @@ public class NomineesController(
             return NotFound();
         }
 
-        if (!await AccessControlService.IsOwnerOrGlobalAdminAsync(User, award, db))
-        {
-            return Forbid();
-        }
-
+        // Any signed-in link holder may edit the structure while Draft (FR-22).
         if (award.Status != AwardStatus.Draft)
         {
             return Conflict(new { error = "The award structure is locked once voting opens." });
@@ -163,11 +151,7 @@ public class NomineesController(
             return NotFound();
         }
 
-        if (!await AccessControlService.IsOwnerOrGlobalAdminAsync(User, award, db))
-        {
-            return Forbid();
-        }
-
+        // Any signed-in link holder may edit the structure while Draft (FR-22).
         if (award.Status != AwardStatus.Draft)
         {
             return Conflict(new { error = "The award structure is locked once voting opens." });

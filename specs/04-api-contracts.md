@@ -22,28 +22,28 @@ All JSON under `/api`. JWT bearer auth; `[Authorize]` unless marked anonymous. O
 | POST | `/api/awards` | any user | 201 award (Draft) | 400 |
 | GET | `/api/awards/mine` | owner's awards + category counts | 200 list | 401 |
 | GET | `/api/awards/voted` | awards where current user has ≥1 vote (any status) | 200 `[{id, ownerId, slug, title, description, status, votedCategoryCount, categoryCount}]` | 401 |
-| GET | `/api/awards/{slug}` | owner/admin: any status; others: non-Draft only | 200 award + categories + nominees (no results) | 404 (Draft or unknown, non-owner) |
+| GET | `/api/awards/{slug}` | any signed-in user: any status; anonymous: non-Draft only | 200 award + categories + nominees (no results) | 404 (unknown, or Draft for anonymous) |
 | PUT | `/api/awards/{id}` | owner/admin, Draft only | 200 | 403; 409 not Draft |
 | DELETE | `/api/awards/{id}` | owner/admin, any status | 204 | 403 |
 | POST | `/api/awards/{id}/open` | owner, Draft; ≥1 category, each with ≥2 nominees | 200 award (Open) | 403; 409 invalid state or structure |
 | POST | `/api/awards/{id}/close` | owner, Open | 200 award (Closed) | 403; 409 |
 | GET | `/api/awards/{id}/voters` | owner/admin | 200 `[{userId, displayName, votedCategoryCount}]` | 403 |
 
-## Categories (Draft only, owner/admin)
+## Categories (Draft only, any signed-in link holder)
 
 | Method | Route | Body | Success | Errors |
 |--------|-------|------|---------|--------|
-| POST | `/api/awards/{awardId}/categories` | `{name}` | 201 | 403; 409 not Draft |
-| PUT | `/api/categories/{id}` | `{name, displayOrder?}` | 200 | 403; 409 |
-| DELETE | `/api/categories/{id}` | — | 204 | 403; 409 |
+| POST | `/api/awards/{awardId}/categories` | `{name}` | 201 | 401; 409 not Draft |
+| PUT | `/api/categories/{id}` | `{name, displayOrder?}` | 200 | 401; 409 |
+| DELETE | `/api/categories/{id}` | — | 204 | 401; 409 |
 
-## Nominees (Draft only, owner/admin)
+## Nominees (Draft only, any signed-in link holder)
 
 | Method | Route | Body | Success | Errors |
 |--------|-------|------|---------|--------|
-| POST | `/api/categories/{categoryId}/nominees` | `{name, description?}` | 201 | 403; 409 |
-| PUT | `/api/nominees/{id}` | `{name?, description?, displayOrder?}` | 200 | 403; 409 |
-| DELETE | `/api/nominees/{id}` | — | 204 | 403; 409 |
+| POST | `/api/categories/{categoryId}/nominees` | `{name, description?}` | 201 | 401; 409 |
+| PUT | `/api/nominees/{id}` | `{name?, description?, displayOrder?}` | 200 | 401; 409 |
+| DELETE | `/api/nominees/{id}` | — | 204 | 401; 409 |
 | POST | `/api/nominees/{id}/image` | multipart `file` | 200 `{imageUrl}` | 400 type/size; 409 not Draft |
 
 ## Votes (award must be Open; any logged-in user incl. owner)
