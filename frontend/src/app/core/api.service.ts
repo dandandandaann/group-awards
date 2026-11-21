@@ -75,8 +75,8 @@ export class ApiService {
   }
 
   // ----- awards -----
-  createAward(title: string, description: string | null): Observable<Award> {
-    return this.http.post<Award>('/api/awards', { title, description });
+  createAward(title: string, description: string | null, slug: string | null = null): Observable<Award> {
+    return this.http.post<Award>('/api/awards', { title, description, slug });
   }
 
   myAwards(): Observable<Award[]> {

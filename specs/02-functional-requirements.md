@@ -25,7 +25,7 @@ Identifiers are stable; new requirements are appended, never renumbered.
 ## Awards
 
 - **FR-15**: Any registered user can create multiple awards (title required, description optional). New awards start in `Draft`.
-- **FR-16**: Each award gets a unique 12-character URL-safe slug used in its share link; the platform has no public award listing (unlisted access only).
+- **FR-16**: Each award gets a unique URL-safe slug used in its share link `/awards/{slug}`; the platform has no public award listing (unlisted access only). The owner may choose the slug, only at creation: it is trimmed and lowercased, must be 3-60 characters of `a-z`, `0-9` and single inner hyphens (else `400`), and must not be taken or reserved (`novo`, `mine`, `voted`; else `409`). When omitted, the slug is derived from the title (accents stripped, other non-alphanumerics collapsed to hyphens, cut to 60); if nothing usable remains, a random 12-character slug is used; if taken or reserved, a random `-NNNN` suffix is appended and the insert retried until it succeeds (the unique index decides races). The slug never changes after creation.
 - **FR-17**: `GET /api/awards/{slug}` returns the award with categories and nominees. While the award is in `Draft`, any signed-in user with the link can read it; anonymous users receive `404`. The link is the same for Draft and voting.
 - **FR-18**: Only the owner (or global admin) can edit title/description, and only while the award is in `Draft`.
 - **FR-19**: Only the owner (or global admin) can delete an award, in any status. Deleting cascades to categories, nominees, votes, and removes uploaded images (best effort).

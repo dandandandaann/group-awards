@@ -3,7 +3,8 @@ using GroupAwards.Api.Models;
 namespace GroupAwards.Api.Dtos;
 
 // ----- Awards -----
-public record CreateAwardRequest(string Title, string? Description);
+public record CreateAwardRequest(string Title, string? Description, string? Slug = null);
+// No Slug: the share link is fixed at creation (FR-16).
 public record UpdateAwardRequest(string Title, string? Description);
 public record AwardDto(Guid Id, Guid OwnerId, string Slug, string Title, string? Description,
     AwardStatus Status, int CategoryCount);

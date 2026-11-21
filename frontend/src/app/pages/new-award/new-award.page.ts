@@ -1,4 +1,4 @@
-import { Component, signal } from '@angular/core';
+import { Component, computed, signal } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { ApiService } from '../../core/api.service';
@@ -19,6 +19,19 @@ import { ApiService } from '../../core/api.service';
         <div>
           <label class="field-label" for="award-description">Descrição</label>
           <textarea class="textarea" id="award-description" [(ngModel)]="description" name="description" rows="3"></textarea>
+        </div>
+        <div>
+          <label class="field-label" for="award-slug">Link (slug) <span class="optional">opcional</span></label>
+          <input class="input" type="text" id="award-slug" [(ngModel)]="slug" name="slug"
+                 maxlength="60" autocapitalize="off" spellcheck="false" placeholder="ex.: oscar-da-familia"
+                 aria-describedby="award-slug-hint" />
+          <p class="hint" id="award-slug-hint" data-testid="new-award-slug-preview">
+            @if (normalizedSlug()) {
+              Link final: <code>/awards/{{ normalizedSlug() }}</code>
+            } @else {
+              Deixe em branco para gerar a partir do título. Não pode ser alterado depois.
+            }
+          </p>
         </div>
         <div class="form-actions">
           <button type="submit" class="btn btn-primary" [disabled]="busy()">Criar</button>
@@ -49,6 +62,15 @@ import { ApiService } from '../../core/api.service';
       margin-bottom: var(--space-3);
     }
 
+    .optional { font-weight: normal; opacity: 0.7; }
+
+    .hint {
+      font-size: var(--text-sm);
+      opacity: 0.8;
+      margin-top: var(--space-2);
+      word-break: break-all;
+    }
+
     form {
       display: flex;
       flex-direction: column;
@@ -66,6 +88,9 @@ import { ApiService } from '../../core/api.service';
 export class NewAwardPage {
   title = signal('');
   description = signal('');
+  // Blank = automatic; the API trims/lowercases the same way and has the final say on validity.
+  slug = signal('');
+  normalizedSlug = computed(() => this.slug().trim().toLowerCase());
   error = signal('');
   busy = signal(false);
 
@@ -74,7 +99,7 @@ export class NewAwardPage {
   async submit(): Promise<void> {
     this.busy.set(true);
     this.error.set('');
-    this.api.createAward(this.title(), this.description() || null).subscribe({
+    this.api.createAward(this.title(), this.description() || null, this.normalizedSlug() || null).subscribe({
       next: (award) => this.router.navigate(['/awards', award.slug, 'gerenciar']),
       error: (err) => {
         this.error.set(err.error?.error ?? 'Não foi possível criar o award.');

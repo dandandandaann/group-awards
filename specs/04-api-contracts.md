@@ -19,11 +19,11 @@ All JSON under `/api`. JWT bearer auth; `[Authorize]` unless marked anonymous. O
 
 | Method | Route | Rules | Success | Errors |
 |--------|-------|-------|---------|--------|
-| POST | `/api/awards` | any user | 201 award (Draft) | 400 |
+| POST | `/api/awards` | any user; body `{title, description?, slug?}`; optional `slug` per FR-16, else derived from title | 201 award (Draft) | 400 missing title or invalid slug; 409 slug taken or reserved |
 | GET | `/api/awards/mine` | owner's awards + category counts | 200 list | 401 |
 | GET | `/api/awards/voted` | awards where current user has ≥1 vote (any status) | 200 `[{id, ownerId, slug, title, description, status, votedCategoryCount, categoryCount}]` | 401 |
 | GET | `/api/awards/{slug}` | any signed-in user: any status; anonymous: non-Draft only | 200 award + categories + nominees (no results) | 404 (unknown, or Draft for anonymous) |
-| PUT | `/api/awards/{id}` | owner/admin, Draft only | 200 | 403; 409 not Draft |
+| PUT | `/api/awards/{id}` | owner/admin, Draft only; `{title, description?}` (slug is immutable, ignored) | 200 | 403; 409 not Draft |
 | DELETE | `/api/awards/{id}` | owner/admin, any status | 204 | 403 |
 | POST | `/api/awards/{id}/open` | owner, Draft; ≥1 category, each with ≥2 nominees | 200 award (Open) | 403; 409 invalid state or structure |
 | POST | `/api/awards/{id}/close` | owner, Open | 200 award (Closed) | 403; 409 |

@@ -30,7 +30,134 @@ public class AwardTests : ApiTestBase
 
         Assert.Equal(HttpStatusCode.Created, response.StatusCode);
         Assert.Equal(0, body.GetProperty("status").GetInt32()); // AwardStatus.Draft
-        Assert.Equal(12, body.GetProperty("slug").GetString()!.Length);
+        Assert.Equal("oscar-da-familia", body.GetProperty("slug").GetString());
+    }
+
+    private async Task<HttpResponseMessage> CreateAsync(string title, string? slug = null) =>
+        await Client.PostAsJsonAsync("/api/awards", new { title, slug });
+
+    private async Task<string> CreateSlugAsync(string title, string? slug = null)
+    {
+        var response = await CreateAsync(title, slug);
+        Assert.Equal(HttpStatusCode.Created, response.StatusCode);
+        return (await ReadJsonAsync(response)).GetProperty("slug").GetString()!;
+    }
+
+    [Fact]
+    public async Task CreateAward_CustomSlug_IsNormalizedAndUsed()
+    {
+        Client.DefaultRequestHeaders.Authorization = new("Bearer", (await SetupTwoUsersAsync()).OwnerToken);
+
+        Assert.Equal("festa-2026", await CreateSlugAsync("Qualquer", "  Festa-2026 "));
+        Assert.Equal(HttpStatusCode.OK, (await Client.GetAsync("/api/awards/festa-2026")).StatusCode);
+    }
+
+    [Fact]
+    public async Task CreateAward_DuplicateOrReservedCustomSlug_Returns409()
+    {
+        Client.DefaultRequestHeaders.Authorization = new("Bearer", (await SetupTwoUsersAsync()).OwnerToken);
+        await CreateSlugAsync("Primeiro", "meu-award");
+
+        Assert.Equal(HttpStatusCode.Conflict, (await CreateAsync("Segundo", "meu-award")).StatusCode);
+        Assert.Equal(HttpStatusCode.Conflict, (await CreateAsync("Segundo", "MEU-AWARD")).StatusCode);
+        foreach (var reserved in new[] { "novo", "Novo", "mine", "voted" })
+        {
+            Assert.Equal(HttpStatusCode.Conflict, (await CreateAsync("X", reserved)).StatusCode);
+        }
+    }
+
+    [Theory]
+    [InlineData("ab")]
+    [InlineData("-abc")]
+    [InlineData("abc-")]
+    [InlineData("a--b")]
+    [InlineData("com espaço")]
+    [InlineData("família")]
+    [InlineData("a/b")]
+    [InlineData("a_b")]
+    [InlineData("🎉🎉🎉")]
+    public async Task CreateAward_InvalidCustomSlug_Returns400(string slug)
+    {
+        Client.DefaultRequestHeaders.Authorization = new("Bearer", (await SetupTwoUsersAsync()).OwnerToken);
+
+        var response = await CreateAsync("Título", slug);
+
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        Assert.Contains("Link inválido", (await ReadJsonAsync(response)).GetProperty("error").GetString());
+    }
+
+    [Fact]
+    public async Task CreateAward_CustomSlug_TooLong_Returns400()
+    {
+        Client.DefaultRequestHeaders.Authorization = new("Bearer", (await SetupTwoUsersAsync()).OwnerToken);
+
+        Assert.Equal(HttpStatusCode.BadRequest, (await CreateAsync("T", new string('a', 61))).StatusCode);
+        Assert.Equal(new string('a', 60), await CreateSlugAsync("T", new string('a', 60)));
+    }
+
+    [Fact]
+    public async Task CreateAward_SameTitleTwice_SecondGetsNumericSuffix()
+    {
+        Client.DefaultRequestHeaders.Authorization = new("Bearer", (await SetupTwoUsersAsync()).OwnerToken);
+
+        Assert.Equal("oscar-da-familia", await CreateSlugAsync("Oscar da Família"));
+        Assert.Matches("^oscar-da-familia-[0-9]{4}$", await CreateSlugAsync("Oscar da Família"));
+    }
+
+    [Fact]
+    public async Task CreateAward_TitleDerivedSlug_EdgeCases()
+    {
+        Client.DefaultRequestHeaders.Authorization = new("Bearer", (await SetupTwoUsersAsync()).OwnerToken);
+
+        // Accents, punctuation and uppercase collapse to single hyphens.
+        Assert.Equal("melhores-do-ano-sao-joao", await CreateSlugAsync("  Melhores do Ano!!! (São João) "));
+        // Nothing usable left: random 12-char slug.
+        Assert.Matches("^[a-z0-9]{12}$", await CreateSlugAsync("🎉🏆"));
+        Assert.Matches("^[a-z0-9]{12}$", await CreateSlugAsync("A"));
+        // Long title is cut to 60 without a trailing hyphen; its suffixed twin also fits.
+        var longTitle = string.Join(" ", Enumerable.Repeat("palavra", 20));
+        var first = await CreateSlugAsync(longTitle);
+        Assert.True(first.Length <= 60 && !first.EndsWith('-'));
+        var second = await CreateSlugAsync(longTitle);
+        Assert.True(second.Length <= 60);
+        Assert.Matches("-[0-9]{4}$", second);
+        // A title that slugifies to a reserved word gets a suffix.
+        Assert.Matches("^novo-[0-9]{4}$", await CreateSlugAsync("Novo"));
+    }
+
+    [Fact]
+    public async Task UpdateAward_CannotChangeSlug()
+    {
+        Client.DefaultRequestHeaders.Authorization = new("Bearer", (await SetupTwoUsersAsync()).OwnerToken);
+        var created = await ReadJsonAsync(await CreateAsync("Original", "fixo"));
+        var awardId = created.GetProperty("id").GetString()!;
+
+        var response = await Client.PutAsJsonAsync($"/api/awards/{awardId}",
+            new { title = "Renomeado", slug = "outro" });
+        var body = await ReadJsonAsync(response);
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        Assert.Equal("fixo", body.GetProperty("slug").GetString());
+        Assert.Equal(HttpStatusCode.OK, (await Client.GetAsync("/api/awards/fixo")).StatusCode);
+        Assert.Equal(HttpStatusCode.NotFound, (await Client.GetAsync("/api/awards/outro")).StatusCode);
+    }
+
+    [Fact]
+    public async Task SlugUniqueIndex_ViolationMessage_NamesAwardsSlug()
+    {
+        // AwardsController retries on a lost insert race by matching this SQLite error.
+        Client.DefaultRequestHeaders.Authorization = new("Bearer", (await SetupTwoUsersAsync()).OwnerToken);
+        await CreateSlugAsync("T", "corrida");
+
+        using var scope = Factory.Services.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<GroupAwardsDbContext>();
+        var ownerId = db.Users.First().Id;
+        db.Awards.Add(new GroupAwards.Api.Models.Award { OwnerId = ownerId, Slug = "corrida", Title = "Dup" });
+
+        var ex = await Assert.ThrowsAsync<Microsoft.EntityFrameworkCore.DbUpdateException>(() => db.SaveChangesAsync());
+        var sqlite = Assert.IsType<Microsoft.Data.Sqlite.SqliteException>(ex.InnerException);
+        Assert.Equal(19, sqlite.SqliteErrorCode);
+        Assert.Contains("Awards.Slug", sqlite.Message);
     }
 
     [Fact]

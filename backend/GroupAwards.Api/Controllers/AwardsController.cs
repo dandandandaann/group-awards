@@ -4,6 +4,7 @@ using GroupAwards.Api.Models;
 using GroupAwards.Api.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
 
 namespace GroupAwards.Api.Controllers;
@@ -22,18 +23,67 @@ public class AwardsController(GroupAwardsDbContext db, ImageStorageService image
             return BadRequest(new { error = "Title is required." });
         }
 
+        var customSlug = string.IsNullOrWhiteSpace(request.Slug) ? null : SlugGenerator.Normalize(request.Slug);
+        if (customSlug is not null && !SlugGenerator.IsValid(customSlug))
+        {
+            return BadRequest(new
+            {
+                error = $"Link inválido. Use de {SlugGenerator.MinLength} a {SlugGenerator.MaxLength} caracteres: "
+                    + "letras sem acento, números e hífens (sem hífen no início, no fim ou repetido).",
+            });
+        }
+
         var award = new Award
         {
             OwnerId = AccessControlService.GetUserId(User),
-            Slug = await GenerateUniqueSlugAsync(),
+            Slug = customSlug ?? SlugGenerator.FromTitle(request.Title),
             Title = request.Title.Trim(),
             Description = request.Description?.Trim(),
         };
-
         db.Awards.Add(award);
-        await db.SaveChangesAsync();
-        return CreatedAtAction(nameof(GetBySlug), new { slug = award.Slug }, award.ToDto());
+
+        var baseSlug = award.Slug;
+        // shortcut: capped at 50 tries (9000 suffixes per title); raise if titles get that crowded.
+        for (var attempt = 0; attempt < 50; attempt++)
+        {
+            if (SlugGenerator.Reserved.Contains(award.Slug)
+                || await db.Awards.AnyAsync(a => a.Slug == award.Slug))
+            {
+                if (customSlug is not null)
+                {
+                    return SlugTaken();
+                }
+
+                award.Slug = SlugGenerator.WithRandomSuffix(baseSlug);
+                continue;
+            }
+
+            try
+            {
+                await db.SaveChangesAsync();
+                return CreatedAtAction(nameof(GetBySlug), new { slug = award.Slug }, award.ToDto());
+            }
+            catch (DbUpdateException ex) when (IsSlugConflict(ex))
+            {
+                // Lost a race to a concurrent insert of the same slug: the unique index decides.
+                if (customSlug is not null)
+                {
+                    return SlugTaken();
+                }
+
+                award.Slug = SlugGenerator.WithRandomSuffix(baseSlug);
+            }
+        }
+
+        throw new InvalidOperationException("Could not generate a unique slug.");
     }
+
+    private ConflictObjectResult SlugTaken() =>
+        Conflict(new { error = "Este link já está em uso ou é reservado. Escolha outro." });
+
+    private static bool IsSlugConflict(DbUpdateException ex) =>
+        ex.InnerException is SqliteException { SqliteErrorCode: 19 } sqlite
+        && sqlite.Message.Contains("Awards.Slug");
 
     /// <summary>Awards owned by the current user (FR-15).</summary>
     [HttpGet("mine")]
@@ -297,20 +347,5 @@ public class AwardsController(GroupAwardsDbContext db, ImageStorageService image
         }
 
         return Ok(results);
-    }
-
-    private async Task<string> GenerateUniqueSlugAsync()
-    {
-        // SlugGenerator produces 12 URL-safe chars; collisions are vanishingly rare but we retry (FR-16).
-        for (var attempt = 0; attempt < 5; attempt++)
-        {
-            var slug = SlugGenerator.Generate();
-            if (!await db.Awards.AnyAsync(a => a.Slug == slug))
-            {
-                return slug;
-            }
-        }
-
-        throw new InvalidOperationException("Could not generate a unique slug.");
     }
 }
