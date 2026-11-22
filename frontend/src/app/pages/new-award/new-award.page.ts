@@ -1,7 +1,8 @@
-import { Component, computed, signal } from '@angular/core';
+import { Component, ElementRef, computed, signal, viewChild } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { ApiService } from '../../core/api.service';
+import { apiErrorMessage } from '../../shared/api-error';
 
 @Component({
   selector: 'app-new-award',
@@ -16,10 +17,16 @@ import { ApiService } from '../../core/api.service';
       </header>
 
       <div class="form-card">
-        <form (ngSubmit)="submit()">
+        <form (ngSubmit)="submit()" novalidate>
           <div>
             <label class="field-label" for="award-title">Título</label>
-            <input class="input" type="text" id="award-title" [(ngModel)]="title" name="title" required />
+            <input #titleInput class="input" type="text" id="award-title" [(ngModel)]="title" name="title" required
+                   [attr.aria-invalid]="titleError() ? 'true' : null"
+                   [attr.aria-describedby]="titleError() ? 'award-title-error' : null"
+                   (ngModelChange)="titleError.set('')" />
+            @if (titleError()) {
+              <p class="field-error" id="award-title-error" data-testid="new-award-title-error">{{ titleError() }}</p>
+            }
           </div>
           <div>
             <label class="field-label" for="award-description">Descrição</label>
@@ -57,7 +64,7 @@ import { ApiService } from '../../core/api.service';
     /* Cream form card tucked under the hotel sign */
     .form-card {
       position: relative;
-      margin: -6px var(--space-4) 0;
+      margin: -6px 0 0;
       padding: var(--space-6) var(--space-6) var(--space-5);
       background: var(--ga-paper);
       border: 1px solid var(--ga-line);
@@ -121,7 +128,7 @@ import { ApiService } from '../../core/api.service';
     .form-actions .btn-primary { flex: 1; }
 
     @media (max-width: 560px) {
-      .form-card { margin: -6px var(--space-2) 0; padding: var(--space-5) var(--space-4) var(--space-4); }
+      .form-card { padding: var(--space-5) var(--space-4) var(--space-4); }
       .form-actions { flex-direction: column; align-items: stretch; }
       .form-actions .btn { min-height: 2.75rem; }
     }
@@ -134,17 +141,26 @@ export class NewAwardPage {
   slug = signal('');
   normalizedSlug = computed(() => this.slug().trim().toLowerCase());
   error = signal('');
+  titleError = signal('');
   busy = signal(false);
+
+  private titleInput = viewChild<ElementRef<HTMLInputElement>>('titleInput');
 
   constructor(private api: ApiService, private router: Router) {}
 
   async submit(): Promise<void> {
-    this.busy.set(true);
     this.error.set('');
+    if (!this.title().trim()) {
+      this.titleError.set('Informe o título.');
+      this.titleInput()?.nativeElement.focus();
+      return;
+    }
+    this.titleError.set('');
+    this.busy.set(true);
     this.api.createAward(this.title(), this.description() || null, this.normalizedSlug() || null).subscribe({
       next: (award) => this.router.navigate(['/awards', award.slug, 'gerenciar']),
       error: (err) => {
-        this.error.set(err.error?.error ?? 'Não foi possível criar o award.');
+        this.error.set(apiErrorMessage(err, 'Não foi possível criar o award.'));
         this.busy.set(false);
       },
     });
