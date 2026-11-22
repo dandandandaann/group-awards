@@ -15,7 +15,7 @@ Angular SPA. All user-facing text in **pt-BR**. This table is the canonical stri
 | `/awards/:slug` | Voting & results (voter): vote per category, edit while open, results with counts after reveal | logged in |
 | `/admin` | Admin panel: users table with actions | global admin |
 
-Shell header (hotel letterhead): "Meus Awards" link on the left (logged in), the brand "Group Awards" in the center (links to `/`), and on the right an avatar with the user's initials (aria-label "Conta de {nome}") that opens an account menu with the display name, "Administração" (global admin only) and "Sair". Logged out, only the brand shows. The stage page covers the shell.
+Shell header (hotel letterhead): "Meus Awards" link on the left (logged in), the brand "Group Awards" in the center (links to `/`), and on the right an avatar with the user's initials (aria-label "Conta de {nome}") that opens an account menu with the display name, "Administração" (global admin only) and "Sair". Logged out, only the brand shows. The stage page is a bare route (`data: { bare: true }`): the shell header is not rendered there, so nothing behind the stage can take keyboard focus. On phones every header control is a 44px tap target.
 
 ## Canonical pt-BR strings
 
@@ -109,6 +109,8 @@ Shell header (hotel letterhead): "Meus Awards" link on the left (logged in), the
 | stage.announceTie | Empate: {a}, {b} e {c}, com {v} votos cada. *(live region)* |
 | stage.announceNone | Sem votos nesta categoria. *(live region)* |
 | stage.revealError | Não foi possível abrir o envelope. Tente de novo. *(error toast)* |
+| stage.resultsError | Não foi possível carregar o resultado. Tente de novo. *(error toast when the reveal worked but its results did not load; the retry only reloads results)* |
+| stage.rotateHint | Gire o celular para ver melhor. *(portrait phones only)* |
 | voters.title | Quem votou |
 | voters.nobody | Ninguém votou ainda |
 | voters.count | {n} categorias *(singular: "1 categoria")* |
@@ -117,14 +119,45 @@ Shell header (hotel letterhead): "Meus Awards" link on the left (logged in), the
 | admin.joined | Cadastro *(users-table column: registration date, pt-BR format)* |
 | admin.ban | Banir |
 | admin.unban | Desbanir |
+| admin.banError | Erro ao banir usuário. |
+| admin.unbanError | Erro ao desbanir usuário. |
 | admin.resetPassword | Resetar senha |
 | admin.promote | Promover a admin |
 | admin.demote | Remover admin |
+| award.titleRequired | Informe o título. *(new-award form, checked before the request)* |
 | common.save | Salvar |
 | common.cancel | Cancelar |
 | common.delete | Excluir |
 | common.edit | Editar |
 | common.loading | Carregando… |
+
+### API error messages
+
+The API answers errors in English (`{ "error": "Title is required." }`). The frontend never shows that text: `shared/api-error.ts` (`apiErrorMessage(err, fallback)`) maps each known message to pt-BR, passes through the messages the API already sends in pt-BR (the slug errors), and otherwise shows the caller's pt-BR fallback.
+
+| API message | Shown as |
+|-----|--------|
+| Title is required. | Informe o título. |
+| Category name is required. | Informe o nome da categoria. |
+| Nominee name is required. / Nominee name cannot be empty. | Informe o nome do indicado. |
+| The award structure is locked once voting opens. | Categorias e indicados ficam travados depois que a votação abre. |
+| Only draft awards can be edited. | Só dá para editar um award em rascunho. |
+| Only draft awards can be opened. | Só dá para abrir a votação de um award em rascunho. |
+| At least 1 category with 2+ nominees each is required. | Para abrir a votação, o award precisa de pelo menos 1 categoria, e cada categoria precisa de 2 indicados ou mais. |
+| Only open awards can be closed. | Só dá para fechar uma votação aberta. |
+| Categories can only be revealed after voting closes. | Os envelopes só abrem depois que a votação fecha. |
+| Category already revealed. | Esta categoria já foi revelada. |
+| Voting is only allowed while the award is open. | Votação encerrada. |
+| No file uploaded. | Escolha uma foto para enviar. |
+| Only jpg, png and webp images are allowed. | A foto precisa ser jpg, png ou webp. |
+| Image must be between 1 byte and 2 MB. | A foto pode ter no máximo 2 MB. |
+| You cannot ban yourself. | Não é possível banir a própria conta. |
+| Password must be at least 6 characters. | A senha precisa ter pelo menos 6 caracteres. |
+| You cannot remove your own admin flag. | Não é possível remover o próprio acesso de admin. |
+| Invalid registration data. | Confira os dados. A senha precisa ter pelo menos 6 caracteres. |
+| Email already registered. | Este e-mail já está cadastrado. |
+| Invalid credentials. | Credenciais inválidas. |
+| This account is banned. | Esta conta está banida. |
 
 ## UX rules
 
