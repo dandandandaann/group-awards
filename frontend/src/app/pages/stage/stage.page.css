@@ -55,6 +55,42 @@
 }
 
 .footlights { position: absolute; inset: 0; pointer-events: none; }
+.footlights .cap {
+  position: absolute;
+  bottom: 72px;
+  width: 34px;
+  height: 11px;
+  margin-left: -17px;
+  border-radius: 17px 17px 2px 2px;
+  background: linear-gradient(180deg, #f0d27a, #a97f1c);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.3), 0 2px 3px rgba(43, 26, 28, 0.35);
+}
+.arrow-icon {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+/* Error toast: floats over the stage, never moves the layout */
+.stage-toast {
+  position: fixed;
+  top: 24px;
+  left: 50%;
+  z-index: 3;
+  transform: translateX(-50%);
+  max-width: calc(100vw - 32px);
+  padding: 14px 22px;
+  border: 1px solid var(--ga-line);
+  border-radius: var(--radius-pill);
+  background: var(--ga-paper);
+  color: var(--ga-error);
+  font: 500 15px/1.35 var(--font-body);
+  text-align: center;
+  box-shadow: var(--shadow-lifted);
+}
 
 .stage-title {
   position: absolute;

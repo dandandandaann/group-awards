@@ -152,6 +152,7 @@ const Tones = ['is-pink', 'is-mint', 'is-mustard', 'is-blue'];
     }
 
     .tile-actions .btn { height: 2.25rem; padding-top: 0; padding-bottom: 0; }
+    .tile-actions .btn-secondary { min-width: 5rem; }
     .tile-actions .btn-ghost { color: var(--ga-ink); }
     .tile-actions .btn-ghost:hover { background: rgba(43, 26, 28, 0.08); color: var(--ga-ink); }
 

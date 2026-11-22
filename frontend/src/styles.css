@@ -112,41 +112,6 @@
   --icon-check: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5 12.5l4.2 4L19 7' fill='none' stroke='%23000' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
   --icon-lock: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cg fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='5' y='11' width='14' height='9' rx='2'/%3E%3Cpath d='M8 11V8a4 4 0 0 1 8 0v3'/%3E%3C/g%3E%3C/svg%3E");
 
-  /* ------------------------------------------------------------
-     LEGACY ALIASES — old "O Envelope" token names mapped onto the
-     new palette so pages keep rendering while they migrate.
-     Delete this block once nothing references these names.
-     ------------------------------------------------------------ */
-  --color-paper: var(--ga-page);
-  --color-paper-raised: var(--ga-paper);
-  --color-paper-deep: var(--ga-paper-deep);
-  --color-paper-line: var(--ga-line);
-  --color-paper-line-strong: var(--ga-line-strong);
-  --color-paper-line-faint: var(--ga-line);
-  --color-seal-porcelain: var(--ga-paper-deep);
-  --color-navy: var(--ga-accent);
-  --color-navy-soft: var(--ga-accent-deep);
-  --color-navy-line: var(--ga-line-strong);
-  --color-crimson: var(--ga-accent);
-  --color-crimson-lift: var(--ga-seal);
-  --color-crimson-deep: var(--ga-accent-deep);
-  --color-gold: var(--ga-gold);
-  --color-gold-soft: var(--ga-mustard);
-  --color-gold-deep: var(--ga-gold-deep);
-  --color-gold-ink: var(--ga-gold-ink);
-  --color-gold-tint: var(--ga-gold-tint);
-  --ink: var(--ga-ink);
-  --ink-soft: var(--ga-ink-soft);
-  --ink-faint: var(--ga-ink-soft);
-  --state-success: var(--ga-success);
-  --state-success-bg: var(--ga-success-bg);
-  --state-warning: var(--ga-warning);
-  --state-warning-bg: var(--ga-warning-bg);
-  --state-error: var(--ga-error);
-  --state-error-bg: var(--ga-error-bg);
-  --radius-lg: var(--radius-md);
-  /* ------------------------------------------------------------ */
-
   color-scheme: light;
 }
 
