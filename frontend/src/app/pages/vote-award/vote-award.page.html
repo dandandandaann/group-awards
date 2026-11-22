@@ -11,7 +11,9 @@
       </div>
       <h1>Este award não está disponível</h1>
     </header>
-    @if (!auth.currentUser()) {
+    @if (auth.currentUser()) {
+      <p class="va-unavailable-back"><a class="btn btn-secondary" routerLink="/">Meus Awards</a></p>
+    } @else {
       <div class="va-notice">
         <p class="va-notice-text">Se você recebeu este link, entre para ver o award.</p>
         <span class="va-notice-actions">
@@ -137,11 +139,11 @@
                   [ngModel]="selection()[category.id]"
                   (ngModelChange)="vote(category.id, $event)" />
                 <span class="va-portrait-wrap">
-                  <span class="portrait" [style]="portraitStyle(ni)">
+                  <span class="portrait" [style]="portraitVars(ni)">
                     @if (nominee.imageUrl) {
                       <img [src]="nominee.imageUrl" [alt]="nominee.name" />
                     } @else {
-                      <span aria-hidden="true">{{ initial(nominee.name) }}</span>
+                      <span aria-hidden="true">{{ nomineeInitial(nominee.name) }}</span>
                     }
                   </span>
                   @if (nominee.imageUrl) {

@@ -5,12 +5,14 @@ import { ApiService, AwardDetail, CategoryResult } from '../../core/api.service'
 import { AuthService } from '../../core/auth.service';
 import { ManageAwardPage } from '../manage-award/manage-award.page';
 import { ImageViewer } from '../../shared/image-viewer';
+import { envelopeTone, nomineeInitial, portraitVars } from '../../shared/nominee-look';
+import { apiErrorMessage } from '../../shared/api-error';
 
 @Component({
   selector: 'app-vote-award',
   imports: [FormsModule, RouterLink, ManageAwardPage, ImageViewer],
-  // anyComponentStyle budget is a hard 8 kB (angular.json): shared pieces (tiles,
-  // portraits, stamp, title card, plaque) live in styles.css; the global reduced-motion
+  // anyComponentStyle budget is 12 kB warning / 16 kB error (angular.json): shared pieces
+  // (tiles, portraits, stamp, title card, plaque) live in styles.css; the global reduced-motion
   // block there also neutralizes the transitions below.
   templateUrl: './vote-award.page.html',
   styles: `
@@ -18,6 +20,7 @@ import { ImageViewer } from '../../shared/image-viewer';
     .va-page--narrow { max-width: 36rem; margin: 0 auto; padding-inline: 24px; display: grid; gap: 28px; }
     .va-hero { padding: 0 24px; text-align: center; }
     .va-unavailable h1 { font-size: clamp(1.75rem, 5vw, 2.25rem); }
+    .va-unavailable-back { margin: 0; max-width: none; text-align: center; }
 
     .va-status-row { display: flex; justify-content: center; align-items: center; gap: 16px; flex-wrap: wrap; margin-top: 28px; }
     .va-progress { font-size: var(--text-sm); color: var(--ga-ink-soft); font-variant-numeric: tabular-nums; }
@@ -46,7 +49,9 @@ import { ImageViewer } from '../../shared/image-viewer';
       transition: .28s var(--ease-settle);
     }
     .va-toast-visible { opacity: 1; transform: none; }
-    .va-shelf { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 22px; max-width: 1000px; margin: 44px auto 0; padding: 0 28px; list-style: none; box-sizing: border-box; }
+    /* Four per row like the comp; an incomplete last row is centered. */
+    .va-shelf { display: flex; flex-wrap: wrap; justify-content: center; gap: 22px; max-width: 1000px; margin: 44px auto 0; padding: 0 28px; list-style: none; box-sizing: border-box; }
+    .va-shelf > li { flex: 0 0 max(170px, calc((100% - 66px) / 4)); }
     .va-shelf .env-tile { width: 100%; height: 100%; }
 
     .va-ballot { max-width: 1000px; margin: 60px auto 0; padding: 0 28px; text-align: center; scroll-margin-top: 24px; overflow-x: clip; }
@@ -115,13 +120,7 @@ import { ImageViewer } from '../../shared/image-viewer';
       .va-page { padding-top: 28px; }
       .va-hero { padding: 0 14px; }
       .va-notice { margin-inline: 16px; padding: 18px 20px; justify-content: center; text-align: center; }
-      .va-shelf {
-        display: flex; gap: 12px; margin: 28px -1rem 0; padding: 8px 16px 14px; scroll-padding-inline: 16px; overflow-x: auto; contain: paint;
-        scroll-snap-type: x mandatory; scrollbar-width: none;
-      }
-      .va-shelf > li { flex: 0 0 9.5rem; scroll-snap-align: start; }
-      .va-shelf .env-tile { --t-flap-h: 56px; min-height: 132px; padding: calc(var(--t-flap-h) + 22px) 10px 12px; }
-      .va-shelf .tile-seal { width: 28px; height: 28px; margin: -14px 0 0 -14px; }
+      .va-shelf { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; padding: 0 16px; margin-top: 32px; }
       .va-ballot { padding: 0 16px; margin-top: 36px; }
       .va-nominees { grid-template-columns: 1fr 1fr; gap: 12px; }
       .va-nominee { padding: 18px 10px 16px; }
@@ -171,12 +170,15 @@ export class VoteAwardPage implements OnInit, OnDestroy {
   }
 
   protected readonly deadpanDefault = 'Uma cerimônia muito séria para assuntos que não são.';
-  private static readonly colors = ['pink', 'mint', 'mustard', 'blue'];
   private ballots = viewChildren<ElementRef<HTMLElement>>('ballot');
   private inView = signal<string | null>(null);
 
-  /** Category whose ballot is in view; the first one until the reader scrolls. */
+  protected readonly nomineeInitial = nomineeInitial;
+  protected readonly portraitVars = portraitVars;
+
+  /** Category whose ballot is in view (the first one until the reader scrolls); none when signed out. */
   currentId(): string | null {
+    if (!this.auth.currentUser()) return null;
     return this.inView() ?? this.award()?.categories[0]?.id ?? null;
   }
 
@@ -196,18 +198,7 @@ export class VoteAwardPage implements OnInit, OnDestroy {
   }
 
   tileColor(i: number): string {
-    return 'env-tile is-' + VoteAwardPage.colors[i % 4];
-  }
-
-  portraitStyle(i: number): Record<string, string> {
-    const c = ['mustard', 'mint', 'blue', 'pink'][i % 4];
-    return { '--p-bg': `var(--ga-${c === 'mustard' ? 'mustard-env' : c})`, '--p-ink': `var(--ga-${c}-ink)` };
-  }
-
-  /** First letter or digit of the name, skipping quotes and a leading article. */
-  initial(name: string): string {
-    const rest = name.replace(/^\P{L}*(?:os?|as?|um|uma)\s+(?=\S)/iu, '');
-    return (rest.match(/\p{L}|\p{N}/u)?.[0] ?? '?').toUpperCase();
+    return 'env-tile is-' + envelopeTone(i);
   }
 
   winnerNames(result: CategoryResult): string[] {
@@ -221,7 +212,8 @@ export class VoteAwardPage implements OnInit, OnDestroy {
     const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
     el.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
     this.inView.set(categoryId);
-    el.querySelector<HTMLInputElement>('.va-radio:checked, .va-radio')?.focus({ preventScroll: true });
+    const radio = el.querySelector<HTMLInputElement>('.va-radio:checked') ?? el.querySelector<HTMLInputElement>('.va-radio');
+    radio?.focus({ preventScroll: true });
   }
 
   ngOnInit(): void {
@@ -320,11 +312,7 @@ export class VoteAwardPage implements OnInit, OnDestroy {
           this.sendVote(categoryId, queued);
           return;
         }
-        if (err.status === 409) {
-          this.error.set(err.error?.error ?? 'Votação encerrada.');
-        } else {
-          this.error.set(err.error?.error ?? 'Não foi possível salvar o voto.');
-        }
+        this.error.set(apiErrorMessage(err, err.status === 409 ? 'Votação encerrada.' : 'Não foi possível salvar o voto.'));
         // revert the optimistic selection to the last confirmed vote
         this.selection.update((s) => {
           const reverted = { ...s };
