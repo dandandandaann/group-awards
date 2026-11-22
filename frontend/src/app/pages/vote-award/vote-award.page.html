@@ -4,18 +4,20 @@
     <p class="caps-label">Carregando…</p>
   </div>
 } @else if (unavailable()) {
-  <div class="va-page">
-    <div class="empty-state va-unavailable">
-      <span class="caps-label">Envelope extraviado</span>
-      <p class="va-unavailable-text">Este award não está disponível.</p>
-    </div>
+  <div class="va-page va-page--narrow">
+    <header class="title-card title-card--compact va-unavailable">
+      <div class="crest" aria-hidden="true">
+        <span class="ga-icon ga-star"></span><span class="ga-icon ga-star"></span><span class="ga-icon ga-star"></span>
+      </div>
+      <h1>Este award não está disponível</h1>
+    </header>
     @if (!auth.currentUser()) {
-      <div class="va-banner va-banner-auth">
-        <span class="va-banner-text">Se você recebeu este link, entre para ver o award.</span>
-        <span class="va-banner-actions">
-          <a class="btn btn-primary va-banner-btn"
+      <div class="va-notice">
+        <p class="va-notice-text">Se você recebeu este link, entre para ver o award.</p>
+        <span class="va-notice-actions">
+          <a class="btn btn-primary"
             routerLink="/login" [queryParams]="{ redirect: '/awards/' + slug }">Entrar</a>
-          <a class="btn btn-ghost va-banner-btn"
+          <a class="btn btn-secondary"
             routerLink="/registrar" [queryParams]="{ redirect: '/awards/' + slug }">Criar conta</a>
         </span>
       </div>
@@ -26,27 +28,40 @@
   <app-manage-award (statusChanged)="load()" />
 } @else if (award(); as a) {
   <div class="va-page">
-    <header class="va-header">
-      <span class="caps-label va-kicker">A cerimônia</span>
-      <h1 class="va-title">{{ a.title }}</h1>
-      @if (a.description) {
-        <p class="va-description">{{ a.description }}</p>
-      }
-      <span class="badge" [attr.data-status]="a.status === 1 ? 'open' : a.status === 2 ? 'closed' : 'draft'">
-        @if (a.status === 1) { Votação aberta }
-        @else if (a.status === 2) { Votação encerrada }
-        @else { Rascunho }
-      </span>
+    <header class="va-hero">
+      <div class="title-card">
+        <div class="crest" aria-hidden="true">
+          <span class="ga-icon ga-star"></span><span class="ga-icon ga-star"></span><span class="ga-icon ga-star"></span>
+        </div>
+        <h1>{{ a.title }}</h1>
+        <p class="facts">{{ factsLine(a) }}</p>
+        <p class="deadpan">{{ a.description || deadpanDefault }}</p>
+      </div>
+
+      <div class="va-status-row">
+        <span class="ticket" [attr.data-status]="a.status === 1 ? 'open' : 'closed'">
+          @if (a.status === 1) { Votação aberta } @else { Votação encerrada }
+        </span>
+        @if (a.status === 1 && auth.currentUser()) {
+          <span class="va-progress" data-testid="vote-progress">
+            Você votou em <b>{{ votedCount(a) }}</b> de {{ a.categories.length }}
+          </span>
+        } @else if (a.status === 2 && allSealed(a)) {
+          <span class="va-progress" role="status">
+            <span class="sr-only">Votação encerrada — </span>aguardando revelação dos resultados
+          </span>
+        }
+      </div>
     </header>
 
     @if (a.status === 1) {
       @if (!auth.currentUser()) {
-        <div class="va-banner va-banner-auth">
-          <span class="va-banner-text">Você precisa entrar para votar.</span>
-          <span class="va-banner-actions">
-            <a class="btn btn-primary va-banner-btn"
+        <div class="va-notice">
+          <p class="va-notice-text">Você precisa entrar para votar.</p>
+          <span class="va-notice-actions">
+            <a class="btn btn-primary"
               routerLink="/login" [queryParams]="{ redirect: '/awards/' + a.slug }">Entrar</a>
-            <a class="btn btn-ghost va-banner-btn"
+            <a class="btn btn-secondary"
               routerLink="/registrar" [queryParams]="{ redirect: '/awards/' + a.slug }">Criar conta</a>
           </span>
         </div>
@@ -54,83 +69,123 @@
       <!-- live region stays mounted; only its content toggles, so it is announced reliably -->
       <div class="va-toast" role="status" data-testid="saved-toast" [class.va-toast-visible]="saved()">
         @if (savedText()) {
-          <span class="va-seal-dot" aria-hidden="true"></span>
+          <span class="ga-icon ga-check" aria-hidden="true"></span>
           {{ savedText() }}
         }
       </div>
       @if (error()) {
-        <div class="va-banner va-banner-error" role="alert">{{ error() }}</div>
+        <div class="va-error" role="alert">{{ error() }}</div>
       }
     }
 
-    <section class="va-envelope-shelf">
-      @for (category of a.categories; track category.id) {
-        <article class="card va-envelope" data-testid="category-card"
-          [class.envelope-opened]="a.status === 2 && results().has(category.id)">
-          @if (a.status === 2 && results().has(category.id)) {
-            <div class="seal-crack" aria-hidden="true"></div>
-          }
-          <div class="va-envelope-head">
-            <span class="va-wax-seal" aria-hidden="true">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"
-                stroke-linecap="round" stroke-linejoin="round">
-                <circle cx="12" cy="12" r="8.5" />
-                <path d="M12 7.5c-1.4 0-2.5 1.1-2.5 2.3 0 1.6 1.2 2.3 2.5 2.9 1.3.6 2.5 1.3 2.5 2.9 0 1.2-1.1 2.3-2.5 2.3" />
-                <path d="M12 6.2v1.3M12 16.5v1.3" />
-              </svg>
-            </span>
-            <h2 class="va-category-name">{{ category.name }}</h2>
-            @if (a.status === 1 && myVotes()[category.id]) {
-              <span class="caps-label va-voted-tag">Voto registrado</span>
-            }
-          </div>
-
-          @if (a.status === 1) {
-            <div class="va-nominees">
-              @for (nominee of category.nominees; track nominee.id) {
-                <label
-                  class="va-nominee-option"
-                  [class.va-nominee-selected]="selection()[category.id] === nominee.id">
-                  <input
-                    class="va-radio"
-                    type="radio"
-                    [name]="category.id"
-                    [value]="nominee.id"
-                    [ngModel]="selection()[category.id]"
-                    (ngModelChange)="vote(category.id, $event)" />
-                  @if (nominee.imageUrl) {
-                    <span class="va-photo-wrap">
-                      <img class="va-nominee-photo" [src]="nominee.imageUrl" [alt]="nominee.name" />
-                      <button type="button" class="va-expand" aria-label="Ver imagem em tela cheia"
-                        (click)="expand($event, nominee.imageUrl, nominee.name)">
-                        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8"
-                          stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                          <path d="M10 2.5h3.5V6M6 13.5H2.5V10M13.5 2.5 9 7M2.5 13.5 7 9" />
-                        </svg>
-                      </button>
-                    </span>
+    @if (a.categories.length) {
+      <nav class="va-shelf-wrap" aria-label="Categorias">
+        <ul class="va-shelf">
+          @for (category of a.categories; track category.id; let i = $index) {
+            <li>
+              <button type="button" class="env-tile" [class]="tileColor(i)"
+                [class.is-current]="a.status === 1 && currentId() === category.id"
+                [attr.aria-controls]="'ballot-' + category.id"
+                (click)="goTo(category.id)">
+                <span class="tile-seal" aria-hidden="true"><span class="ga-icon ga-star"></span></span>
+                <span class="tile-name">{{ category.name }}</span>
+                <span class="tile-state">
+                  @if (a.status === 1) {
+                    @if (myVotes()[category.id]) {
+                      <span class="ga-icon ga-check" aria-hidden="true"></span>Votado
+                    } @else if (currentId() === category.id) {
+                      Votando agora
+                    } @else {
+                      Falta votar
+                    }
+                  } @else if (results().has(category.id)) {
+                    Revelado
+                  } @else {
+                    Lacrado
                   }
-                  <span class="va-nominee-info">
-                    <strong class="va-nominee-name">{{ nominee.name }}</strong>
-                    @if (nominee.description) {
-                      <span class="va-nominee-desc">{{ nominee.description }}</span>
+                </span>
+              </button>
+            </li>
+          }
+        </ul>
+      </nav>
+    }
+
+    @for (category of a.categories; track category.id; let ci = $index) {
+      <section #ballot class="va-ballot" data-testid="category-card" [id]="'ballot-' + category.id"
+        [attr.data-category-id]="category.id"
+        [attr.aria-labelledby]="'ballot-title-' + category.id"
+        [class.envelope-opened]="a.status === 2 && results().has(category.id)">
+        <div class="orn" aria-hidden="true"><span class="ga-icon ga-star"></span></div>
+        <h2 class="va-ballot-title" [id]="'ballot-title-' + category.id">{{ category.name }}</h2>
+
+        @if (a.status === 1) {
+          <p class="va-ballot-hint">
+            Escolha um indicado. Dá para trocar até a votação fechar.
+            @if (myVotes()[category.id]) {
+              <span class="va-voted-tag"><span class="ga-icon ga-check" aria-hidden="true"></span>Voto registrado</span>
+            }
+          </p>
+          <div class="va-nominees" role="radiogroup" [attr.aria-labelledby]="'ballot-title-' + category.id">
+            @for (nominee of category.nominees; track nominee.id; let ni = $index) {
+              <label class="va-nominee" [class.is-selected]="selection()[category.id] === nominee.id">
+                <input
+                  class="va-radio"
+                  type="radio"
+                  [name]="category.id"
+                  [value]="nominee.id"
+                  [ngModel]="selection()[category.id]"
+                  (ngModelChange)="vote(category.id, $event)" />
+                <span class="va-portrait-wrap">
+                  <span class="portrait" [style]="portraitStyle(ni)">
+                    @if (nominee.imageUrl) {
+                      <img [src]="nominee.imageUrl" [alt]="nominee.name" />
+                    } @else {
+                      <span aria-hidden="true">{{ initial(nominee.name) }}</span>
                     }
                   </span>
-                </label>
-              }
-            </div>
-          } @else if (results().get(category.id); as result) {
-            <div class="va-results" [class.reveal-unfold]="results().has(category.id)">
-              <div class="envelope-liner envelope-liner--interior" aria-hidden="true"></div>
-              @for (nominee of result.nominees; track nominee.id; let rowIndex = $index) {
-                <div
-                  class="va-result-row reveal-row"
-                  [style.--row-index]="rowIndex"
-                  [class.va-result-winner]="result.winnerIds.includes(nominee.id)"
-                  [class.winner-gold]="result.winnerIds.includes(nominee.id)">
                   @if (nominee.imageUrl) {
-                    <span class="va-photo-wrap">
-                      <img class="va-nominee-photo" [src]="nominee.imageUrl" [alt]="nominee.name" />
+                    <button type="button" class="va-expand" aria-label="Ver imagem em tela cheia"
+                      (click)="expand($event, nominee.imageUrl, nominee.name)">
+                      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8"
+                        stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M10 2.5h3.5V6M6 13.5H2.5V10M13.5 2.5 9 7M2.5 13.5 7 9" />
+                      </svg>
+                    </button>
+                  }
+                </span>
+                <span class="va-nominee-name">{{ nominee.name }}</span>
+                @if (nominee.description) {
+                  <span class="va-nominee-desc">{{ nominee.description }}</span>
+                }
+                <span class="stamp" aria-hidden="true"
+                  [class.is-stamped]="selection()[category.id] === nominee.id">Votado</span>
+              </label>
+            }
+          </div>
+        } @else if (results().get(category.id); as result) {
+          <div class="va-results reveal-unfold">
+            @if (result.winnerIds.length) {
+              <div class="va-winner winner-gold reveal-gold" [style.--row-index]="0">
+                <span class="winner-tag"><span class="ga-icon ga-star" aria-hidden="true"></span>Vencedor(es)</span>
+                <p class="va-winner-names">
+                  @for (name of winnerNames(result); track $index) {
+                    <span class="va-winner-name">{{ name }}</span>
+                  }
+                </p>
+              </div>
+            } @else {
+              <p class="va-no-votes">Sem votos nesta categoria</p>
+            }
+            <ul class="va-bars">
+              @for (nominee of result.nominees; track nominee.id; let rowIndex = $index) {
+                <li class="va-result-row reveal-row" [style.--row-index]="rowIndex + 1"
+                  [class.is-winner]="result.winnerIds.includes(nominee.id)">
+                  @if (nominee.imageUrl) {
+                    <span class="va-portrait-wrap va-portrait-wrap--sm">
+                      <span class="portrait va-portrait-sm">
+                        <img [src]="nominee.imageUrl" [alt]="nominee.name" />
+                      </span>
                       <button type="button" class="va-expand" aria-label="Ver imagem em tela cheia"
                         (click)="expand($event, nominee.imageUrl, nominee.name)">
                         <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8"
@@ -142,37 +197,37 @@
                   }
                   <div class="va-result-body">
                     <div class="va-result-line">
-                      <strong class="va-result-name">{{ nominee.name }}</strong>
-                      @if (result.winnerIds.includes(nominee.id)) {
-                        <span class="winner-tag">Vencedor(es)</span>
-                      }
+                      <span class="va-result-name">{{ nominee.name }}</span>
+                      <span class="va-result-count">{{ nominee.voteCount }} {{ nominee.voteCount === 1 ? 'voto' : 'votos' }}</span>
                     </div>
                     <div class="va-bar-track">
-                      <div
-                        class="va-bar-fill"
-                        [class.va-bar-fill-gold]="result.winnerIds.includes(nominee.id)"
-                        [style.width.%]="(nominee.voteCount / maxVotes(result)) * 100">
-                      </div>
+                      <div class="va-bar-fill"
+                        [style.width.%]="(nominee.voteCount / maxVotes(result)) * 100"></div>
                     </div>
-                    <span class="va-result-count">{{ nominee.voteCount }} votos</span>
                   </div>
-                </div>
+                </li>
               }
-              @if (result.winnerIds.length === 0) {
-                <p class="va-no-votes">Sem votos nesta categoria</p>
-              }
-            </div>
-          }
-        </article>
-      }
-    </section>
+            </ul>
+            <p class="deadpan va-verdict">A Academia decidiu. Não cabe recurso.</p>
+          </div>
+        } @else if (a.status === 2) {
+          <div class="va-sealed">
+            <span class="va-sealed-flap" aria-hidden="true"></span>
+            <span class="va-sealed-seal" aria-hidden="true"><span class="ga-icon ga-star"></span></span>
+            <p class="va-sealed-text">Aguardando revelação dos resultados</p>
+          </div>
+        }
+      </section>
+    }
+
+    @if (a.status === 1) {
+      <p class="va-secret"><span class="ga-icon ga-lock" aria-hidden="true"></span>Ninguém vê em quem você votou. Nem o anfitrião.</p>
+    }
 
     <app-image-viewer />
 
-    @if (a.status === 2 && a.categories.every(c => !c.revealedAt && !results().has(c.id))) {
-      <div class="va-banner va-banner-waiting" role="status">
-        Votação encerrada — aguardando revelação dos resultados
-      </div>
-    }
+    <footer class="va-foot">
+      <aside class="plaque"><b>Aviso da gerência</b><p>É proibido espiar os envelopes. Multa: um brigadeiro.</p></aside>
+    </footer>
   </div>
 }
