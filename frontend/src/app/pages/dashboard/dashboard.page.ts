@@ -199,10 +199,20 @@ const Tones = ['is-pink', 'is-mint', 'is-mustard', 'is-blue'];
     @media (max-width: 560px) {
       .letterhead { flex-wrap: wrap; align-items: center; margin-bottom: var(--space-5); }
       .shelf { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
-      .env-tile { min-height: 14rem; padding-left: var(--space-2); padding-right: var(--space-2); }
-      .env-tile .ticket { padding-left: 0.9rem; padding-right: 0.9rem; letter-spacing: 0.12em; font-size: 0.625rem; }
-      .tile-actions { flex-wrap: nowrap; width: 100%; gap: var(--space-1); }
-      .tile-actions .btn { flex: 1 1 auto; height: 2.5rem; padding-left: 0.6rem; padding-right: 0.6rem; }
+      .env-tile { min-height: 14rem; padding-left: 16px; padding-right: 16px; }
+      /* Ticket inside a narrow tile: tighter tracking and padding so it clears the tile edges */
+      .env-tile .ticket {
+        max-width: 100%;
+        padding-left: 0.7rem;
+        padding-right: 0.7rem;
+        letter-spacing: 0.06em;
+        font-size: 0.5625rem;
+      }
+      /* Actions stack: Ver on top, Gerenciar below, both full width */
+      .tile-actions { flex-direction: column; flex-wrap: nowrap; align-items: stretch; width: 100%; gap: 8px; }
+      .tile-actions .btn { box-sizing: border-box; width: 100%; height: auto; min-height: 40px; padding-left: 0.6rem; padding-right: 0.6rem; }
+      .tile-actions .btn-secondary { order: 1; min-width: 0; }
+      .tile-actions .btn-ghost { order: 2; background: rgba(43, 26, 28, 0.06); }
       .voted-meta { font-size: var(--text-xs); }
       .voted-section { margin-top: var(--space-7); }
     }

@@ -3,6 +3,7 @@ import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { AuthService } from '../../core/auth.service';
 import { DESK_STYLES } from '../login/desk-styles';
+import { apiErrorMessage } from '../../shared/api-error';
 
 @Component({
   selector: 'app-register',
@@ -57,7 +58,7 @@ export class RegisterPage {
       error: (err) => {
         this.error.set(err.status === 409
           ? 'Este e-mail já está cadastrado.'
-          : err.error?.error ?? 'Não foi possível criar a conta.');
+          : apiErrorMessage(err, 'Não foi possível criar a conta.'));
         this.busy.set(false);
       },
     });

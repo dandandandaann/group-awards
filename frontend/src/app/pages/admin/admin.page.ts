@@ -1,6 +1,7 @@
-import { Component, OnInit, signal } from '@angular/core';
+import { Component, OnDestroy, OnInit, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ApiService } from '../../core/api.service';
+import { apiErrorMessage } from '../../shared/api-error';
 
 interface AdminUser {
   id: string;
@@ -46,9 +47,9 @@ interface AdminUser {
                   @if (user.isGlobalAdmin) { <span class="ticket" data-status="admin">Admin</span> }
                   @if (!user.isBanned && !user.isGlobalAdmin) { <span class="ticket" data-status="active">Ativo</span> }
                 </td>
-                <td class="num">{{ user.awardCount }}</td>
-                <td class="num date">{{ formatDate(user.createdAt) }}</td>
-                <td>
+                <td class="num count" data-label="Awards">{{ user.awardCount }}</td>
+                <td class="num date" data-label="Cadastro">{{ formatDate(user.createdAt) }}</td>
+                <td class="actions-cell">
                   <div class="actions">
                     @if (user.isBanned) {
                       <button class="btn btn-secondary btn-sm" (click)="unban(user)">Desbanir</button>
@@ -161,7 +162,7 @@ interface AdminUser {
       transition: opacity var(--dur-base) var(--ease-settle), transform var(--dur-base) var(--ease-settle);
     }
 
-    .admin-toast.visible { opacity: 1; transform: none; }
+    .admin-toast.visible { opacity: 1; transform: none; pointer-events: auto; }
 
     @media (prefers-reduced-motion: reduce) {
       .admin-toast { transition: none; transform: none; }
@@ -171,12 +172,64 @@ interface AdminUser {
       .letterhead { margin-bottom: var(--space-5); }
       .admin-toast { top: var(--space-3); right: var(--space-4); }
       .actions .btn { min-height: 2.5rem; }
+
+      /* Phones: the register becomes a stack of guest cards (same DOM, no inner scroller) */
+      .ma-table-scroll { overflow: visible; background: none; border: 0; box-shadow: none; border-radius: 0; }
+      .register, .register tbody { display: block; min-width: 0; }
+      .register thead {
+        position: absolute; width: 1px; height: 1px; overflow: hidden;
+        clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap;
+      }
+      .register tbody { display: flex; flex-direction: column; gap: var(--space-3); }
+      .register tbody tr {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        grid-template-areas:
+          'name name'
+          'email email'
+          'status status'
+          'date count'
+          'actions actions';
+        gap: var(--space-2) var(--space-3);
+        padding: var(--space-4);
+        background: var(--ga-paper);
+        border: 1px solid var(--ga-line);
+        border-radius: var(--radius-md);
+        box-shadow: var(--shadow-paper);
+      }
+      .register tbody tr:hover { background-color: var(--ga-paper); }
+      .register td { display: block; padding: 0; border: 0; text-align: left; min-width: 0; }
+      .register .name { grid-area: name; white-space: normal; overflow-wrap: anywhere; font-size: var(--text-lg); line-height: 1.2; }
+      .register .email { grid-area: email; white-space: normal; overflow-wrap: anywhere; margin-top: calc(var(--space-2) * -1); }
+      .register .status { grid-area: status; white-space: normal; display: flex; flex-wrap: wrap; gap: var(--space-1); }
+      .register .status .ticket + .ticket { margin-left: 0; }
+      .register .date { grid-area: date; }
+      .register .count { grid-area: count; }
+      .register .date, .register .count {
+        padding-top: var(--space-2);
+        border-top: 1px solid var(--ga-line);
+        font-size: var(--text-sm);
+        color: var(--ga-ink);
+      }
+      .register .date::before, .register .count::before {
+        content: attr(data-label);
+        display: block;
+        margin-bottom: 2px;
+        font-size: var(--text-xs);
+        font-weight: 600;
+        letter-spacing: var(--tracking-caps);
+        text-transform: uppercase;
+        color: var(--ga-accent);
+      }
+      .register .actions-cell { grid-area: actions; padding-top: var(--space-3); border-top: 1px solid var(--ga-gold); }
+      .actions { flex-wrap: wrap; gap: var(--space-2); }
     }
   `,
 })
-export class AdminPage implements OnInit {
+export class AdminPage implements OnInit, OnDestroy {
   users = signal<AdminUser[]>([]);
   error = signal('');
+  private toastTimer: ReturnType<typeof setTimeout> | undefined;
 
   constructor(private api: ApiService) {}
 
@@ -184,11 +237,33 @@ export class AdminPage implements OnInit {
     this.refresh();
   }
 
+  ngOnDestroy(): void {
+    clearTimeout(this.toastTimer);
+  }
+
+  /** Shows the floating error toast; it clears itself after ~4 s. */
+  private fail(err: unknown, fallback: string): void {
+    clearTimeout(this.toastTimer);
+    this.error.set(apiErrorMessage(err, fallback));
+    this.toastTimer = setTimeout(() => this.error.set(''), 4000);
+  }
+
+  /** Any successful action dismisses a stale error. */
+  private succeed(): void {
+    clearTimeout(this.toastTimer);
+    this.error.set('');
+  }
+
   refresh(): void {
     this.api.adminUsers().subscribe({
       next: (users) => this.users.set(users),
-      error: (err) => this.error.set(err.error?.error ?? 'Erro ao carregar usuários.'),
+      error: (err) => this.fail(err, 'Erro ao carregar usuários.'),
     });
+  }
+
+  private done(): void {
+    this.succeed();
+    this.refresh();
   }
 
   formatDate(iso: string): string {
@@ -197,26 +272,32 @@ export class AdminPage implements OnInit {
   }
 
   ban(user: AdminUser): void {
-    this.api.banUser(user.id).subscribe({ next: () => this.refresh() });
+    this.api.banUser(user.id).subscribe({
+      next: () => this.done(),
+      error: (err) => this.fail(err, 'Erro ao banir usuário.'),
+    });
   }
 
   unban(user: AdminUser): void {
-    this.api.unbanUser(user.id).subscribe({ next: () => this.refresh() });
+    this.api.unbanUser(user.id).subscribe({
+      next: () => this.done(),
+      error: (err) => this.fail(err, 'Erro ao desbanir usuário.'),
+    });
   }
 
   resetPassword(user: AdminUser): void {
     const newPassword = prompt(`Nova senha para ${user.email}:`);
     if (!newPassword) return;
     this.api.resetPassword(user.id, newPassword).subscribe({
-      next: () => this.error.set(''),
-      error: (err) => this.error.set(err.error?.error ?? 'Erro ao resetar senha (mín. 6 caracteres).'),
+      next: () => this.succeed(),
+      error: (err) => this.fail(err, 'Erro ao resetar senha (mín. 6 caracteres).'),
     });
   }
 
   setAdmin(user: AdminUser, isGlobalAdmin: boolean): void {
     this.api.setGlobalAdmin(user.id, isGlobalAdmin).subscribe({
-      next: () => this.refresh(),
-      error: (err) => this.error.set(err.error?.error ?? 'Erro ao alterar admin.'),
+      next: () => this.done(),
+      error: (err) => this.fail(err, 'Erro ao alterar admin.'),
     });
   }
 }
