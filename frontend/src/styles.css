@@ -452,9 +452,9 @@ a:hover { color: var(--ga-accent-deep); }
 
 /* ------------------------------------------------------------
    The hotel sign: red title card with double gold rules.
+   No text kicker above the title: the crest of stars opens it.
    <header class="title-card">
      <div class="crest" aria-hidden="true"><span class="ga-icon ga-star"></span>×3</div>
-     <span class="caps-label">kicker</span>        (optional)
      <h1>Title</h1>
      <p class="facts">fact · fact</p>             (optional)
      <p class="deadpan">Deadpan line.</p>         (optional)
@@ -489,12 +489,6 @@ a:hover { color: var(--ga-accent-deep); }
 .title-card h2 {
   color: var(--ga-cream);
   margin: 0;
-}
-
-.title-card .caps-label {
-  display: block;
-  color: var(--ga-red-soft);
-  margin-bottom: var(--space-3);
 }
 
 .title-card .facts {
@@ -958,11 +952,11 @@ a.env-tile:nth-child(even):hover, button.env-tile:nth-child(even):hover,
   to { opacity: 1; transform: none; }
 }
 
-/* Winner surface: paper washed in gold, gold rule on the left */
+/* Winner surface: paper washed in gold, framed by an inner gold rule */
 .winner-gold {
   background: linear-gradient(180deg, var(--ga-paper), var(--ga-gold-tint));
   border-color: var(--ga-gold);
-  box-shadow: inset 3px 0 0 var(--ga-gold), var(--shadow-paper);
+  box-shadow: inset 0 0 0 4px var(--ga-paper), inset 0 0 0 5px var(--ga-gold), var(--shadow-paper);
 }
 
 /* Winner pill */
