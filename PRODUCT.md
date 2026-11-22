@@ -20,12 +20,12 @@ Group Awards is a pt-BR multi-award voting platform. Registered users create awa
 
 ## Positioning
 
-Self-serve awards for small informal groups: no public directory, no ceremony formality, no ticketing — just an unlisted link that turns any friend group into an awards show with its own categories ("Melhor Piada Interna"). A formal ceremony product (Oscars/Grammys style) could not honestly serve this scene.
+Self-serve awards for small informal groups: no public directory, no ticketing — just an unlisted link that turns any friend group into an awards show with its own categories ("Melhor Piada Interna"). It dresses up as a very formal ceremony, but only as a joke: a real formal ceremony product (Oscars/Grammys style) could not honestly serve this scene.
 
 ## Operating Context
 
 - Informal, fun occasions: group chats, game nights, end-of-year dinners.
-- Voting happens on phones during or before the gathering; the reveal often happens live, in the room, projected or passed around.
+- Voting happens on phones during or before the gathering; the reveal often happens live, in the room, on a TV or projector from the stage page (`/awards/:slug/palco`), one envelope at a time.
 - Language: system UI text is pt-BR (Brazilian Portuguese); code/docs in English.
 
 ## Capabilities and Constraints
@@ -41,9 +41,9 @@ Self-serve awards for small informal groups: no public directory, no ceremony fo
 
 ## Brand Commitments
 
-- Explicitly NOT a formal ceremony product — no Oscars/Grammys formality in tone or visuals.
-- Fun, festive, informal.
-- pt-BR UI copy. *(Both stated in brief; binding.)*
+- Formal look, played for laughs: a grand-hotel ceremony (centered signs, gold rules, wax seals, sealed envelopes, a stage with a red curtain) that treats silly awards with complete seriousness. The humor comes from deadpan copy and grand framing ("A Academia decidiu. Não cabe recurso."), not from cartoon visuals. *(Decided by the owner on 2026-11-21: "I like it looking a bit formal, but I want it to feel more fun." This replaces the earlier "no formality" commitment.)*
+- Never stuffy: every formal element carries a wink (a deadpan line, pastel envelopes, a rubber stamp, confetti).
+- pt-BR UI copy.
 
 ## Evidence on Hand
 
@@ -53,7 +53,7 @@ Self-serve awards for small informal groups: no public directory, no ceremony fo
 ## Product Principles
 
 1. The reveal is the product's emotional peak — design everything toward that moment.
-2. Informal and festive by default; formality is a bug here.
+2. Formal in look, informal in spirit: the ceremony is serious, the awards are not. Stiffness without a joke is a bug.
 3. The organizer is a host, not an administrator; voters are guests, not users.
 4. Small-group intimacy over scale: inside jokes, shared memory, group identity.
 5. Trust through containment: votes stay secret until the reveal, and the UI must make that secrecy felt.
