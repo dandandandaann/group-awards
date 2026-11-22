@@ -28,7 +28,7 @@ import { Component, ElementRef, signal, viewChild } from '@angular/core';
       padding: var(--space-7) var(--space-4) var(--space-4);
       box-sizing: border-box;
       border: 0;
-      background: rgba(10, 13, 24, 0.92);
+      background: rgba(34, 20, 23, 0.92); /* --ga-floor at 92% */
       overflow: hidden;
     }
 
@@ -47,8 +47,8 @@ import { Component, ElementRef, signal, viewChild } from '@angular/core';
       width: auto;
       height: auto;
       object-fit: contain;
-      border-radius: var(--radius-sm);
-      box-shadow: var(--shadow-lifted);
+      border-radius: var(--radius-xs);
+      box-shadow: 0 0 0 6px var(--ga-paper), 0 18px 40px rgba(0, 0, 0, 0.4);
     }
 
     .iv-close {
@@ -56,18 +56,23 @@ import { Component, ElementRef, signal, viewChild } from '@angular/core';
       top: var(--space-3);
       right: var(--space-3);
       min-height: 44px;
-      padding: var(--space-2) var(--space-4);
-      border: 1px solid var(--color-paper-line);
-      border-radius: var(--radius-md);
-      background: var(--color-paper-raised);
-      color: var(--ink);
-      font: inherit;
+      padding: 0.8rem 1.4rem 0.75rem;
+      border: 0;
+      border-radius: var(--radius-pill);
+      background: var(--ga-cream);
+      color: var(--ga-accent);
+      font-family: var(--font-body);
       font-size: var(--text-sm);
       font-weight: 600;
+      letter-spacing: 0.04em;
+      line-height: 1;
       cursor: pointer;
+      transition: background-color var(--dur-fast) var(--ease-settle), color var(--dur-fast) var(--ease-settle);
     }
 
-    .iv-close:focus-visible { outline: none; box-shadow: var(--focus-ring); }
+    .iv-close:hover { background: var(--ga-paper-deep); color: var(--ga-accent-deep); }
+    .iv-close:active { transform: translateY(1px); }
+    .iv-close:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--ga-floor), 0 0 0 4px var(--ga-gold); }
 
     @keyframes iv-fade { from { opacity: 0; } }
 
