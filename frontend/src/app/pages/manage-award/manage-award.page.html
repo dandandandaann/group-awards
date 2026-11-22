@@ -6,163 +6,205 @@
 } @else if (notFound()) {
   <div class="ma-page">
     <div class="empty-state">
-      <span class="caps-label">Award indisponível</span>
-      <p class="ma-voters-note">Este award não está disponível.</p>
+      <p>Este award não está disponível</p>
     </div>
   </div>
 } @else if (award(); as a) {
   <div class="ma-page">
-    <!-- ---------- Award header: the call sheet ---------- -->
+    <!-- ---------- The hotel sign ---------- -->
     <header class="ma-header">
-      <h1 class="ma-title">{{ a.title }}</h1>
-      @if (a.description) {
-        <p class="ma-description">{{ a.description }}</p>
-      }
-      <div class="ma-status-row">
-        <span class="badge" [attr.data-status]="statusKey()">{{ statusLabel() }}</span>
+      <div class="title-card title-card--compact">
+        <div class="crest" aria-hidden="true">
+          <span class="ga-icon ga-star"></span><span class="ga-icon ga-star"></span><span class="ga-icon ga-star"></span>
+        </div>
+        <h1>{{ a.title }}</h1>
+        <p class="facts">{{ facts() }}</p>
+        <p class="deadpan">{{ a.description || 'Uma cerimônia muito séria para assuntos que não são.' }}</p>
+      </div>
+
+      <div class="ma-status">
+        <span class="ticket" [attr.data-status]="statusKey()">{{ statusLabel() }}</span>
         @if (!isOwner()) {
           @if (a.status === 0) {
-            <span class="ma-voters-note">Você pode criar e editar categorias e indicados.</span>
+            <p class="ma-note">Você pode criar e editar categorias e indicados.</p>
           }
         } @else if (a.status === 0) {
-          <button class="btn btn-primary" (click)="openVoting()">Abrir votação</button>
+          <button class="btn btn-primary" type="button" (click)="openVoting()">Abrir votação</button>
         } @else if (a.status === 1) {
-          <button class="btn btn-secondary" (click)="closeVoting()">Fechar votação</button>
-        } @else if (hasUnrevealed()) {
-          <span class="ma-voters-note">Revele as categorias abaixo para mostrar os vencedores.</span>
+          <button class="btn btn-secondary" type="button" (click)="closeVoting()">Fechar votação</button>
         }
       </div>
     </header>
 
-    <div class="ma-share">
+    <!-- ---------- Stage: the TV reveal ---------- -->
+    @if (a.status === 2 && isOwner()) {
+      <section class="ma-stage" aria-label="Abrir o palco">
+        <a class="btn btn-primary ma-stage-btn" [routerLink]="['/awards', a.slug, 'palco']">
+          <span class="ga-icon ga-star" aria-hidden="true"></span>Abrir o palco
+        </a>
+        <p class="deadpan ma-stage-hint">Revele na TV, um envelope por vez.</p>
+        @if (hasUnrevealed()) {
+          <p class="ma-note">Revele as categorias abaixo para mostrar os vencedores.</p>
+        }
+      </section>
+    }
+
+    <!-- ---------- Key card: the share link ---------- -->
+    <div class="ma-key">
       <span class="caps-label">{{ a.status === 0 ? 'Link para colaborar' : 'Link de votação' }}</span>
-      <span class="ma-share-url">{{ shareUrl() }}</span>
-      <button class="btn btn-ghost ma-btn-sm" (click)="copyLink()">
-        @if (copied()) { Copiado! } @else { Copiar }
+      <span class="ma-key-url">{{ shareUrl() }}</span>
+      <button class="btn btn-secondary btn-sm ma-copy" type="button" (click)="copyLink()">
+        @if (copied()) { <span class="ga-icon ga-check" aria-hidden="true"></span>Copiado! } @else { Copiar }
       </button>
+      <span class="sr-only" aria-live="polite">{{ copied() ? 'Copiado!' : '' }}</span>
     </div>
 
     @if (error()) {
-      <p class="ma-error">{{ error() }}</p>
+      <p class="ma-error" role="alert">{{ error() }}</p>
     }
 
-    <!-- ---------- Categories: sealed envelopes ---------- -->
-    @for (category of a.categories; track category.id) {
-      <article #categoryCard class="ma-envelope" data-testid="category-card"
+    <!-- ---------- Categories: one envelope each ---------- -->
+    @for (category of a.categories; track category.id; let ci = $index) {
+      <article #categoryCard class="ma-env" data-testid="category-card"
         [attr.data-category-id]="category.id"
+        [attr.data-tone]="tone(ci)"
         [class.envelope-opened]="!!category.revealedAt">
+        <div class="ma-flap" aria-hidden="true"><span class="ma-seal"><span class="ga-icon ga-star"></span></span></div>
         @if (category.revealedAt) {
           <div class="seal-crack" aria-hidden="true"></div>
         }
-        <div class="ma-envelope-head">
+        <div class="ma-env-head">
           <h2>{{ category.name }}</h2>
           @if (category.revealedAt) {
-            <span class="ma-revealed-tag">Revelada ✓</span>
+            <span class="tile-state ma-state"><span class="ga-icon ga-check" aria-hidden="true"></span>Revelado</span>
           }
           @if (a.status === 0) {
-            <div class="ma-envelope-actions">
-              <button class="btn btn-ghost ma-btn-sm" (click)="renameCategory(category)">Editar</button>
-              <button class="btn btn-danger ma-btn-sm" (click)="deleteCategory(category)">Excluir</button>
+            <div class="ma-actions">
+              <button class="btn btn-ghost btn-sm" type="button" (click)="renameCategory(category)">Editar</button>
+              <button class="btn btn-danger btn-sm" type="button" (click)="deleteCategory(category)">Excluir</button>
             </div>
           }
         </div>
 
-        <div class="ma-roster">
-          @for (nominee of category.nominees; track nominee.id; let rowIndex = $index) {
-            <div class="ma-nominee-row" [style.--row-index]="rowIndex">
-              @if (nominee.imageUrl) {
-                <img [src]="nominee.imageUrl" [alt]="nominee.name" />
-              }
-              <div class="ma-nominee-body">
-                <div class="ma-nominee-name">{{ nominee.name }}</div>
-                @if (nominee.description) {
-                  <div class="ma-nominee-desc">{{ nominee.description }}</div>
-                }
-              </div>
-              @if (a.status === 0) {
-                <div class="ma-nominee-actions">
-                  <label class="btn btn-ghost ma-btn-sm">
-                    Enviar foto
-                    <input type="file" accept="image/jpeg,image/png,image/webp" hidden
-                      aria-label="Foto (opcional)"
-                      (change)="uploadImage(nominee, $event)" />
-                  </label>
-                  <button class="btn btn-ghost ma-btn-sm" (click)="editNominee(nominee)">Editar</button>
-                  <button class="btn btn-danger ma-btn-sm" (click)="deleteNominee(nominee)">Excluir</button>
+        @if (category.revealedAt && results().get(category.id); as r) {
+          <!-- Revealed: counts, winners in gold -->
+          <div class="ma-results" [class.reveal-unfold]="justRevealedId() === category.id">
+            @if (totalVotes(r) === 0) {
+              <p class="ma-note ma-novotes">Sem votos nesta categoria</p>
+            } @else if (r.winnerIds.length > 1) {
+              <p class="caps-label ma-tie">Empate</p>
+            }
+            @for (n of r.nominees; track n.id; let ri = $index) {
+              @let won = totalVotes(r) > 0 && r.winnerIds.includes(n.id);
+              <div class="ma-row reveal-row" [class.winner-gold]="won" [class.reveal-gold]="won"
+                [style.--row-index]="ri">
+                <span class="portrait ma-portrait" aria-hidden="true"
+                  [style.--p-bg]="'var(--ga-' + tone(ri, true) + ')'"
+                  [style.--p-ink]="'var(--ga-' + tone(ri) + '-ink)'">
+                  @if (n.imageUrl) { <img [src]="n.imageUrl" alt="" /> } @else { {{ initial(n.name) }} }
+                </span>
+                <div class="ma-row-body">
+                  <div class="ma-row-name">
+                    {{ n.name }}
+                    @if (won) { <span class="winner-tag"><span class="ga-icon ga-star" aria-hidden="true"></span>Vencedor(es)</span> }
+                  </div>
+                  <div class="ma-bar" aria-hidden="true"><i [style.width.%]="share(r, n.voteCount)"></i></div>
                 </div>
-              }
-            </div>
-          }
-
-          @if (category.nominees.length === 0) {
-            <p class="ma-roster-empty">Nenhum indicado ainda.</p>
-          }
-        </div>
-
-        @if (a.status === 0) {
-          <div class="ma-new-form">
-            <input class="input" type="text" placeholder="Nome do indicado"
-              [(ngModel)]="newNomineeNames[category.id]" [name]="'nominee-' + category.id" />
-            <label class="caps-label" [for]="'nominee-desc-' + category.id">Descrição</label>
-            <textarea class="textarea" rows="2" placeholder="Descrição (opcional)"
-              [(ngModel)]="newNomineeDescriptions[category.id]" [name]="'nominee-desc-' + category.id"></textarea>
-            <button class="btn btn-secondary" (click)="addNominee(category)">Adicionar indicado</button>
-          </div>
-        } @else if (a.status === 2 && !category.revealedAt && isOwner()) {
-          <div class="ma-new-form">
-            <button class="btn btn-primary ma-seal-btn" (click)="reveal(category)">Revelar</button>
-          </div>
-        } @else if (category.revealedAt) {
-          <div
-            class="ma-reveal-block"
-            [class.reveal-unfold]="justRevealedId() === category.id"
-          >
-            <div class="envelope-liner envelope-liner--interior" aria-hidden="true"></div>
-            @if (winnerNames(category.id); as names) {
-              <div class="ma-winner winner-gold reveal-gold" [style.--row-index]="category.nominees.length">
-                <span class="winner-tag">Vencedor</span>
-                <span class="ma-winner-name">{{ names }}</span>
+                <span class="ma-count">{{ n.voteCount }} {{ n.voteCount === 1 ? 'voto' : 'votos' }}</span>
               </div>
             }
+          </div>
+        } @else {
+          <div class="ma-roster">
+            @for (nominee of category.nominees; track nominee.id; let rowIndex = $index) {
+              <div class="ma-row">
+                <span class="portrait ma-portrait" aria-hidden="true"
+                  [style.--p-bg]="'var(--ga-' + tone(rowIndex, true) + ')'"
+                  [style.--p-ink]="'var(--ga-' + tone(rowIndex) + '-ink)'">
+                  @if (nominee.imageUrl) { <img [src]="nominee.imageUrl" [alt]="nominee.name" /> } @else { {{ initial(nominee.name) }} }
+                </span>
+                <div class="ma-row-body">
+                  <div class="ma-row-name">{{ nominee.name }}</div>
+                  @if (nominee.description) {
+                    <div class="ma-row-desc">{{ nominee.description }}</div>
+                  }
+                </div>
+                @if (a.status === 0) {
+                  <div class="ma-actions">
+                    <label class="btn btn-ghost btn-sm ma-upload">
+                      Enviar foto
+                      <input class="sr-only" type="file" accept="image/jpeg,image/png,image/webp"
+                        aria-label="Foto (opcional)"
+                        (change)="uploadImage(nominee, $event)" />
+                    </label>
+                    <button class="btn btn-ghost btn-sm" type="button" (click)="editNominee(nominee)">Editar</button>
+                    <button class="btn btn-danger btn-sm" type="button" (click)="deleteNominee(nominee)">Excluir</button>
+                  </div>
+                }
+              </div>
+            }
+            @if (category.nominees.length === 0) {
+              <p class="ma-note">Nenhum indicado ainda.</p>
+            }
+          </div>
+        }
+
+        @if (a.status === 0) {
+          <form class="ma-form" (ngSubmit)="addNominee(category)">
+            <div class="ma-field">
+              <label class="field-label" [for]="'nominee-' + category.id">Nome do indicado</label>
+              <input class="input" type="text" [id]="'nominee-' + category.id"
+                [(ngModel)]="newNomineeNames[category.id]" [name]="'nominee-' + category.id" />
+            </div>
+            <div class="ma-field">
+              <label class="field-label" [for]="'nominee-desc-' + category.id">Descrição</label>
+              <input class="input" type="text" [id]="'nominee-desc-' + category.id" placeholder="Descrição (opcional)"
+                [(ngModel)]="newNomineeDescriptions[category.id]" [name]="'nominee-desc-' + category.id" />
+            </div>
+            <button class="btn btn-secondary" type="submit">Adicionar indicado</button>
+          </form>
+        } @else if (a.status === 2 && !category.revealedAt && isOwner()) {
+          <div class="ma-foot">
+            <span class="tile-state ma-state"><span class="ga-icon ga-lock" aria-hidden="true"></span>Lacrado</span>
+            <button class="btn btn-primary" type="button" (click)="reveal(category)">Revelar</button>
           </div>
         }
       </article>
     }
 
-    <!-- ---------- Add category ---------- -->
+    <!-- ---------- Add category: a blank envelope ---------- -->
     @if (a.status === 0) {
-      <article class="ma-envelope">
-        <div class="ma-envelope-head">
-          <h2>Adicionar categoria</h2>
-        </div>
-        <div class="ma-new-form">
-          <input class="input" type="text" placeholder="Nome da categoria"
+      <form class="ma-env ma-blank" (ngSubmit)="addCategory()">
+        <div class="ma-field">
+          <label class="field-label" for="new-category">Nome da categoria</label>
+          <input class="input" id="new-category" type="text"
             [(ngModel)]="newCategoryName" name="newCategory" />
-          <button class="btn btn-secondary" (click)="addCategory()">Adicionar categoria</button>
         </div>
-      </article>
+        <button class="btn btn-primary" type="submit">Adicionar categoria</button>
+      </form>
     }
 
-    <!-- ---------- Voters panel ---------- -->
+    <!-- ---------- Guest register ---------- -->
     @if (a.status !== 0 && isOwner()) {
-      <article class="ma-envelope">
-        <div class="ma-envelope-head">
-          <h2>Quem votou</h2>
-        </div>
+      <section class="ma-register" aria-labelledby="ma-voters-title">
+        <div class="orn" aria-hidden="true"><span class="ga-icon ga-star"></span></div>
+        <h2 id="ma-voters-title">Quem votou</h2>
         @if (voters().length === 0) {
-          <p class="ma-roster-empty">Ninguém votou ainda.</p>
+          <p class="ma-note">Ninguém votou ainda</p>
         } @else {
-          <ul class="list">
-            @for (voter of voters(); track voter.userId) {
+          <ol class="ma-ledger">
+            @for (voter of voters(); track voter.userId; let vi = $index) {
               <li>
-                {{ voter.displayName }}
-                <span class="ma-voter-count">— {{ voter.votedCategoryCount }}
+                <span class="ma-ledger-no">{{ vi + 1 < 10 ? '0' : '' }}{{ vi + 1 }}</span>
+                <span class="ma-ledger-name">{{ voter.displayName }}</span>
+                <span class="ma-ledger-dots" aria-hidden="true"></span>
+                <span class="ma-count">{{ voter.votedCategoryCount }}
                   {{ voter.votedCategoryCount === 1 ? 'categoria' : 'categorias' }}</span>
               </li>
             }
-          </ul>
+          </ol>
         }
-      </article>
+      </section>
     }
   </div>
 }
