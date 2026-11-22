@@ -1,0 +1,177 @@
+<div class="overlay-controls" data-testid="stage-overlay">
+  @if (canFullscreen) {
+    <button type="button" class="ov-btn" data-testid="stage-fullscreen" (click)="toggleFullscreen()">
+      {{ isFullscreen() ? text.exitFullscreen : text.fullscreen }}
+    </button>
+  }
+  <button type="button" class="ov-btn" data-testid="stage-exit" (click)="exit()">{{ text.exit }}</button>
+</div>
+
+<div class="stage-box" [style.width.px]="1120 * scale()" [style.height.px]="630 * scale()">
+  <div
+    #stage
+    class="stage"
+    data-testid="stage"
+    [class.is-open]="phase() === 'open'"
+    [style.transform]="'scale(' + scale() + ')'"
+  >
+    <canvas #curtain class="curtain" width="1120" height="630" aria-hidden="true"></canvas>
+
+    <svg class="valance" viewBox="0 0 1120 52" aria-hidden="true">
+      <defs>
+        <pattern id="stage-scallop" width="56" height="52" patternUnits="userSpaceOnUse">
+          <rect style="fill:var(--ga-valance)" width="56" height="24" />
+          <circle style="fill:var(--ga-valance)" cx="28" cy="24" r="28" />
+          <path style="fill:none;stroke:var(--ga-valance-line)" d="M6 24a22 22 0 0 0 44 0" stroke-width="1.5" />
+          <circle style="fill:var(--ga-cream)" cx="28" cy="11" r="2.2" />
+        </pattern>
+      </defs>
+      <rect width="1120" height="52" fill="url(#stage-scallop)" />
+      <rect style="fill:var(--ga-valance-line)" width="1120" height="4" />
+    </svg>
+
+    <div class="footlights" aria-hidden="true">
+      @for (x of lamps; track x) {
+        <span class="cap" style="position: absolute;bottom: 72px;width: 34px;height: 11px;margin-left: -17px;border-radius: 17px 17px 2px 2px;background: linear-gradient(180deg, #f0d27a, #a97f1c);box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.3), 0 2px 3px rgba(43, 26, 28, 0.35)" [style.left.px]="x"></span>
+      }
+    </div>
+
+    @if (award(); as a) {
+      @if (!isClosed()) {
+        <h1 class="stage-title" data-testid="stage-title">{{ a.title }}</h1>
+        <p class="caption"><span data-testid="stage-not-closed">{{ text.notClosed }}</span></p>
+      } @else if (current(); as c) {
+        <h1 #titleEl class="stage-title" data-testid="stage-title">{{ c.name }}</h1>
+        <p #metaEl class="stage-meta">{{ meta() }}</p>
+
+        <div #envelope class="envelope" data-testid="stage-envelope">
+          <div class="env-back"></div>
+          <div
+            #cardEl
+            class="card"
+            data-testid="stage-card"
+            [class.is-tie]="card()?.kind === 'tie'"
+            [class.is-none]="card()?.kind === 'none'"
+            [attr.aria-hidden]="phase() === 'open' ? null : 'true'"
+          >
+            <span class="card-cat">{{ c.name }}</span>
+            @if (card(); as k) {
+              @if (k.kind !== 'none') {
+                <svg #medal class="medal" viewBox="0 0 48 60" aria-hidden="true">
+                  <path style="fill:var(--ga-seal)" d="M17 30 10 57l7-5 5 6 3-25Z" />
+                  <path style="fill:var(--ga-accent)" d="M31 30l7 27-7-5-5 6-3-25Z" />
+                  <circle style="fill:var(--ga-gold)" cx="24" cy="22" r="18" />
+                  <circle style="fill:none;stroke:var(--ga-gold-deep)" cx="24" cy="22" r="18" stroke-width="4" stroke-dasharray="2.4 1.9" />
+                  <circle style="fill:#e8c766;stroke:var(--ga-gold-deep)" cx="24" cy="22" r="12" stroke-width="1" />
+                  <path style="fill:var(--ga-gold-deep)" transform="translate(16 14) scale(.6667)"
+                    d="M12 2 14.47 8.6 21.51 8.91 15.99 13.3 17.88 20.09 12 16.2 6.12 20.09 8.01 13.3 2.49 8.91 9.53 8.6Z" />
+                </svg>
+              }
+              @if (k.kind === 'tie') {
+                <span class="card-kicker" data-testid="stage-tie">{{ text.tie }}</span>
+              }
+              <strong class="card-name" data-testid="stage-winner" [style.font-size.px]="nameSize()">
+                @if (k.kind === 'none') {
+                  {{ text.noWinner }}
+                } @else {
+                  @for (name of k.names; track $index) {
+                    <span class="card-line">{{ name }}</span>
+                  }
+                }
+              </strong>
+              @if (k.byline) {
+                <span class="card-by" data-testid="stage-byline">{{ k.byline }}</span>
+              }
+            }
+          </div>
+          <svg class="env-front" viewBox="0 0 400 250" aria-hidden="true">
+            <polygon style="fill:#f7eedd" points="0,0 204,140 0,250" />
+            <polygon style="fill:#f7eedd" points="400,0 196,140 400,250" />
+            <path style="fill:none;stroke:rgba(43,26,28,.12)" d="M0 0 204 140M400 0 196 140" />
+            <polygon style="fill:#f1e4cc;stroke:rgba(43,26,28,.12)" points="0,250 200,118 400,250" stroke-linejoin="round" />
+          </svg>
+          <div #flap class="flap">
+            <svg class="flap-face front" viewBox="0 0 400 150" aria-hidden="true">
+              <polygon style="fill:#efe1c6;stroke:rgba(43,26,28,.14)" points="0,0 400,0 200,150" stroke-linejoin="round" />
+            </svg>
+            <svg class="flap-face back" viewBox="0 0 400 150" aria-hidden="true">
+              <defs>
+                <pattern id="stage-liner" width="36" height="18" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+                  <rect style="fill:var(--ga-airmail-red)" width="9" height="18" />
+                  <rect style="fill:var(--ga-cream)" x="9" width="9" height="18" />
+                  <rect style="fill:var(--ga-airmail-blue)" x="18" width="9" height="18" />
+                  <rect style="fill:var(--ga-cream)" x="27" width="9" height="18" />
+                </pattern>
+              </defs>
+              <polygon points="0,150 400,150 200,0" fill="url(#stage-liner)" />
+            </svg>
+          </div>
+          <svg #seal class="seal" viewBox="0 0 100 100" aria-hidden="true">
+            <defs><path id="stage-seal-ring" d="M15 50a35 35 0 1 1 70 0a35 35 0 1 1-70 0" /></defs>
+            <circle style="fill:var(--ga-seal)" cx="50" cy="50" r="48" />
+            <circle style="fill:none;stroke:var(--ga-cream)" cx="50" cy="50" r="44.5" stroke-width="1.2" />
+            <circle style="fill:none;stroke:var(--ga-cream)" cx="50" cy="50" r="25" stroke-width="1" />
+            <text class="s-text" font-size="9.2" letter-spacing="1.4">
+              <textPath href="#stage-seal-ring" textLength="212" lengthAdjust="spacing">{{ text.sealText }}</textPath>
+            </text>
+            <path style="fill:var(--ga-cream)" transform="translate(38 38)"
+              d="M12 2 14.47 8.6 21.51 8.91 15.99 13.3 17.88 20.09 12 16.2 6.12 20.09 8.01 13.3 2.49 8.91 9.53 8.6Z" />
+          </svg>
+        </div>
+
+        <p class="caption">
+          <span #capBefore class="cap-before">{{ text.captionBefore }}</span>
+          <span #capAfter class="cap-after" data-testid="stage-verdict">{{ text.verdict }}</span>
+        </p>
+      }
+    }
+
+    <div class="floor"></div>
+    @if (isClosed() && categories().length) {
+      <span class="corner l" data-testid="stage-envelope-of">Envelope {{ index() + 1 }} de {{ categories().length }}</span>
+    }
+    @if (award(); as a) {
+      <span class="corner r">{{ a.title }}</span>
+    }
+    @if (!compact()) {
+      <ng-container [ngTemplateOutlet]="controls" />
+    }
+  </div>
+</div>
+
+@if (compact()) {
+  <div class="controls-bar">
+    <ng-container [ngTemplateOutlet]="controls" />
+  </div>
+}
+
+<p class="sr-only" aria-live="polite" data-testid="stage-live">{{ live() }}</p>
+
+@if (toast(); as message) {
+  <div class="stage-toast" style="position: fixed;top: 24px;left: 50%;z-index: 3;transform: translateX(-50%);max-width: calc(100vw - 32px);padding: 14px 22px;border: 1px solid var(--ga-line);border-radius: var(--radius-pill);background: var(--ga-paper);color: var(--ga-error);font: 500 15px/1.35 var(--font-body);text-align: center;box-shadow: var(--shadow-lifted)" role="alert" data-testid="stage-toast">{{ message }}</div>
+}
+
+<ng-template #controls>
+  @if (isClosed() && current()) {
+    <div class="controls">
+      <div class="controls-side">
+        @if (phase() === 'open') {
+          <button type="button" class="again-btn" data-testid="stage-again" (click)="closeAgain()">{{ text.again }}</button>
+        }
+      </div>
+      <div class="controls-main">
+        <button type="button" class="arrow-btn" [attr.aria-label]="text.prev" [attr.aria-disabled]="index() === 0 || null"
+          (click)="prev()" data-testid="stage-prev">
+          <svg viewBox="0 0 24 24" aria-hidden="true" style="width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round"><path d="M14.5 6 8.5 12l6 6" /></svg>
+        </button>
+        <button type="button" class="open-btn" data-testid="stage-pill" [attr.aria-disabled]="pillBusy() || null"
+          [class.is-busy]="pillBusy()" (click)="press()">{{ pillLabel() }}</button>
+        <button type="button" class="arrow-btn" [attr.aria-label]="text.next" [attr.aria-disabled]="isLast() || null"
+          (click)="next()" data-testid="stage-next">
+          <svg viewBox="0 0 24 24" aria-hidden="true" style="width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round"><path d="m9.5 6 6 6-6 6" /></svg>
+        </button>
+      </div>
+      <div class="controls-side"></div>
+    </div>
+  }
+</ng-template>
