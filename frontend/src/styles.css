@@ -20,26 +20,29 @@
   --ga-ink: #2b1a1c;           /* body text */
   --ga-ink-soft: #5e4a4c;      /* secondary text, caps labels */
   --ga-cream: #fbf3e4;         /* text on red and dark surfaces */
+  --ga-cream-warm: #fbefe6;    /* the deadpan line on the title card */
+  --ga-tile-ink: #2e2340;      /* envelope tile names (aubergine ink, from the comp) */
 
   /* --- Lobby red --- */
   --ga-accent: #8e2622;        /* main color: titles, links, primary buttons, rules on paper */
   --ga-accent-deep: #741e1b;   /* hover/pressed step of the accent */
   --ga-red: #a3292b;           /* title-card (hotel sign) fill */
   --ga-red-soft: #f6d2cc;      /* small text on red */
-  --ga-seal: #b5352f;          /* wax seals and the "Votado" stamp only */
+  --ga-seal: #b5352f;          /* wax seals, the "Votado" stamp, the brand stars, the medal ribbon */
 
   /* --- Gold (rules, foil, reward) --- */
-  --ga-gold: #c99a2e;          /* card rules, medal, winner borders */
+  --ga-gold: #c99a2e;          /* card rules, medal, winner borders (2.5:1 on paper: never text) */
   --ga-gold-deep: #9c7417;
   --ga-gold-ink: #7a5a10;      /* the only gold allowed as text on paper (>= 4.5:1) */
   --ga-gold-tint: #f8ecd2;     /* winner surface wash */
   --ga-mustard: #e3b24c;       /* gold rules and crest stars on red */
-  --ga-mustard-text: #ebc164;  /* gold text on dark red (>= 4.5:1 on --ga-accent) */
+  --ga-mustard-text: #ebc164;  /* gold text on --ga-accent only (>= 4.5:1); 4.2:1 on --ga-red, so not small text there */
 
   /* --- Pastel envelopes (tiles, portraits) --- */
   --ga-pink: #f2c4ce;    --ga-pink-flap: #edb7c3;    --ga-pink-ink: #7a3a50;
   --ga-mint: #a8d4c2;    --ga-mint-flap: #9bcab6;    --ga-mint-ink: #285244;
   --ga-mustard-env: #e3b24c; --ga-mustard-flap: #d8a43c; --ga-mustard-ink: #5e4211;
+  /* (--ga-ink-soft on --ga-mustard-env is 4.2:1: use --ga-mustard-ink for small text on mustard) */
   --ga-blue: #a7c4e2;    --ga-blue-flap: #98b8d9;    --ga-blue-ink: #2f4a6b;
 
   /* --- The stage (TV reveal) --- */
@@ -308,7 +311,13 @@ a:hover { color: var(--ga-accent-deep); }
 /* Small variant for tables and dense rows */
 .btn-sm {
   font-size: var(--text-xs);
-  padding: 0.45rem 0.8rem 0.4rem;
+  padding: 0.45rem 0.95rem 0.4rem;
+}
+
+/* Phones: every small button is a 40px-tall pill (short words like "Ver" or
+   "Excluir" stay pill-shaped instead of turning into circles) */
+@media (max-width: 560px) {
+  .btn-sm { min-height: 40px; padding-left: 1.05rem; padding-right: 1.05rem; }
 }
 
 /* ------------------------------------------------------------
@@ -472,7 +481,7 @@ a:hover { color: var(--ga-accent-deep); }
 .title-card .deadpan {
   margin: 12px auto 0;
   max-width: 34ch;
-  color: #fbefe6;
+  color: var(--ga-cream-warm);
 }
 
 .crest {
@@ -659,7 +668,7 @@ a.env-tile:nth-child(even):hover, button.env-tile:nth-child(even):hover,
   font-variation-settings: var(--wonk);
   line-height: 1.15;
   letter-spacing: 0;
-  color: #2e2340;
+  color: var(--ga-tile-ink);
   text-wrap: balance;
 }
 
@@ -681,7 +690,10 @@ a.env-tile:nth-child(even):hover, button.env-tile:nth-child(even):hover,
 .env-tile.is-mint { --t-bg: var(--ga-mint); --t-flap: var(--ga-mint-flap); --t-ink: var(--ga-mint-ink); }
 .env-tile.is-mustard { --t-bg: var(--ga-mustard-env); --t-flap: var(--ga-mustard-flap); --t-ink: var(--ga-mustard-ink); }
 .env-tile.is-blue { --t-bg: var(--ga-blue); --t-flap: var(--ga-blue-flap); --t-ink: var(--ga-blue-ink); }
-.env-tile.is-current { outline: 2px solid var(--ga-accent); outline-offset: 5px; }
+/* The current tile gets a red ring drawn as a shadow, so the gold focus ring
+   (also a shadow) can replace it while the tile has keyboard focus. */
+.env-tile.is-current { box-shadow: 0 0 0 5px var(--ga-page), 0 0 0 7px var(--ga-accent), 0 8px 18px rgba(43, 26, 28, 0.12); }
+.env-tile:focus-visible { box-shadow: var(--focus-ring), 0 8px 18px rgba(43, 26, 28, 0.12); }
 
 /* ------------------------------------------------------------
    Portrait: an oval cameo with a photo or an initial.

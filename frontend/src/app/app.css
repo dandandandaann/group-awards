@@ -128,12 +128,21 @@ main {
   padding: 2.5rem 1.5rem 4rem;
 }
 
+main.is-bare { max-width: none; padding: 0; }
+
 @media (max-width: 560px) {
-  .topbar { padding: 14px 16px 12px; }
-  .nav-link { font-size: 0.65625rem; letter-spacing: 0.12em; white-space: nowrap; }
-  .brand { gap: 7px; }
+  .topbar { padding: 8px 12px 6px; }
+  /* 44px tap targets on phones; the visuals stay the same size */
+  .nav-link { display: inline-flex; align-items: center; min-height: 44px; padding: 0; box-sizing: border-box;
+    font-size: 0.65625rem; letter-spacing: 0.12em; white-space: nowrap; }
+  .brand { gap: 7px; min-height: 44px; }
   .brand-name { font-size: 1.0625rem; }
   .brand-star { display: none; }
+  .avatar { width: 44px; height: 44px; background: transparent; position: relative; isolation: isolate; }
+  .avatar::before { content: ''; position: absolute; inset: 4px; z-index: -1; border-radius: 50%; background: var(--ga-accent); }
+  .avatar:hover { background: transparent; }
+  .avatar:hover::before { background: var(--ga-accent-deep); }
   .user-menu { top: 58px; right: 12px; }
+  .user-menu-item { min-height: 44px; }
   main { padding: 1.75rem 1rem 3rem; }
 }

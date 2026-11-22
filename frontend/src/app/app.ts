@@ -1,5 +1,7 @@
 import { Component, inject } from '@angular/core';
-import { Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { ActivatedRoute, NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
+import { filter, map } from 'rxjs';
 import { AuthService } from './core/auth.service';
 
 @Component({
@@ -11,6 +13,21 @@ import { AuthService } from './core/auth.service';
 export class App {
   readonly auth = inject(AuthService);
   private router = inject(Router);
+  private route = inject(ActivatedRoute);
+
+  /** Routes with `data: { bare: true }` (the TV stage) take the whole screen: no letterhead,
+   *  so its links can't take keyboard focus behind the stage. */
+  readonly bare = toSignal(
+    this.router.events.pipe(
+      filter((e) => e instanceof NavigationEnd),
+      map(() => {
+        let r = this.route.snapshot;
+        while (r.firstChild) r = r.firstChild;
+        return r.data['bare'] === true;
+      }),
+    ),
+    { initialValue: false },
+  );
 
   /** Up to two initials for the avatar: "Daniel Alves" -> "DA", "Ana" -> "AN". */
   initials(name: string): string {

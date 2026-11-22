@@ -1,3 +1,4 @@
+@if (!bare()) {
 <header class="app-header">
   <nav class="topbar" aria-label="Principal">
     <div class="topbar-start">
@@ -27,6 +28,7 @@
     </div>
   </nav>
 </header>
-<main>
+}
+<main [class.is-bare]="bare()">
   <router-outlet />
 </main>
