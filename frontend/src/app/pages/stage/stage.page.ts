@@ -5,6 +5,7 @@ import {
   Injector,
   OnDestroy,
   OnInit,
+  afterEveryRender,
   afterNextRender,
   computed,
   inject,
@@ -48,6 +49,8 @@ export const STAGE_TEXT = {
   revealConfirm:
     'Revelar é permanente: os resultados desta categoria ficarão visíveis para todos. Continuar?',
   revealError: 'Não foi possível abrir o envelope. Tente de novo.',
+  resultsError: 'Não foi possível carregar o resultado. Tente de novo.',
+  rotateHint: 'Gire o celular para ver melhor.',
 } as const;
 
 const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
@@ -77,6 +80,12 @@ const STAGE_H = CURTAIN_H;
 /** below this scale the pill and arrows move out of the stage, at full size */
 const COMPACT_SCALE = 0.62;
 const COMPACT_BAR = 132;
+/** the scalloped valance's height in design units; the overlay pills stay below it */
+const VALANCE_H = 52;
+/** room the overlay pills need beside or above the stage to sit off it */
+const OVERLAY_H = 40;
+const OVERLAY_W = 300;
+const OVERLAY_GAP = 8;
 const IDLE_MS = 2500;
 const EASE_OUT = 'cubic-bezier(.16,1,.3,1)';
 const EASE_IN = 'cubic-bezier(.55,0,.8,.2)';
@@ -88,7 +97,7 @@ const SETTLE = 'cubic-bezier(.22,1,.36,1)';
  * The stage is the comp's fixed 1120x630 design canvas, scaled to fit and
  * letterboxed; all sizes in stage.page.css are design units. Static SVG paint
  * and a few one-off rules live inline in the template to keep the component
- * stylesheet under the 8 kB anyComponentStyle budget.
+ * stylesheet small (anyComponentStyle budget: 12 kB warning, 16 kB error).
  */
 @Component({
   selector: 'app-stage',
@@ -129,6 +138,8 @@ export class StagePage implements OnInit, OnDestroy {
   readonly toast = signal<string | null>(null);
   readonly live = signal('');
   readonly scale = signal(1);
+  /** top of the Tela cheia / Sair do palco pills, in viewport px: clear of the valance */
+  readonly overlayTop = signal(16);
   readonly compact = signal(false);
   readonly idle = signal(false);
   readonly isFullscreen = signal(false);
@@ -159,6 +170,7 @@ export class StagePage implements OnInit, OnDestroy {
   });
 
   private readonly curtainRef = viewChild<ElementRef<HTMLCanvasElement>>('curtain');
+  private readonly boxRef = viewChild<ElementRef<HTMLElement>>('box');
   private readonly stageRef = viewChild<ElementRef<HTMLElement>>('stage');
   private readonly envelopeRef = viewChild<ElementRef<HTMLElement>>('envelope');
   private readonly flapRef = viewChild<ElementRef<HTMLElement>>('flap');
@@ -183,6 +195,7 @@ export class StagePage implements OnInit, OnDestroy {
       this.fit();
       this.drawNow();
     });
+    afterEveryRender({ read: () => this.placeOverlay() });
   }
 
   ngOnInit(): void {
@@ -242,7 +255,11 @@ export class StagePage implements OnInit, OnDestroy {
           this.loading.set(false);
           this.phase.set('open');
         },
-        error: () => { if (visit === this.visit) this.loading.set(false); },
+        error: () => {
+          if (visit !== this.visit) return;
+          this.loading.set(false);
+          this.showToast(STAGE_TEXT.resultsError);
+        },
       });
     }
   }
@@ -276,7 +293,7 @@ export class StagePage implements OnInit, OnDestroy {
           this.busy.set(false);
           void this.playOpen(visit);
         },
-        error: () => this.failed(),
+        error: () => this.failed('results'),
       });
       return;
     }
@@ -287,8 +304,14 @@ export class StagePage implements OnInit, OnDestroy {
       this.busy.set(false);
       return;
     }
+    // once the POST succeeds the category is public: a later failure is the results
+    // fetch, and the retry (revealedAt is now set) fetches results only, with no confirm
+    let step: 'reveal' | 'results' = 'reveal';
     this.api.reveal(c.id).pipe(
-      tap(() => this.markRevealed(c.id)),
+      tap(() => {
+        step = 'results';
+        this.markRevealed(c.id);
+      }),
       switchMap(() => this.api.categoryResults(c.id)),
     ).subscribe({
       next: (r) => {
@@ -296,7 +319,7 @@ export class StagePage implements OnInit, OnDestroy {
         this.busy.set(false);
         void this.playOpen(visit);
       },
-      error: () => this.failed(),
+      error: () => this.failed(step),
     });
   }
 
@@ -328,6 +351,11 @@ export class StagePage implements OnInit, OnDestroy {
   }
 
   // ---------- input ----------
+
+  /** A held Enter/Space on the focused pill would re-click it; only the first press counts. */
+  onPillKey(event: KeyboardEvent): void {
+    if (event.repeat && (event.key === 'Enter' || event.key === ' ')) event.preventDefault();
+  }
 
   onKey(event: KeyboardEvent): void {
     if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey) return;
@@ -366,6 +394,23 @@ export class StagePage implements OnInit, OnDestroy {
     this.scale.set(s);
     clearTimeout(this.drawTimer);
     this.drawTimer = setTimeout(() => this.drawNow(), this.drawnWidth ? 150 : 0);
+  }
+
+  /**
+   * The pills go in the empty floor around the stage when there is room, else on the
+   * curtain just under the valance (never on its scallops and dots). Measured after
+   * each render, since the phone controls bar changes where the stage sits.
+   */
+  private placeOverlay(): void {
+    const box = this.boxRef()?.nativeElement;
+    if (!box || typeof window === 'undefined') return;
+    const rect = box.getBoundingClientRect();
+    if (!rect.height) return;
+    const roomAbove = rect.top >= 16 + OVERLAY_H + OVERLAY_GAP;
+    const roomBeside = window.innerWidth - rect.right >= OVERLAY_W + 16;
+    const top = roomAbove || roomBeside
+      ? 16 : Math.round(Math.max(0, rect.top) + VALANCE_H * this.scale() + OVERLAY_GAP);
+    if (top !== this.overlayTop()) this.overlayTop.set(top);
   }
 
   private drawNow(): void {
@@ -492,9 +537,13 @@ export class StagePage implements OnInit, OnDestroy {
     });
   }
 
-  private failed(): void {
+  private failed(step: 'reveal' | 'results'): void {
     this.busy.set(false);
-    this.toast.set(STAGE_TEXT.revealError);
+    this.showToast(step === 'reveal' ? STAGE_TEXT.revealError : STAGE_TEXT.resultsError);
+  }
+
+  private showToast(message: string): void {
+    this.toast.set(message);
     clearTimeout(this.toastTimer);
     this.toastTimer = setTimeout(() => this.toast.set(null), 4000);
   }

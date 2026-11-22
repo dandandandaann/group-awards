@@ -195,6 +195,74 @@ describe('StagePage', () => {
     expect(component.pillBusy()).toBe(false);
   });
 
+  it('reveal ok but results failed: says so, and the retry fetches results only', async () => {
+    await setup();
+    const confirm = vi.spyOn(ConfirmDialog, 'open').mockResolvedValue(true);
+    await component.press();
+    http.expectOne('/api/categories/c1/reveal').flush(null);
+    http.expectOne('/api/categories/c1/results').flush({ error: 'x' }, { status: 500, statusText: 'Err' });
+    fixture.detectChanges();
+
+    expect(q('stage-toast')?.textContent).toContain(STAGE_TEXT.resultsError);
+    expect(component.pillBusy()).toBe(false);
+
+    await component.press();
+    http.expectNone('/api/categories/c1/reveal');
+    http.expectOne('/api/categories/c1/results').flush(single);
+    fixture.detectChanges();
+
+    expect(confirm).toHaveBeenCalledTimes(1);
+    expect(component.phase()).toBe('open');
+  });
+
+  it('a double click on the pill opens one confirm and sends one reveal', async () => {
+    await setup();
+    let answer!: (v: boolean) => void;
+    const confirm = vi.spyOn(ConfirmDialog, 'open')
+      .mockReturnValue(new Promise<boolean>((r) => (answer = r)));
+    const pill = q('stage-pill')!;
+
+    pill.click();
+    pill.click();
+    answer(true);
+    await new Promise((r) => setTimeout(r));
+
+    expect(confirm).toHaveBeenCalledTimes(1);
+    http.expectOne('/api/categories/c1/reveal').flush(null);
+    http.expectOne('/api/categories/c1/results').flush(single);
+  });
+
+  it('a held Enter opens one confirm and sends one reveal', async () => {
+    await setup();
+    let answer!: (v: boolean) => void;
+    const confirm = vi.spyOn(ConfirmDialog, 'open')
+      .mockReturnValue(new Promise<boolean>((r) => (answer = r)));
+
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter' }));
+    for (let i = 0; i < 5; i++) {
+      document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', repeat: true }));
+    }
+    answer(true);
+    await new Promise((r) => setTimeout(r));
+    http.expectOne('/api/categories/c1/reveal').flush(null);
+    http.expectOne('/api/categories/c1/results').flush(single);
+    // still held after the card is out: the repeats must not press on to the next envelope
+    for (let i = 0; i < 3; i++) {
+      document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', repeat: true }));
+    }
+    fixture.detectChanges();
+
+    expect(confirm).toHaveBeenCalledTimes(1);
+    expect(q('stage-envelope-of')?.textContent).toContain('Envelope 1 de 2');
+  });
+
+  it('a held Enter on the focused pill does not re-click it', async () => {
+    await setup();
+    const held = new KeyboardEvent('keydown', { key: 'Enter', repeat: true, cancelable: true, bubbles: true });
+    q('stage-pill')!.dispatchEvent(held);
+    expect(held.defaultPrevented).toBe(true);
+  });
+
   it('an already revealed envelope opens at once, without a confirm', async () => {
     const data = award();
     data.categories[1].revealedAt = '2026-01-01T00:00:00Z';
