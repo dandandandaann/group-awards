@@ -254,6 +254,45 @@ describe('VoteAwardPage', () => {
     });
   });
 
+  it('shows facts, deadpan default, progress and tile states', () => {
+    const el: HTMLElement = fixture.nativeElement;
+    expect(el.querySelector('.facts')?.textContent).toContain('2 categorias · 3 indicados');
+    expect(el.querySelector('.deadpan')?.textContent)
+      .toContain('Uma cerimônia muito séria para assuntos que não são.');
+    expect(el.querySelector('[data-testid="vote-progress"]')?.textContent?.replace(/\s+/g, ' ').trim())
+      .toBe('Você votou em 0 de 2');
+
+    component.vote('c2', 'n3');
+    http.expectOne('/api/categories/c2/vote').flush(null);
+    fixture.detectChanges();
+    const states = [...el.querySelectorAll('.tile-state')].map((s) => s.textContent?.trim());
+    expect(states).toEqual(['Votando agora', 'Votado']);
+    expect(el.querySelector('[data-testid="vote-progress"]')?.textContent).toContain('1');
+    expect(el.querySelectorAll('.stamp.is-stamped').length).toBe(1);
+
+    component.award.set({ ...award, categories: [{ ...award.categories[1] }] });
+    fixture.detectChanges();
+    expect(el.querySelector('.facts')?.textContent).toContain('1 categoria · 1 indicado');
+  });
+
+  it('shows Lacrado/Revelado and the sealed envelope when closed', () => {
+    component.award.set({ ...award, status: 2 });
+    component.results.set(new Map([['c1', {
+      categoryId: 'c1', categoryName: 'Best Picture', winnerIds: ['n1', 'n2'],
+      nominees: [
+        { id: 'n1', name: 'Movie A', imageUrl: null, voteCount: 1 },
+        { id: 'n2', name: 'Movie B', imageUrl: null, voteCount: 1 },
+      ],
+    }]]));
+    fixture.detectChanges();
+    const el: HTMLElement = fixture.nativeElement;
+    expect([...el.querySelectorAll('.tile-state')].map((s) => s.textContent?.trim()))
+      .toEqual(['Revelado', 'Lacrado']);
+    expect(el.querySelectorAll('.va-winner-name').length).toBe(2);
+    expect(el.textContent).toContain('A Academia decidiu. Não cabe recurso.');
+    expect(el.querySelector('.va-sealed')?.textContent).toContain('Aguardando revelação dos resultados');
+  });
+
   it('does not render a save button', () => {
     fixture.detectChanges();
     const saveButton = fixture.nativeElement.querySelector('.va-save-btn');
