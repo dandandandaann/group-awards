@@ -195,7 +195,7 @@ Frontmatter values are normative and match the `:root` block of `styles.css` (to
 ### Lobby red
 - **Accent** (`--ga-accent` #8e2622): h1–h3, links, `.btn-primary`, outlines of secondary/danger buttons, the shell's double rule, the closed ticket, the plaque, vote bars, the portrait ring. **Accent Deep** (#741e1b) is its hover/pressed step.
 - **Red** (`--ga-red` #a3292b): the title-card fill and the stage behind the curtain canvas. **Red Soft** (#f6d2cc): small text on red (title-card facts, stage meta line).
-- **Seal** (`--ga-seal` #b5352f): wax seals and the stamp.
+- **Seal** (`--ga-seal` #b5352f): wax seals, the stamp, the brand stars and the medal ribbon.
 
 ### Gold
 - **Gold** (`--ga-gold` #c99a2e): card rules, winner borders and bars, the medal, the outer focus ring, the gold rules under page sections.
@@ -214,7 +214,7 @@ Velvet #a8292c / deep #3a0508 / sheen #f59a8a (curtain canvas palette), sky #141
 Success #285244 on #a8d4c2 (mint; the "Voto salvo!" toast), error #8e2622 on #f8dcd6 (error boxes, danger hover), warning #5e4211 on #f3dca4 (defined, unused).
 
 ### Named rules
-**The Wax Rule.** `--ga-seal` is for wax seals and the "Votado" stamp. Everything else red uses `--ga-accent` or `--ga-red`.
+**The Wax Rule.** `--ga-seal` is the wax: seals, the "Votado" stamp, and two small accents the comp gives the same red (the letterhead's brand stars and the medal ribbon). Everything else red uses `--ga-accent` or `--ga-red`.
 **The Gold-Ink Rule.** Raw `--ga-gold` and `--ga-mustard` never appear as text on paper; gold text on paper is `--ga-gold-ink` (winner names, the "Empate" label, ledger numbers, the key-card label). Gold text on red is `--ga-mustard-text`.
 **The Warm Shadow Rule.** Shadows are warm ink `rgba(43, 26, 28, …)` or red `rgba(142, 38, 34, …)`, never gray.
 **The Pastel Rotation Rule.** Pastels identify siblings (categories, nominees, awards), never state. State is told by tickets, tile-state text and icons.
@@ -291,7 +291,7 @@ Notched stubs, 0.75rem 600 caps. `draft` ink-soft on paper-deep, `open` mint-ink
 "Votado" in 0.8125rem 600 caps, `--ga-seal`, 2px border plus an inset double line, rotated −12deg in the top-right of a nominee card, `mix-blend-mode: multiply`, 90% opacity when stamped. Hidden (opacity 0) until the nominee is the current selection.
 
 ### Envelope tile (`.env-tile`)
-A pastel envelope (min height 188px, flap 84px; 170px / 70px on phones) with `.tile-seal` (34px seal-red disc with a 16px star) on the flap tip, `.tile-name` (Fraunces 600, #2e2340) and `.tile-state` (0.6875rem caps in the tone's ink, optional 12px icon). `a.env-tile` and `button.env-tile` tilt on hover; `.is-current` adds a 2px accent outline at 5px offset.
+A pastel envelope (min height 188px, flap 84px; 170px / 70px on phones) with `.tile-seal` (34px seal-red disc with a 16px star) on the flap tip, `.tile-name` (Fraunces 600, `--ga-tile-ink` #2e2340) and `.tile-state` (0.6875rem caps in the tone's ink, optional 12px icon). `a.env-tile` and `button.env-tile` tilt on hover; `.is-current` adds a 2px accent ring at 5px offset, drawn as a `box-shadow` so the gold focus ring can replace it while the tile has keyboard focus (`.env-tile:focus-visible`).
 
 ### Portrait (`.portrait`)
 Oval cameo with a photo (`object-fit: cover`) or an initial in Fraunces 600 2.25rem; colors from `--p-bg` / `--p-ink`. The vote page's initial skips leading quotes and an article ("O", "A", "Os", "As", "Um", "Uma").
