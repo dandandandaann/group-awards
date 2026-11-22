@@ -1,7 +1,8 @@
 /**
  * One-shot confetti popper burst backed by the canvas-confetti library
  * (https://github.com/catdad/canvas-confetti — zero-dependency, ISC license).
- * Colors come strictly from the "O Envelope" design tokens.
+ * Colors come strictly from the Hotel design tokens: the pastel envelopes,
+ * mustard, wax-seal red, cream and medal gold.
  *
  * Tuned for BIGGER pieces and SLOWER, more natural motion per user feedback
  * ("too small and they move unnaturally fast"): low start velocity, gentle
@@ -13,14 +14,17 @@
 
 import confetti, { type Shape } from 'canvas-confetti';
 
-const FALLBACK_COLORS = ['#d4a855', '#e8c98a', '#a32638', '#1f2a44', '#3a3532'];
+const FALLBACK_COLORS = ['#f2c4ce', '#a8d4c2', '#e3b24c', '#a7c4e2', '#b5352f', '#fbf3e4', '#c99a2e', '#fffbf3'];
 
 const TOKEN_PROPERTIES = [
-  '--color-gold',
-  '--color-gold-soft',
-  '--color-crimson',
-  '--color-navy',
-  '--color-paper-deep',
+  '--ga-pink',
+  '--ga-mint',
+  '--ga-mustard',
+  '--ga-blue',
+  '--ga-seal',
+  '--ga-cream',
+  '--ga-gold',
+  '--ga-paper',
 ];
 
 function tokenColors(): string[] {
