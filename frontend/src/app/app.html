@@ -1,16 +1,30 @@
 <header class="app-header">
-  <a routerLink="/" class="brand">
-    <span class="brand-seal" [class.stamped]="sealStamped()" aria-hidden="true"></span>
-    <span class="brand-name">Group Awards</span>
-  </a>
-  <nav>
-    @if (auth.currentUser(); as user) {
-      <span class="user-name">{{ user.displayName }}</span>
-      @if (user.isGlobalAdmin) {
-        <a routerLink="/admin" class="admin-link">Administração</a>
+  <nav class="topbar" aria-label="Principal">
+    <div class="topbar-start">
+      @if (auth.currentUser()) {
+        <a routerLink="/" class="nav-link" routerLinkActive="is-active" [routerLinkActiveOptions]="{ exact: true }"
+          ariaCurrentWhenActive="page">Meus Awards</a>
       }
-      <button (click)="logout()" class="btn btn-ghost logout-btn">Sair</button>
-    }
+    </div>
+    <a routerLink="/" class="brand">
+      <span class="ga-icon ga-star brand-star" aria-hidden="true"></span>
+      <span class="brand-name">Group Awards</span>
+      <span class="ga-icon ga-star brand-star" aria-hidden="true"></span>
+    </a>
+    <div class="topbar-end">
+      @if (auth.currentUser(); as user) {
+        <button type="button" class="avatar" popovertarget="user-menu" [attr.aria-label]="'Conta de ' + user.displayName">
+          {{ initials(user.displayName) }}
+        </button>
+        <div id="user-menu" popover class="user-menu" #menu>
+          <p class="user-menu-name">{{ user.displayName }}</p>
+          @if (user.isGlobalAdmin) {
+            <a routerLink="/admin" class="user-menu-item" (click)="menu.hidePopover()">Administração</a>
+          }
+          <button type="button" class="user-menu-item" (click)="menu.hidePopover(); logout()">Sair</button>
+        </div>
+      }
+    </div>
   </nav>
 </header>
 <main>

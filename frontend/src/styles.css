@@ -1,59 +1,77 @@
-@import '@fontsource/abril-fatface/400.css';
-@import '@fontsource-variable/bricolage-grotesque';
+@import '@fontsource-variable/fraunces/full.css';
+@import '@fontsource-variable/fraunces/full-italic.css';
+@import '@fontsource-variable/jost';
 
 /* ============================================================
-   Group Awards — "O Envelope" design foundation
-   Palette: paper off-white, navy liner, wax-seal crimson, foil gold.
+   Group Awards — "Hotel" design foundation, lobby red
+   A very serious grand-hotel ceremony for silly awards:
+   centered hotel-sign framing, Fraunces + Jost, gold rules,
+   pastel envelopes, a red wax seal, deadpan copy.
+   Reference comp: the "group-awards-hotel-mockup" artifact (v7).
    ============================================================ */
 
 :root {
-  /* --- Palette: core four --- */
-  --color-paper: #f4efe6;
-  --color-paper-raised: #fbf8f1;
-  --color-paper-deep: #ece5d8;
-  --color-navy: #1b2440;
-  --color-navy-soft: #2a3557;
-  --color-navy-line: #343f63;
-  --color-crimson: #b3202c;
-  --color-crimson-lift: #cf4650;
-  --color-crimson-deep: #8f1a24;
-  --color-gold: #c9a227;
-  --color-gold-soft: #d9b64d;
-  --color-gold-deep: #a5851d;
-  --color-gold-ink: #756011; /* text-grade gold, ≥4.5:1 on paper */
-  --ink-faint: #666980;
-  --color-gold-tint: #f7efdb;
+  /* --- Paper and ink --- */
+  --ga-page: #fbf3e4;          /* page background, cream stationery */
+  --ga-paper: #fffbf3;         /* raised cards, inputs, envelope cards */
+  --ga-paper-deep: #f3e7d3;    /* hover fills, bar tracks, quiet surfaces */
+  --ga-line: #e6d6bb;          /* card borders, separators */
+  --ga-line-strong: #d6c19c;   /* input borders, dashed empties */
+  --ga-ink: #2b1a1c;           /* body text */
+  --ga-ink-soft: #5e4a4c;      /* secondary text, caps labels */
+  --ga-cream: #fbf3e4;         /* text on red and dark surfaces */
 
-  /* Paper infrastructure (strokes, ruled separators) */
-  --color-paper-line: #ddd5c4;
-  --color-paper-line-strong: #c9c2b2;
-  --color-paper-line-faint: #e3dccb;
-  --color-seal-porcelain: #e6ddd0;
+  /* --- Lobby red --- */
+  --ga-accent: #8e2622;        /* main color: titles, links, primary buttons, rules on paper */
+  --ga-accent-deep: #741e1b;   /* hover/pressed step of the accent */
+  --ga-red: #a3292b;           /* title-card (hotel sign) fill */
+  --ga-red-soft: #f6d2cc;      /* small text on red */
+  --ga-seal: #b5352f;          /* wax seals and the "Votado" stamp only */
 
-  /* --- Ink & text on paper --- */
-  --ink: #23283b;
-  --ink-soft: #5a5f73;
+  /* --- Gold (rules, foil, reward) --- */
+  --ga-gold: #c99a2e;          /* card rules, medal, winner borders */
+  --ga-gold-deep: #9c7417;
+  --ga-gold-ink: #7a5a10;      /* the only gold allowed as text on paper (>= 4.5:1) */
+  --ga-gold-tint: #f8ecd2;     /* winner surface wash */
+  --ga-mustard: #e3b24c;       /* gold rules and crest stars on red */
+  --ga-mustard-text: #ebc164;  /* gold text on dark red (>= 4.5:1 on --ga-accent) */
 
-  /* --- Semantic states --- */
-  --state-success: #2f6b3a;
-  --state-success-bg: #e4edda;
-  --state-warning: #8a6d1a;
-  --state-warning-bg: #f4ead0;
-  --state-error: #b3202c;
-  --state-error-bg: #f5dedd;
+  /* --- Pastel envelopes (tiles, portraits) --- */
+  --ga-pink: #f2c4ce;    --ga-pink-flap: #edb7c3;    --ga-pink-ink: #7a3a50;
+  --ga-mint: #a8d4c2;    --ga-mint-flap: #9bcab6;    --ga-mint-ink: #285244;
+  --ga-mustard-env: #e3b24c; --ga-mustard-flap: #d8a43c; --ga-mustard-ink: #5e4211;
+  --ga-blue: #a7c4e2;    --ga-blue-flap: #98b8d9;    --ga-blue-ink: #2f4a6b;
+
+  /* --- The stage (TV reveal) --- */
+  --ga-velvet: #a8292c;
+  --ga-velvet-deep: #3a0508;
+  --ga-velvet-sheen: #f59a8a;
+  --ga-sky: #141a2e;           /* painted night sky behind the curtain */
+  --ga-valance: #d9a63e;
+  --ga-valance-line: #b8862a;
+  --ga-floor: #221417;
+  --ga-airmail-red: #b5352f;
+  --ga-airmail-blue: #2f4a6b;
+
+  /* --- States --- */
+  --ga-success: #285244;  --ga-success-bg: #a8d4c2;
+  --ga-error: #8e2622;    --ga-error-bg: #f8dcd6;
+  --ga-warning: #5e4211;  --ga-warning-bg: #f3dca4;
 
   /* --- Type --- */
-  --font-display: 'Abril Fatface', 'Bricolage Grotesque Variable', serif;
-  --font-body: 'Bricolage Grotesque Variable', system-ui, sans-serif;
-  --text-xs: 0.8125rem;
+  --font-display: 'Fraunces Variable', Georgia, 'Times New Roman', serif;
+  --font-body: 'Jost Variable', 'Futura', 'Century Gothic', 'Avenir Next', sans-serif;
+  --wonk: 'SOFT' 40, 'WONK' 1;           /* Fraunces display setting */
+  --wonk-italic: 'SOFT' 100, 'WONK' 1;   /* Fraunces italic (deadpan lines) */
+  --text-xs: 0.75rem;
   --text-sm: 0.9375rem;
   --text-md: 1rem;
   --text-lg: 1.1875rem;
   --text-xl: 1.5rem;
-  --text-2xl: 2rem;
-  --text-display: 2.75rem;
-  --tracking-caps: 0.14em;
-  --leading-tight: 1.15;
+  --text-2xl: 2.25rem;
+  --text-display: clamp(2.5rem, 6.2vw, 4.25rem);
+  --tracking-caps: 0.2em;
+  --leading-tight: 1.05;
   --leading-body: 1.55;
 
   /* --- Spacing --- */
@@ -64,26 +82,70 @@
   --space-5: 1.5rem;
   --space-6: 2rem;
   --space-7: 3rem;
+  --space-8: 4rem;
 
-  /* --- Radii (paper edges, soft deckles) --- */
-  --radius-sm: 4px;
-  --radius-md: 8px;
-  --radius-lg: 14px;
+  /* --- Radii: hotel stationery, small corners; pills for buttons and tickets --- */
+  --radius-xs: 3px;   /* title cards, plaques (printed signs) */
+  --radius-sm: 6px;   /* inputs, envelope tiles */
+  --radius-md: 10px;  /* paper cards */
+  --radius-pill: 999px;
 
-  /* --- Shadows: paper-soft, offset + blur --- */
-  --shadow-paper: 0 1px 2px rgba(27, 36, 64, 0.08), 0 4px 14px rgba(27, 36, 64, 0.1);
-  --shadow-lifted: 0 2px 4px rgba(27, 36, 64, 0.1), 0 10px 28px rgba(27, 36, 64, 0.16);
-  --shadow-seal: 0 1px 2px rgba(27, 36, 64, 0.12), 0 6px 16px rgba(179, 32, 44, 0.25);
+  /* --- Shadows: warm ink, never gray --- */
+  --shadow-paper: 0 1px 2px rgba(43, 26, 28, 0.08), 0 6px 16px rgba(43, 26, 28, 0.08);
+  --shadow-lifted: 0 2px 4px rgba(43, 26, 28, 0.1), 0 14px 32px rgba(43, 26, 28, 0.16);
+  --shadow-seal: 0 1px 1px rgba(43, 26, 28, 0.2), 0 3px 6px rgba(142, 38, 34, 0.28);
+  --shadow-button: 0 1px 2px rgba(43, 26, 28, 0.2), 0 6px 14px rgba(142, 38, 34, 0.22);
 
-  /* --- Motion: tactile, exponential settle --- */
+  /* --- Motion --- */
   --ease-settle: cubic-bezier(0.22, 1, 0.36, 1);
   --ease-tension: cubic-bezier(0.6, 0, 0.2, 1);
+  --ease-stamp: cubic-bezier(0.2, 1.5, 0.4, 1);   /* the rubber stamp landing only */
   --dur-fast: 150ms;
   --dur-base: 280ms;
   --dur-slow: 450ms;
 
   /* --- Focus --- */
-  --focus-ring: 0 0 0 2px var(--color-paper), 0 0 0 4px var(--color-gold);
+  --focus-ring: 0 0 0 2px var(--ga-page), 0 0 0 4px var(--ga-gold);
+
+  /* --- Icons as masks: <span class="ga-icon ga-star" aria-hidden="true"></span> --- */
+  --icon-star: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 2 14.47 8.6 21.51 8.91 15.99 13.3 17.88 20.09 12 16.2 6.12 20.09 8.01 13.3 2.49 8.91 9.53 8.6Z'/%3E%3C/svg%3E");
+  --icon-check: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5 12.5l4.2 4L19 7' fill='none' stroke='%23000' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  --icon-lock: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cg fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='5' y='11' width='14' height='9' rx='2'/%3E%3Cpath d='M8 11V8a4 4 0 0 1 8 0v3'/%3E%3C/g%3E%3C/svg%3E");
+
+  /* ------------------------------------------------------------
+     LEGACY ALIASES — old "O Envelope" token names mapped onto the
+     new palette so pages keep rendering while they migrate.
+     Delete this block once nothing references these names.
+     ------------------------------------------------------------ */
+  --color-paper: var(--ga-page);
+  --color-paper-raised: var(--ga-paper);
+  --color-paper-deep: var(--ga-paper-deep);
+  --color-paper-line: var(--ga-line);
+  --color-paper-line-strong: var(--ga-line-strong);
+  --color-paper-line-faint: var(--ga-line);
+  --color-seal-porcelain: var(--ga-paper-deep);
+  --color-navy: var(--ga-accent);
+  --color-navy-soft: var(--ga-accent-deep);
+  --color-navy-line: var(--ga-line-strong);
+  --color-crimson: var(--ga-accent);
+  --color-crimson-lift: var(--ga-seal);
+  --color-crimson-deep: var(--ga-accent-deep);
+  --color-gold: var(--ga-gold);
+  --color-gold-soft: var(--ga-mustard);
+  --color-gold-deep: var(--ga-gold-deep);
+  --color-gold-ink: var(--ga-gold-ink);
+  --color-gold-tint: var(--ga-gold-tint);
+  --ink: var(--ga-ink);
+  --ink-soft: var(--ga-ink-soft);
+  --ink-faint: var(--ga-ink-soft);
+  --state-success: var(--ga-success);
+  --state-success-bg: var(--ga-success-bg);
+  --state-warning: var(--ga-warning);
+  --state-warning-bg: var(--ga-warning-bg);
+  --state-error: var(--ga-error);
+  --state-error-bg: var(--ga-error-bg);
+  --radius-lg: var(--radius-md);
+  /* ------------------------------------------------------------ */
 
   color-scheme: light;
 }
@@ -98,63 +160,122 @@ html {
 
 body {
   margin: 0;
-  background-color: var(--color-paper);
-  background-image:
-    repeating-linear-gradient(0deg, rgba(27, 36, 64, 0.015) 0px, rgba(27, 36, 64, 0.015) 1px, transparent 1px, transparent 3px),
-    repeating-linear-gradient(90deg, rgba(27, 36, 64, 0.012) 0px, rgba(27, 36, 64, 0.012) 1px, transparent 1px, transparent 3px);
-  color: var(--ink);
+  background: var(--ga-page);
+  color: var(--ga-ink);
   line-height: var(--leading-body);
   -webkit-font-smoothing: antialiased;
 }
 
 h1, h2, h3 {
   font-family: var(--font-display);
-  font-weight: 400;
+  font-weight: 650;
+  font-variation-settings: var(--wonk);
   line-height: var(--leading-tight);
-  letter-spacing: 0.01em;
+  letter-spacing: -0.01em;
+  color: var(--ga-accent);
+  text-wrap: balance;
   margin: 0 0 var(--space-4);
 }
 
-h1 { font-size: var(--text-display); }
+h1 { font-size: var(--text-display); font-weight: 700; }
 h2 { font-size: var(--text-2xl); }
-h3 { font-size: var(--text-xl); }
+h3 { font-size: var(--text-xl); font-weight: 600; }
 
 p { margin: 0 0 var(--space-4); max-width: 70ch; }
 
-a { color: var(--color-crimson); text-underline-offset: 0.2em; }
-a:hover { color: var(--color-crimson-deep); }
+a { color: var(--ga-accent); text-underline-offset: 0.2em; }
+a:hover { color: var(--ga-accent-deep); }
 
 ::selection {
-  background: var(--color-gold);
-  color: var(--color-navy);
+  background: var(--ga-mustard);
+  color: var(--ga-ink);
 }
 
 :focus-visible {
   outline: none;
   box-shadow: var(--focus-ring);
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius-xs);
 }
 
-/* Scrollbar — navy liner on paper */
 * {
-  scrollbar-color: var(--color-navy-line) var(--color-paper-deep);
+  scrollbar-color: var(--ga-line-strong) var(--ga-page);
   scrollbar-width: thin;
 }
 
-/* ------------------------------------------------------------
-   Letterpress caps utility
-   ------------------------------------------------------------ */
-.caps-label {
-  font-family: var(--font-body);
-  font-size: var(--text-xs);
-  font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: var(--tracking-caps);
-  color: var(--ink-soft);
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
 }
 
 /* ------------------------------------------------------------
-   Buttons
+   Icons (CSS masks, take currentColor)
+   ------------------------------------------------------------ */
+.ga-icon {
+  display: inline-block;
+  flex: none;
+  width: 1em;
+  height: 1em;
+  background: currentColor;
+  -webkit-mask: var(--icon) center / contain no-repeat;
+  mask: var(--icon) center / contain no-repeat;
+}
+
+.ga-star { --icon: var(--icon-star); }
+.ga-check { --icon: var(--icon-check); }
+.ga-lock { --icon: var(--icon-lock); }
+
+/* ------------------------------------------------------------
+   Type utilities
+   ------------------------------------------------------------ */
+/* Letterpress caps: kickers, labels, tile states */
+.caps-label {
+  font-family: var(--font-body);
+  font-size: var(--text-xs);
+  font-weight: 500;
+  line-height: 1.4;
+  text-transform: uppercase;
+  letter-spacing: var(--tracking-caps);
+  color: var(--ga-ink-soft);
+}
+
+/* The deadpan line: Fraunces italic, soft and wonky */
+.deadpan {
+  font-family: var(--font-display);
+  font-style: italic;
+  font-weight: 400;
+  font-variation-settings: var(--wonk-italic);
+  font-size: 1.375rem;
+  line-height: 1.35;
+  text-wrap: balance;
+}
+
+/* Ornament: line · star · line */
+.orn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  color: var(--ga-accent);
+  margin: 0 0 var(--space-4);
+}
+
+.orn::before,
+.orn::after {
+  content: '';
+  display: block;
+  width: 72px;
+  height: 1px;
+  background: currentColor;
+}
+
+.orn .ga-icon { width: 14px; height: 14px; }
+
+/* ------------------------------------------------------------
+   Buttons: pills
    ------------------------------------------------------------ */
 .btn {
   display: inline-flex;
@@ -164,63 +285,65 @@ a:hover { color: var(--color-crimson-deep); }
   font-family: var(--font-body);
   font-size: var(--text-sm);
   font-weight: 600;
+  letter-spacing: 0.04em;
   line-height: 1;
-  padding: 0.7rem 1.25rem;
-  border-radius: 999px;
-  border: 1px solid transparent;
+  padding: 0.8rem 1.4rem 0.75rem;
+  border-radius: var(--radius-pill);
+  border: 1.5px solid transparent;
   cursor: pointer;
   text-decoration: none;
   transition: transform var(--dur-fast) var(--ease-tension),
     box-shadow var(--dur-fast) var(--ease-settle),
-    background-color var(--dur-fast) var(--ease-settle);
+    background-color var(--dur-fast) var(--ease-settle),
+    color var(--dur-fast) var(--ease-settle);
 }
 
-.btn:active:not(:disabled) {
-  transform: translateY(1px) scale(0.99);
-}
+.btn:active:not(:disabled) { transform: translateY(1px); }
 
 .btn:disabled {
   opacity: 0.55;
   cursor: not-allowed;
 }
 
+/* The main action: lobby red with cream text */
 .btn-primary {
-  background: var(--color-crimson);
-  color: var(--color-paper-raised);
-  box-shadow: var(--shadow-seal);
+  background: var(--ga-accent);
+  color: var(--ga-cream);
+  box-shadow: var(--shadow-button);
 }
 
-.btn-primary:hover:not(:disabled) {
-  background: var(--color-crimson-deep);
-}
+.btn-primary:hover:not(:disabled) { background: var(--ga-accent-deep); color: var(--ga-cream); }
 
+/* Second action: cream card stock with a red outline */
 .btn-secondary {
-  background: var(--color-navy);
-  color: var(--color-paper-raised);
+  background: var(--ga-paper);
+  color: var(--ga-accent);
+  border-color: var(--ga-accent);
 }
 
-.btn-secondary:hover:not(:disabled) {
-  background: var(--color-navy-soft);
-}
+.btn-secondary:hover:not(:disabled) { background: var(--ga-paper-deep); color: var(--ga-accent-deep); }
 
-.btn-danger {
-  background: transparent;
-  color: var(--color-crimson);
-  border-color: var(--color-crimson);
-}
-
-.btn-danger:hover:not(:disabled) {
-  background: var(--state-error-bg);
-}
-
+/* Low-stakes action */
 .btn-ghost {
   background: transparent;
-  color: var(--color-navy);
-  border-color: transparent;
+  color: var(--ga-accent);
 }
 
-.btn-ghost:hover:not(:disabled) {
-  background: var(--color-paper-deep);
+.btn-ghost:hover:not(:disabled) { background: rgba(142, 38, 34, 0.07); color: var(--ga-accent-deep); }
+
+/* Destructive: dashed red outline, so it never reads as the main action */
+.btn-danger {
+  background: transparent;
+  color: var(--ga-accent);
+  border: 1.5px dashed currentColor;
+}
+
+.btn-danger:hover:not(:disabled) { background: var(--ga-error-bg); }
+
+/* Small variant for tables and dense rows */
+.btn-sm {
+  font-size: var(--text-xs);
+  padding: 0.45rem 0.8rem 0.4rem;
 }
 
 /* ------------------------------------------------------------
@@ -231,88 +354,82 @@ a:hover { color: var(--color-crimson-deep); }
 .textarea {
   font-family: var(--font-body);
   font-size: var(--text-md);
-  color: var(--ink);
-  background: var(--color-paper-raised);
-  border: 1px solid var(--color-paper-line-strong);
-  border-radius: var(--radius-md);
-  padding: 0.6rem 0.85rem;
+  color: var(--ga-ink);
+  background: var(--ga-paper);
+  border: 1px solid var(--ga-line-strong);
+  border-radius: var(--radius-sm);
+  padding: 0.65rem 0.85rem;
   width: 100%;
   box-sizing: border-box;
   transition: border-color var(--dur-fast) var(--ease-settle),
     box-shadow var(--dur-fast) var(--ease-settle);
-  caret-color: var(--color-crimson);
+  caret-color: var(--ga-accent);
 }
 
-.input:hover, .select:hover, .textarea:hover { border-color: var(--color-navy-line); }
+.input:hover, .select:hover, .textarea:hover { border-color: var(--ga-gold-deep); }
 
 .input:focus, .select:focus, .textarea:focus {
   outline: none;
-  border-color: var(--color-gold-deep);
-  box-shadow: 0 0 0 3px rgba(201, 162, 39, 0.25);
+  border-color: var(--ga-accent);
+  box-shadow: 0 0 0 3px rgba(201, 154, 46, 0.3);
 }
 
 .textarea { resize: vertical; min-height: 6rem; }
 
 .field-label {
   display: block;
-  font-size: var(--text-sm);
-  font-weight: 600;
+  font-size: var(--text-xs);
+  font-weight: 500;
+  letter-spacing: var(--tracking-caps);
+  text-transform: uppercase;
   margin-bottom: var(--space-2);
-  color: var(--color-navy);
+  color: var(--ga-ink-soft);
 }
 
 .field-error {
-  font-size: var(--text-xs);
-  color: var(--state-error);
+  font-size: var(--text-sm);
+  color: var(--ga-error);
   margin-top: var(--space-1);
 }
 
 /* ------------------------------------------------------------
-   Status badges — keyed off [data-status]
+   Status tickets — keyed off [data-status]
+   A notched ticket stub (.badge is the same thing, kept for markup).
    ------------------------------------------------------------ */
-.badge {
+.badge,
+.ticket {
   display: inline-flex;
   align-items: center;
-  gap: 0.4em;
+  justify-content: center;
+  font-family: var(--font-body);
   font-size: var(--text-xs);
   font-weight: 600;
+  line-height: 1;
   text-transform: uppercase;
   letter-spacing: var(--tracking-caps);
-  padding: 0.3rem 0.7rem;
-  border-radius: 999px;
-  border: 1px solid currentColor;
+  white-space: nowrap;
+  padding: 0.55rem 1.25rem 0.5rem;
+  background: var(--ga-paper-deep);
+  color: var(--ga-ink-soft);
+  -webkit-mask:
+    radial-gradient(circle 6px at 0 50%, #0000 97%, #000) left / 51% 100% no-repeat,
+    radial-gradient(circle 6px at 100% 50%, #0000 97%, #000) right / 51% 100% no-repeat;
+  mask:
+    radial-gradient(circle 6px at 0 50%, #0000 97%, #000) left / 51% 100% no-repeat,
+    radial-gradient(circle 6px at 100% 50%, #0000 97%, #000) right / 51% 100% no-repeat;
 }
 
-.badge::before {
-  content: '';
-  width: 0.55em;
-  height: 0.55em;
-  border-radius: 50%;
-  background: currentColor;
-}
-
-.badge[data-status='draft'] {
-  color: var(--ink-soft);
-  background: var(--color-paper-deep);
-}
-
-.badge[data-status='open'] {
-  color: var(--state-success);
-  background: var(--state-success-bg);
-}
-
-.badge[data-status='closed'] {
-  color: var(--color-navy);
-  background: #dde0ea;
-}
+.badge[data-status='draft'], .ticket[data-status='draft'] { background: var(--ga-paper-deep); color: var(--ga-ink-soft); }
+.badge[data-status='open'], .ticket[data-status='open'] { background: var(--ga-mint); color: var(--ga-mint-ink); }
+.badge[data-status='closed'], .ticket[data-status='closed'] { background: var(--ga-accent); color: var(--ga-cream); }
 
 /* ------------------------------------------------------------
-   Cards & lists — paper stock
+   Paper cards and lists
    ------------------------------------------------------------ */
 .card {
-  background: var(--color-paper-raised);
-  border: 1px solid var(--color-paper-line);
-  border-radius: var(--radius-lg);
+  background: var(--ga-paper);
+  border: 1px solid var(--ga-line);
+  border-radius: var(--radius-md);
   box-shadow: var(--shadow-paper);
   padding: var(--space-5);
 }
@@ -324,8 +441,8 @@ a:hover { color: var(--color-crimson-deep); }
 }
 
 .list > li {
-  background: var(--color-paper-raised);
-  border: 1px solid var(--color-paper-line);
+  background: var(--ga-paper);
+  border: 1px solid var(--ga-line);
   border-radius: var(--radius-md);
   box-shadow: var(--shadow-paper);
   padding: var(--space-4) var(--space-5);
@@ -334,18 +451,326 @@ a:hover { color: var(--color-crimson-deep); }
 .list > li + li { margin-top: var(--space-3); }
 
 /* ------------------------------------------------------------
-   Empty & loading states
+   The hotel sign: red title card with double gold rules.
+   <header class="title-card">
+     <div class="crest" aria-hidden="true"><span class="ga-icon ga-star"></span>×3</div>
+     <span class="caps-label">kicker</span>        (optional)
+     <h1>Title</h1>
+     <p class="facts">fact · fact</p>             (optional)
+     <p class="deadpan">Deadpan line.</p>         (optional)
+   </header>
+   .title-card--compact for forms and small pages.
+   ------------------------------------------------------------ */
+.title-card {
+  position: relative;
+  max-width: 780px;
+  margin: 0 auto;
+  padding: 52px 56px 46px;
+  text-align: center;
+  background: var(--ga-red);
+  color: var(--ga-cream);
+  border-radius: var(--radius-xs);
+  box-shadow: 0 2px 4px rgba(43, 26, 28, 0.1), 0 14px 32px rgba(43, 26, 28, 0.16);
+}
+
+.title-card::before,
+.title-card::after {
+  content: '';
+  position: absolute;
+  pointer-events: none;
+  border: 1.5px solid var(--ga-mustard);
+  border-radius: 2px;
+}
+
+.title-card::before { inset: 12px; }
+.title-card::after { inset: 18px; border-width: 1px; opacity: 0.5; }
+
+.title-card h1,
+.title-card h2 {
+  color: var(--ga-cream);
+  margin: 0;
+}
+
+.title-card .caps-label {
+  display: block;
+  color: var(--ga-red-soft);
+  margin-bottom: var(--space-3);
+}
+
+.title-card .facts {
+  margin: 18px auto 0;
+  max-width: none;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  line-height: 1.5;
+  letter-spacing: var(--tracking-caps);
+  text-transform: uppercase;
+  color: var(--ga-red-soft);
+  font-variant-numeric: tabular-nums;
+  text-wrap: balance;
+}
+
+.title-card .deadpan {
+  margin: 12px auto 0;
+  max-width: 34ch;
+  color: #fbefe6;
+}
+
+.crest {
+  display: flex;
+  justify-content: center;
+  align-items: flex-end;
+  gap: 10px;
+  margin: 0 0 16px;
+  color: var(--ga-mustard);
+}
+
+.crest .ga-icon { width: 13px; height: 13px; }
+.crest .ga-icon:nth-child(2) { width: 20px; height: 20px; margin-bottom: 5px; }
+
+.title-card--compact {
+  max-width: 560px;
+  padding: 36px 40px 32px;
+}
+
+.title-card--compact h1 { font-size: clamp(2rem, 5vw, 2.75rem); }
+
+/* ------------------------------------------------------------
+   Notice plaque ("Aviso da gerência")
+   <aside class="plaque"><b>Label</b><p>Line.</p></aside>
+   ------------------------------------------------------------ */
+.plaque {
+  position: relative;
+  max-width: 460px;
+  margin: 0 auto;
+  padding: 18px 28px 17px;
+  background: var(--ga-accent);
+  color: var(--ga-cream);
+  text-align: center;
+  border-radius: var(--radius-xs);
+  box-shadow: 0 2px 4px rgba(43, 26, 28, 0.14), 0 10px 22px rgba(43, 26, 28, 0.14);
+}
+
+.plaque::before {
+  content: '';
+  position: absolute;
+  inset: 5px;
+  border: 1px solid rgba(251, 243, 228, 0.5);
+  border-radius: 2px;
+  pointer-events: none;
+}
+
+.plaque b {
+  display: block;
+  margin-bottom: 8px;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: var(--ga-mustard-text);
+}
+
+.plaque p {
+  margin: 0 auto;
+  font-family: var(--font-display);
+  font-style: italic;
+  font-variation-settings: var(--wonk-italic);
+  font-size: 1.0625rem;
+  line-height: 1.35;
+}
+
+/* ------------------------------------------------------------
+   Rubber stamp ("Votado"). Place inside a position:relative card;
+   add .is-stamped to show it (it lands with a thump).
+   ------------------------------------------------------------ */
+.stamp {
+  position: absolute;
+  right: 12px;
+  top: 16px;
+  padding: 7px 9px 6px 11px;
+  transform: rotate(-12deg);
+  font-family: var(--font-body);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: var(--tracking-caps);
+  text-transform: uppercase;
+  color: var(--ga-seal);
+  border: 2px solid currentColor;
+  border-radius: 4px;
+  box-shadow: inset 0 0 0 2px var(--ga-paper), inset 0 0 0 3px currentColor;
+  opacity: 0;
+  pointer-events: none;
+  mix-blend-mode: multiply;
+}
+
+.stamp.is-stamped {
+  opacity: 0.9;
+  animation: stamp-land 300ms var(--ease-stamp) both;
+}
+
+@keyframes stamp-land {
+  from { transform: rotate(-12deg) scale(1.9); opacity: 0; }
+  to { transform: rotate(-12deg) scale(1); opacity: 0.9; }
+}
+
+/* ------------------------------------------------------------
+   Envelope tile: a pastel envelope with a flap and a red seal.
+   <li class="env-tile is-mint">            (or a <button>/<a>)
+     <span class="tile-seal" aria-hidden="true"><span class="ga-icon ga-star"></span></span>
+     <h3 class="tile-name">Name</h3>
+     <span class="tile-state">State</span>
+   </li>
+   Colors: .is-pink .is-mint .is-mustard .is-blue (rotate by index).
+   .is-current marks the active one. Interactive tiles tilt on hover.
+   ------------------------------------------------------------ */
+.env-tile {
+  --t-bg: var(--ga-pink);
+  --t-flap: var(--ga-pink-flap);
+  --t-ink: var(--ga-pink-ink);
+  --t-flap-h: 84px;
+  position: relative;
+  min-height: 188px;
+  box-sizing: border-box;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: var(--t-bg);
+  color: var(--ga-ink);
+  font: inherit;
+  text-align: center;
+  text-decoration: none;
+  box-shadow: 0 1px 2px rgba(43, 26, 28, 0.12), 0 8px 18px rgba(43, 26, 28, 0.12);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 6px;
+  padding: calc(var(--t-flap-h) + 28px) 14px 16px;
+  transition: transform var(--dur-slow) var(--ease-settle), box-shadow var(--dur-slow) var(--ease-settle);
+}
+
+.env-tile::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: var(--t-flap-h);
+  background: var(--t-flap);
+  clip-path: polygon(0 0, 100% 0, 50% 100%);
+  border-radius: var(--radius-sm) var(--radius-sm) 0 0;
+}
+
+a.env-tile, button.env-tile { cursor: pointer; }
+
+a.env-tile:hover, button.env-tile:hover {
+  transform: translateY(-4px) rotate(-1.2deg);
+  box-shadow: 0 2px 4px rgba(43, 26, 28, 0.12), 0 16px 28px rgba(43, 26, 28, 0.16);
+  color: var(--ga-ink);
+}
+
+a.env-tile:nth-child(even):hover, button.env-tile:nth-child(even):hover,
+:nth-child(even) > a.env-tile:hover, :nth-child(even) > button.env-tile:hover {
+  transform: translateY(-4px) rotate(1.2deg);
+}
+
+.tile-seal {
+  position: absolute;
+  left: 50%;
+  top: var(--t-flap-h);
+  width: 34px;
+  height: 34px;
+  margin: -17px 0 0 -17px;
+  border-radius: 50%;
+  background: var(--ga-seal);
+  color: var(--ga-cream);
+  display: grid;
+  place-items: center;
+  box-shadow: var(--shadow-seal);
+}
+
+.tile-seal .ga-icon { width: 16px; height: 16px; }
+
+.tile-name {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 1.125rem;
+  font-weight: 600;
+  font-variation-settings: var(--wonk);
+  line-height: 1.15;
+  letter-spacing: 0;
+  color: #2e2340;
+  text-wrap: balance;
+}
+
+.tile-state {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 0.6875rem;
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--t-ink);
+}
+
+.tile-state .ga-icon { width: 12px; height: 12px; }
+
+.env-tile.is-pink { --t-bg: var(--ga-pink); --t-flap: var(--ga-pink-flap); --t-ink: var(--ga-pink-ink); }
+.env-tile.is-mint { --t-bg: var(--ga-mint); --t-flap: var(--ga-mint-flap); --t-ink: var(--ga-mint-ink); }
+.env-tile.is-mustard { --t-bg: var(--ga-mustard-env); --t-flap: var(--ga-mustard-flap); --t-ink: var(--ga-mustard-ink); }
+.env-tile.is-blue { --t-bg: var(--ga-blue); --t-flap: var(--ga-blue-flap); --t-ink: var(--ga-blue-ink); }
+.env-tile.is-current { outline: 2px solid var(--ga-accent); outline-offset: 5px; }
+
+/* ------------------------------------------------------------
+   Portrait: an oval cameo with a photo or an initial.
+   <span class="portrait" style="--p-bg:var(--ga-mint);--p-ink:var(--ga-mint-ink)">C</span>
+   <span class="portrait"><img src alt></span>
+   ------------------------------------------------------------ */
+.portrait {
+  --p-bg: var(--ga-pink);
+  --p-ink: var(--ga-pink-ink);
+  position: relative;
+  width: 84px;
+  height: 106px;
+  flex: none;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  background: var(--p-bg);
+  color: var(--p-ink);
+  box-shadow: 0 0 0 3px var(--ga-paper), 0 0 0 5px var(--ga-accent), 0 6px 14px rgba(43, 26, 28, 0.18);
+  font-family: var(--font-display);
+  font-size: 2.25rem;
+  font-weight: 600;
+  font-variation-settings: var(--wonk);
+  line-height: 1;
+}
+
+.portrait img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+/* ------------------------------------------------------------
+   Empty and loading states
    ------------------------------------------------------------ */
 .empty-state {
   text-align: center;
   padding: var(--space-7) var(--space-5);
-  border: 1px dashed var(--color-paper-line-strong);
-  border-radius: var(--radius-lg);
-  color: var(--ink-soft);
-  background: var(--color-paper-raised);
+  border: 1px dashed var(--ga-line-strong);
+  border-radius: var(--radius-md);
+  color: var(--ga-ink-soft);
+  background: var(--ga-paper);
 }
 
-.empty-state .caps-label { color: var(--ink-faint); margin-bottom: var(--space-2); display: block; }
+.empty-state .caps-label { color: var(--ga-ink-soft); margin-bottom: var(--space-2); display: block; }
+.empty-state p { margin-left: auto; margin-right: auto; }
 
 .loading-state {
   display: flex;
@@ -353,15 +778,15 @@ a:hover { color: var(--color-crimson-deep); }
   align-items: center;
   gap: var(--space-3);
   padding: var(--space-7) var(--space-5);
-  color: var(--ink-soft);
+  color: var(--ga-ink-soft);
 }
 
 .spinner {
   width: 1.6rem;
   height: 1.6rem;
   border-radius: 50%;
-  border: 3px solid var(--color-paper-deep);
-  border-top-color: var(--color-crimson);
+  border: 3px solid var(--ga-paper-deep);
+  border-top-color: var(--ga-accent);
   animation: spinner-turn 900ms linear infinite;
 }
 
@@ -370,47 +795,51 @@ a:hover { color: var(--color-crimson-deep); }
 }
 
 /* ------------------------------------------------------------
-   Shared "O Envelope" primitives
-   Auth card, envelope liners, seal cracks, the reveal.
+   Front-desk card (login / register): a cream registration card
+   framed with double red rules, like the hotel sign in paper.
    ------------------------------------------------------------ */
 .envelope-card {
-  max-width: 24rem;
-  margin: 4rem auto;
-  padding: var(--space-7) var(--space-6) var(--space-6);
-  background:
-    linear-gradient(180deg, rgba(201, 162, 39, 0.07) 0%, transparent 38%),
-    var(--color-paper-raised);
-  border: 1px solid var(--color-paper-line);
-  border-radius: var(--radius-lg);
+  position: relative;
+  max-width: 26rem;
+  margin: 3.5rem auto;
+  padding: 3.25rem 2.5rem 2.25rem;
+  background: var(--ga-paper);
+  border-radius: var(--radius-xs);
   box-shadow: var(--shadow-lifted);
+  text-align: center;
   animation: envelope-card-settle var(--dur-slow) var(--ease-settle) both;
 }
 
+.envelope-card::before,
+.envelope-card::after {
+  content: '';
+  position: absolute;
+  pointer-events: none;
+  border: 1.5px solid var(--ga-accent);
+  border-radius: 2px;
+}
+
+.envelope-card::before { inset: 10px; }
+.envelope-card::after { inset: 15px; border-width: 1px; opacity: 0.45; }
+
 @keyframes envelope-card-settle {
-  from {
-    opacity: 0;
-    transform: translateY(14px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
+  from { opacity: 0; transform: translateY(14px); }
+  to { opacity: 1; transform: translateY(0); }
 }
 
 .envelope-card h1 {
-  font-size: var(--text-2xl);
-  margin-bottom: var(--space-2);
-}
-
-.envelope-card .caps-label + h1 {
-  margin-top: 0;
+  font-size: clamp(2.25rem, 7vw, 2.75rem);
+  margin: var(--space-2) 0 var(--space-2);
 }
 
 .envelope-card form {
+  position: relative;
+  z-index: 1;
   display: flex;
   flex-direction: column;
   gap: var(--space-4);
   margin-top: var(--space-5);
+  text-align: left;
 }
 
 .envelope-card label {
@@ -419,45 +848,41 @@ a:hover { color: var(--color-crimson-deep); }
   gap: var(--space-1);
 }
 
-.envelope-card label .caps-label {
-  margin-bottom: 0;
-}
-
 .envelope-card .btn {
   margin-top: var(--space-2);
   width: 100%;
 }
 
 .envelope-card .error {
-  color: var(--state-error);
+  color: var(--ga-error);
   font-size: var(--text-sm);
-  margin: 0;
+  margin: 0 auto;
   min-height: 1.4em;
   opacity: 0;
   transition: opacity var(--dur-base) var(--ease-settle);
 }
 
-.envelope-card .error.visible {
-  opacity: 1;
-}
+.envelope-card .error.visible { opacity: 1; }
 
 .envelope-card .switch-line {
-  margin: var(--space-5) 0 0;
+  position: relative;
+  z-index: 1;
+  margin: var(--space-5) auto 0;
   font-size: var(--text-sm);
-  color: var(--ink-soft);
+  color: var(--ga-ink-soft);
   text-align: center;
 }
 
-/* Navy liner pattern. Placement-agnostic: use a modifier to position it.
-   --throat: always-visible strip peeking from the envelope top (dashboard).
-   --interior: fills the reveal block, shown only once .envelope-opened is set. */
+/* ------------------------------------------------------------
+   Opened envelope: the airmail liner and the cracked seal.
+   --throat: always-visible strip at the top of a container.
+   --interior: fills the block once .envelope-opened is set.
+   ------------------------------------------------------------ */
 .envelope-liner {
   position: absolute;
-  background:
-    repeating-linear-gradient(45deg,
-      rgba(52, 63, 99, 0.55) 0 10px,
-      rgba(27, 36, 64, 0.55) 10px 20px),
-    var(--color-navy);
+  background: repeating-linear-gradient(135deg,
+    var(--ga-airmail-red) 0 9px, var(--ga-cream) 9px 18px,
+    var(--ga-airmail-blue) 18px 27px, var(--ga-cream) 27px 36px);
   pointer-events: none;
 }
 
@@ -465,7 +890,7 @@ a:hover { color: var(--color-crimson-deep); }
   top: 0;
   left: 0;
   right: 0;
-  height: 1.5rem;
+  height: 0.5rem;
   opacity: 1;
 }
 
@@ -477,7 +902,6 @@ a:hover { color: var(--color-crimson-deep); }
 
 .envelope-opened .envelope-liner--interior { opacity: 1; }
 
-/* Wax seal has cracked — torn crimson edge across the card head */
 .seal-crack {
   position: absolute;
   top: 0;
@@ -485,11 +909,11 @@ a:hover { color: var(--color-crimson-deep); }
   right: 0;
   height: 3px;
   background: linear-gradient(90deg,
-    var(--color-crimson-deep) 0 12%, transparent 12% 18%,
-    var(--color-crimson) 18% 34%, transparent 34% 40%,
-    var(--color-crimson-deep) 40% 62%, transparent 62% 68%,
-    var(--color-crimson) 68% 86%, transparent 86% 92%,
-    var(--color-crimson-deep) 92% 100%);
+    var(--ga-accent-deep) 0 12%, transparent 12% 18%,
+    var(--ga-seal) 18% 34%, transparent 34% 40%,
+    var(--ga-accent-deep) 40% 62%, transparent 62% 68%,
+    var(--ga-seal) 68% 86%, transparent 86% 92%,
+    var(--ga-accent-deep) 92% 100%);
   animation: seal-crack-snap 420ms var(--ease-tension) both;
 }
 
@@ -499,24 +923,19 @@ a:hover { color: var(--color-crimson-deep); }
   100% { transform: scaleX(1); opacity: 1; }
 }
 
-/* THE REVEAL — orchestrated sequence: the card unfolds (rotateX from the
-   fold) with exponential settle, result rows rise staggered from the fold,
-   winner emphasis rises in gold. Apply .reveal-unfold to the container,
-   .reveal-row to each row, .reveal-gold to the winner emphasis. */
+/* ------------------------------------------------------------
+   The reveal on paper: the card unfolds from its fold, rows rise,
+   the winner rises in gold. .reveal-unfold on the container,
+   .reveal-row on each row, .reveal-gold on the winner emphasis.
+   ------------------------------------------------------------ */
 .reveal-unfold {
   transform-origin: top center;
   animation: reveal-unfold 640ms var(--ease-settle) 120ms both;
 }
 
 @keyframes reveal-unfold {
-  from {
-    opacity: 0;
-    transform: perspective(800px) rotateX(-14deg) translateY(14px) scale(0.97);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
+  from { opacity: 0; transform: perspective(800px) rotateX(-14deg) translateY(14px) scale(0.97); }
+  to { opacity: 1; transform: none; }
 }
 
 .reveal-unfold .reveal-row {
@@ -539,41 +958,46 @@ a:hover { color: var(--color-crimson-deep); }
   to { opacity: 1; transform: none; }
 }
 
-/* Gold winner surface shared by vote results and the manage reveal */
+/* Winner surface: paper washed in gold, gold rule on the left */
 .winner-gold {
-  background: linear-gradient(180deg, var(--color-paper-raised), var(--color-gold-tint));
-  border-color: var(--color-gold);
-  box-shadow: inset 3px 0 0 var(--color-gold), var(--shadow-paper);
+  background: linear-gradient(180deg, var(--ga-paper), var(--ga-gold-tint));
+  border-color: var(--ga-gold);
+  box-shadow: inset 3px 0 0 var(--ga-gold), var(--shadow-paper);
 }
 
-/* Gold winner pill shared by vote results and the manage reveal */
+/* Winner pill */
 .winner-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35em;
   font-size: var(--text-xs);
   font-weight: 600;
+  line-height: 1;
   text-transform: uppercase;
-  letter-spacing: var(--tracking-caps);
-  color: var(--color-navy);
-  background: var(--color-gold);
-  padding: 0.15rem 0.55rem;
-  border-radius: 999px;
+  letter-spacing: 0.16em;
+  color: var(--ga-ink);
+  background: var(--ga-mustard);
+  padding: 0.3rem 0.6rem 0.25rem;
+  border-radius: var(--radius-pill);
   white-space: nowrap;
 }
 
-/* Reduced motion: delayed reveal animations are suppressed entirely
-   (the global duration override alone does not clear animation-delay). */
+/* ------------------------------------------------------------
+   Reduced motion
+   ------------------------------------------------------------ */
 @media (prefers-reduced-motion: reduce) {
   .envelope-card,
   .seal-crack,
+  .stamp.is-stamped,
   .reveal-unfold,
   .reveal-unfold .reveal-row,
   .reveal-unfold .reveal-gold {
     animation: none !important;
   }
+
+  .env-tile { transition: none; }
 }
 
-/* ------------------------------------------------------------
-   Reduced motion (global fallback)
-   ------------------------------------------------------------ */
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     animation-duration: 0.01ms !important;
@@ -581,4 +1005,15 @@ a:hover { color: var(--color-crimson-deep); }
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
+}
+
+@media (max-width: 560px) {
+  .title-card { padding: 40px 26px 34px; }
+  .title-card .facts { font-size: 0.6875rem; letter-spacing: 0.16em; }
+  .title-card .deadpan { font-size: 1.1875rem; }
+  .env-tile { --t-flap-h: 70px; min-height: 170px; padding: calc(var(--t-flap-h) + 26px) 10px 14px; }
+  .tile-name { font-size: 1rem; }
+  .portrait { width: 64px; height: 80px; font-size: 1.75rem; }
+  .stamp { right: 6px; top: 10px; font-size: 0.6875rem; }
+  .envelope-card { margin: 2rem auto; padding: 2.75rem 1.75rem 2rem; }
 }

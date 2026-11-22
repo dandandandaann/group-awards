@@ -1,104 +1,139 @@
+/* Shell: a hotel letterhead. Three columns, double red rule underneath. */
 .app-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding: 1rem 2rem;
-  background: var(--color-navy);
-  border-bottom: 3px solid var(--color-gold);
-  color: var(--color-paper);
+  background: var(--ga-page);
+  border-bottom: 5px double var(--ga-accent);
 }
+
+.topbar {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  max-width: 72rem;
+  margin: 0 auto;
+  padding: 16px 28px 14px;
+  color: var(--ga-accent);
+}
+
+.topbar-start { justify-self: start; }
+.topbar-end { justify-self: end; }
+
+.nav-link {
+  font-size: 0.8125rem;
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--ga-accent);
+  text-decoration: none;
+  padding: 8px 0;
+  border-bottom: 1px solid transparent;
+  transition: border-color var(--dur-base) var(--ease-settle);
+}
+
+.nav-link:hover,
+.nav-link.is-active { border-bottom-color: currentColor; color: var(--ga-accent); }
 
 .brand {
   display: inline-flex;
   align-items: center;
-  gap: 0.75rem;
+  gap: 10px;
+  color: var(--ga-accent);
   text-decoration: none;
-  color: var(--color-paper);
 }
 
-.brand-seal {
-  width: 1.75rem;
-  height: 1.75rem;
-  border-radius: 50%;
-  background: radial-gradient(circle at 38% 32%, var(--color-crimson-lift), var(--color-crimson) 55%, var(--color-crimson-deep));
-  box-shadow: var(--shadow-seal);
-  position: relative;
-  opacity: 0;
-  transform: scale(1.6) rotate(-8deg);
-  transition:
-    opacity var(--dur-slow) var(--ease-settle),
-    transform var(--dur-slow) var(--ease-tension);
-}
-
-.brand-seal::after {
-  content: '';
-  position: absolute;
-  inset: 18%;
-  border-radius: 50%;
-  border: 1.5px solid rgba(244, 239, 230, 0.5);
-}
-
-.brand-seal.stamped {
-  opacity: 1;
-  transform: scale(1) rotate(0deg);
-}
+.brand:hover { color: var(--ga-accent-deep); }
 
 .brand-name {
   font-family: var(--font-display);
-  font-size: 1.4rem;
-  letter-spacing: 0.02em;
-}
-
-nav {
-  display: flex;
-  align-items: center;
-  gap: 1.25rem;
-}
-
-.user-name {
-  color: var(--color-gold-soft);
+  font-size: 1.5rem;
   font-weight: 600;
+  font-variation-settings: var(--wonk);
+  line-height: 1;
 }
 
-.admin-link {
-  color: var(--color-paper);
-  font-size: var(--text-sm);
+.brand-star {
+  width: 11px;
+  height: 11px;
+  color: var(--ga-seal);
+}
+
+.avatar {
+  width: 36px;
+  height: 36px;
+  border: 0;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  cursor: pointer;
+  background: var(--ga-accent);
+  color: var(--ga-cream);
+  font-family: var(--font-body);
+  font-size: 0.8125rem;
   font-weight: 600;
+  letter-spacing: 0.06em;
+  transition: background-color var(--dur-fast) var(--ease-settle);
+}
+
+.avatar:hover { background: var(--ga-accent-deep); }
+.avatar:focus-visible { border-radius: 50%; }
+
+/* The account menu: a small cream card under the avatar */
+.user-menu {
+  position: fixed;
+  inset: auto;
+  top: 64px;
+  right: 16px;
+  margin: 0;
+  min-width: 12rem;
+  padding: 14px 8px 8px;
+  background: var(--ga-paper);
+  color: var(--ga-ink);
+  border: 1px solid var(--ga-line);
+  border-radius: var(--radius-sm);
+  box-shadow: var(--shadow-lifted);
+}
+
+.user-menu-name {
+  margin: 0 10px 8px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--ga-line);
+  font-size: var(--text-xs);
+  font-weight: 500;
   letter-spacing: var(--tracking-caps);
   text-transform: uppercase;
+  color: var(--ga-ink-soft);
+}
+
+.user-menu-item {
+  display: block;
+  width: 100%;
+  box-sizing: border-box;
+  padding: 10px;
+  border: 0;
+  border-radius: var(--radius-xs);
+  background: transparent;
+  color: var(--ga-accent);
+  font: 500 var(--text-sm) / 1.2 var(--font-body);
+  text-align: left;
   text-decoration: none;
-  border-bottom: 1px solid transparent;
-  padding-bottom: 2px;
-  transition: border-color var(--dur-fast) var(--ease-settle);
+  cursor: pointer;
 }
 
-.admin-link:hover {
-  color: var(--color-gold-soft);
-  border-bottom-color: var(--color-gold-soft);
-}
-
-.logout-btn {
-  color: var(--color-paper);
-  padding: 0.45rem 0.9rem;
-}
-
-.logout-btn:hover:not(:disabled) {
-  background: var(--color-navy-soft);
-  color: var(--color-gold-soft);
-}
+.user-menu-item:hover { background: rgba(142, 38, 34, 0.07); color: var(--ga-accent-deep); }
 
 main {
   max-width: 62rem;
   margin: 0 auto;
-  padding: 2rem 1.5rem 4rem;
+  padding: 2.5rem 1.5rem 4rem;
 }
 
-@media (max-width: 40rem) {
-  .app-header {
-    padding: 0.75rem 1rem;
-  }
-
-  .user-name {
-    display: none;
-  }
+@media (max-width: 560px) {
+  .topbar { padding: 14px 16px 12px; }
+  .nav-link { font-size: 0.65625rem; letter-spacing: 0.12em; white-space: nowrap; }
+  .brand { gap: 7px; }
+  .brand-name { font-size: 1.0625rem; }
+  .brand-star { display: none; }
+  .user-menu { top: 58px; right: 12px; }
+  main { padding: 1.75rem 1rem 3rem; }
 }
