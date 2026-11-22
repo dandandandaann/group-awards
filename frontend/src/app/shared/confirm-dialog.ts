@@ -174,6 +174,8 @@ export class ConfirmDialog {
       elementInjector: injector,
     });
     componentRef.instance.message.set(message);
+    // Remember what opened the dialog, so keyboard focus can go back there when it closes.
+    const opener = document.activeElement instanceof HTMLElement ? document.activeElement : null;
     appRef.attachView(componentRef.hostView);
     const element = componentRef.location.nativeElement as HTMLElement;
     document.body.appendChild(element);
@@ -181,6 +183,7 @@ export class ConfirmDialog {
       appRef.detachView(componentRef.hostView);
       componentRef.destroy();
       element.remove();
+      if (opener?.isConnected && opener !== document.body) opener.focus({ preventScroll: true });
     });
   }
 
