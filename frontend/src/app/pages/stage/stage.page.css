@@ -202,8 +202,11 @@
 .card.is-tie .card-name { line-height: 1.1; }
 .card.is-tie .card-line + .card-line { margin-top: 2px; }
 
+/* zero votes: the line sits in the middle of what shows above the pocket (the lower
+   ~40px of the risen card stays behind the envelope front) */
+.card.is-none { display: flex; flex-direction: column; padding-bottom: 40px; }
 .card.is-none .card-name {
-  margin-top: 26px;
+  margin: auto 0;
   font-style: italic;
   font-weight: 500;
   font-variation-settings: var(--wonk-italic);
@@ -429,7 +432,22 @@
   cursor: pointer;
   transition: border-color var(--dur-fast), background-color var(--dur-fast);
 }
+/* mouse and TV remote: a touch smaller so the pills clear a long title under the valance */
+@media (pointer: fine) { .ov-btn { min-height: 36px; padding: 0 14px; } }
 .ov-btn:hover { border-color: var(--ga-cream); background: #331e22; }
+
+/* portrait phones only: a quiet nudge to turn the phone */
+.rotate-hint {
+  display: none;
+  margin: 14px auto 0;
+  text-align: center;
+  font: italic 400 15px/1.4 var(--font-display);
+  font-variation-settings: var(--wonk-italic);
+  color: var(--ga-cream);
+}
+@media (max-width: 600px) and (orientation: portrait) {
+  .rotate-hint { display: block; }
+}
 .ov-btn:active { background: #3d2428; }
 
 

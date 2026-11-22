@@ -1,13 +1,4 @@
-<div class="overlay-controls" data-testid="stage-overlay">
-  @if (canFullscreen) {
-    <button type="button" class="ov-btn" data-testid="stage-fullscreen" (click)="toggleFullscreen()">
-      {{ isFullscreen() ? text.exitFullscreen : text.fullscreen }}
-    </button>
-  }
-  <button type="button" class="ov-btn" data-testid="stage-exit" (click)="exit()">{{ text.exit }}</button>
-</div>
-
-<div class="stage-box" [style.width.px]="1120 * scale()" [style.height.px]="630 * scale()">
+<div #box class="stage-box" [style.width.px]="1120 * scale()" [style.height.px]="630 * scale()">
   <div
     #stage
     class="stage"
@@ -142,8 +133,19 @@
 @if (compact()) {
   <div class="controls-bar">
     <ng-container [ngTemplateOutlet]="controls" />
+    <p class="rotate-hint" data-testid="stage-rotate-hint">{{ text.rotateHint }}</p>
   </div>
 }
+
+<!-- after the stage in the DOM so Tab starts on the stage controls -->
+<div class="overlay-controls" data-testid="stage-overlay" [style.top.px]="overlayTop()">
+  @if (canFullscreen) {
+    <button type="button" class="ov-btn" data-testid="stage-fullscreen" (click)="toggleFullscreen()">
+      {{ isFullscreen() ? text.exitFullscreen : text.fullscreen }}
+    </button>
+  }
+  <button type="button" class="ov-btn" data-testid="stage-exit" (click)="exit()">{{ text.exit }}</button>
+</div>
 
 <p class="sr-only" aria-live="polite" data-testid="stage-live">{{ live() }}</p>
 
@@ -165,7 +167,7 @@
           <svg class="arrow-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 6 8.5 12l6 6" /></svg>
         </button>
         <button type="button" class="open-btn" data-testid="stage-pill" [attr.aria-disabled]="pillBusy() || null"
-          [class.is-busy]="pillBusy()" (click)="press()">{{ pillLabel() }}</button>
+          [class.is-busy]="pillBusy()" (click)="press()" (keydown)="onPillKey($event)">{{ pillLabel() }}</button>
         <button type="button" class="arrow-btn" [attr.aria-label]="text.next" [attr.aria-disabled]="isLast() || null"
           (click)="next()" data-testid="stage-next">
           <svg class="arrow-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m9.5 6 6 6-6 6" /></svg>
