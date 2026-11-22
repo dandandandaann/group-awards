@@ -14,7 +14,7 @@ import {
 } from '@angular/core';
 
 /**
- * Modal confirm dialog styled as a paper card with a wax-seal accent.
+ * Modal confirm dialog styled as a hotel notice card with a red wax seal.
  * Usage: `const confirmed = await ConfirmDialog.open(injector, 'Mensagem?')`
  * Returns a Promise<boolean>. ESC and backdrop click resolve false.
  * The dialog fully destroys itself on every exit path.
@@ -26,7 +26,7 @@ import {
     .backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(27, 36, 64, 0.55);
+      background: rgba(34, 20, 23, 0.55); /* --ga-floor at 55% */
       display: grid;
       place-items: center;
       padding: var(--space-5);
@@ -34,50 +34,80 @@ import {
       animation: dialog-fade-in var(--dur-base) var(--ease-settle);
     }
 
-    .paper-card {
-      background: var(--color-paper-raised);
-      border: 1px solid var(--color-paper-line);
-      border-radius: var(--radius-lg);
-      box-shadow: var(--shadow-lifted);
-      max-width: 28rem;
-      width: 100%;
-      padding: var(--space-6);
+    /* A notice from the management: cream card, double red rules */
+    .notice-card {
       position: relative;
+      box-sizing: border-box;
+      width: 100%;
+      max-width: 28rem;
+      padding: var(--space-7) var(--space-6) var(--space-5);
+      background: var(--ga-paper);
+      border-radius: var(--radius-xs);
+      box-shadow: var(--shadow-lifted);
+      text-align: center;
       animation: dialog-card-settle var(--dur-slow) var(--ease-settle);
     }
 
+    .notice-card::before,
+    .notice-card::after {
+      content: '';
+      position: absolute;
+      pointer-events: none;
+      border: 1.5px solid var(--ga-accent);
+      border-radius: 2px;
+    }
+
+    .notice-card::before { inset: 10px; }
+    .notice-card::after { inset: 15px; border-width: 1px; opacity: 0.45; }
+
+    /* Red wax seal over the top edge */
     .seal {
       position: absolute;
-      top: -1.15rem;
+      top: -1.375rem;
       left: 50%;
-      transform: translateX(-50%);
-      width: 2.3rem;
-      height: 2.3rem;
+      width: 2.75rem;
+      height: 2.75rem;
+      margin-left: -1.375rem;
       border-radius: 50%;
-      background: radial-gradient(circle at 38% 32%, var(--color-crimson-lift), var(--color-crimson) 55%, var(--color-crimson-deep));
+      background: var(--ga-seal);
+      color: var(--ga-cream);
+      display: grid;
+      place-items: center;
       box-shadow: var(--shadow-seal);
+      z-index: 1;
     }
 
     .seal::after {
       content: '';
       position: absolute;
-      inset: 18%;
+      inset: 4px;
       border-radius: 50%;
-      border: 1.5px solid rgba(244, 239, 230, 0.5);
+      border: 1px solid rgba(251, 243, 228, 0.45);
     }
 
+    .seal .ga-icon { width: 18px; height: 18px; }
+
     .message {
+      position: relative;
+      z-index: 1;
+      margin: 0 auto var(--space-6);
+      max-width: 34ch;
+      font-family: var(--font-body);
       font-size: var(--text-lg);
-      color: var(--ink);
-      margin: var(--space-4) 0 var(--space-5);
       line-height: var(--leading-body);
+      color: var(--ga-ink);
+      text-wrap: pretty;
     }
 
     .actions {
+      position: relative;
+      z-index: 1;
       display: flex;
-      justify-content: flex-end;
+      justify-content: center;
       gap: var(--space-3);
     }
+
+    .actions .btn { min-width: 8.5rem; min-height: 2.75rem; }
 
     @keyframes dialog-fade-in {
       from { opacity: 0; }
@@ -86,16 +116,28 @@ import {
     @keyframes dialog-card-settle {
       from { opacity: 0; transform: translateY(-10px) scale(0.98); }
     }
+
+    @media (prefers-reduced-motion: reduce) {
+      .backdrop, .notice-card { animation: none; }
+    }
+
+    @media (max-width: 560px) {
+      .backdrop { padding: var(--space-4); }
+      .notice-card { padding: var(--space-7) var(--space-5) var(--space-5); }
+      .message { font-size: var(--text-md); }
+      .actions { flex-direction: column-reverse; }
+      .actions .btn { width: 100%; }
+    }
   `,
   template: `
     <div class="backdrop" (click)="onBackdropClick($event)">
       <div
-        class="paper-card"
+        class="notice-card"
         role="alertdialog"
         aria-modal="true"
         [attr.aria-label]="message()"
       >
-        <div class="seal" aria-hidden="true"></div>
+        <div class="seal" aria-hidden="true"><span class="ga-icon ga-star"></span></div>
         <p class="message">{{ message() }}</p>
         <div class="actions">
           <button #cancelBtn type="button" class="btn btn-ghost" (click)="resolve(false)">

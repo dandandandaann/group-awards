@@ -14,18 +14,17 @@ const StatusKeys: Record<number, string> = {
   2: 'closed',
 };
 
+const Tones = ['is-pink', 'is-mint', 'is-mustard', 'is-blue'];
+
 @Component({
   selector: 'app-dashboard',
   imports: [RouterLink],
   template: `
     <section class="dashboard">
-      <div class="header-row">
-        <div class="heading">
-          <span class="caps-label">A cerimônia</span>
-          <h1>Meus Awards</h1>
-        </div>
+      <header class="letterhead">
+        <h1>Meus Awards</h1>
         <a routerLink="/awards/novo" class="btn btn-primary">Criar award</a>
-      </div>
+      </header>
 
       @if (loading()) {
         <div class="loading-state" data-testid="dashboard-loading">
@@ -34,24 +33,20 @@ const StatusKeys: Record<number, string> = {
         </div>
       } @else if (awards().length === 0) {
         <div class="empty-state" data-testid="dashboard-empty">
+          <span class="empty-seal" aria-hidden="true"><span class="ga-icon ga-star"></span></span>
           <span class="caps-label">O envelope está vazio</span>
-          <p>Você ainda não criou nenhum award.</p>
+          <p class="deadpan">Você ainda não criou nenhum award.</p>
         </div>
       } @else {
-        <ul class="award-shelf">
-          @for (award of awards(); track award.id) {
-            <li class="envelope" [attr.data-status]="statusKey(award.status)">
-              <div class="envelope-liner envelope-liner--throat" aria-hidden="true"></div>
-              <div class="envelope-flap" aria-hidden="true"></div>
-              <div class="envelope-body">
-                <div class="envelope-info">
-                  <strong class="envelope-title">{{ award.title }}</strong>
-                  <span class="badge" [attr.data-status]="statusKey(award.status)">{{ statusLabel(award.status) }}</span>
-                </div>
-                <div class="actions">
-                  <a class="btn btn-ghost" [routerLink]="['/awards', award.slug, 'gerenciar']">Gerenciar</a>
-                  <a class="btn btn-secondary" [routerLink]="['/awards', award.slug]">Ver</a>
-                </div>
+        <ul class="shelf">
+          @for (award of awards(); track award.id; let i = $index) {
+            <li [class]="'env-tile ' + tone(i)" [attr.data-status]="statusKey(award.status)">
+              <span class="tile-seal" aria-hidden="true"><span class="ga-icon ga-star"></span></span>
+              <h2 class="tile-name">{{ award.title }}</h2>
+              <span class="ticket" [attr.data-status]="statusKey(award.status)">{{ statusLabel(award.status) }}</span>
+              <div class="tile-actions">
+                <a class="btn btn-ghost btn-sm" [routerLink]="['/awards', award.slug, 'gerenciar']">Gerenciar</a>
+                <a class="btn btn-secondary btn-sm" [routerLink]="['/awards', award.slug]">Ver</a>
               </div>
             </li>
           }
@@ -59,163 +54,156 @@ const StatusKeys: Record<number, string> = {
       }
 
       @if (votedAwards().length > 0) {
-        <div class="voted-section">
-          <span class="caps-label">Sua cédula</span>
-          <h2>Awards que você votou</h2>
-          <ul class="award-shelf">
-            @for (award of votedAwards(); track award.id) {
-              <li class="envelope" [attr.data-status]="statusKey(award.status)">
-                <div class="envelope-liner envelope-liner--throat" aria-hidden="true"></div>
-                <div class="envelope-flap" aria-hidden="true"></div>
-                <div class="envelope-body">
-                  <div class="envelope-info">
-                    <strong class="envelope-title">{{ award.title }}</strong>
-                    <span class="badge" [attr.data-status]="statusKey(award.status)">{{ statusLabel(award.status) }}</span>
-                    <span class="voted-meta">{{ award.votedCategoryCount }} de {{ award.categoryCount }} categorias votadas</span>
-                  </div>
-                  <div class="actions">
-                    <a class="btn btn-secondary" [routerLink]="['/awards', award.slug]">Ver</a>
-                  </div>
+        <section class="voted-section" aria-labelledby="voted-title">
+          <h2 id="voted-title">Awards que você votou</h2>
+          <ul class="shelf">
+            @for (award of votedAwards(); track award.id; let i = $index) {
+              <li [class]="'env-tile ' + tone(i + 1)" [attr.data-status]="statusKey(award.status)">
+                <span class="tile-seal" aria-hidden="true"><span class="ga-icon ga-star"></span></span>
+                <h3 class="tile-name">{{ award.title }}</h3>
+                <span class="ticket" [attr.data-status]="statusKey(award.status)">{{ statusLabel(award.status) }}</span>
+                <span class="voted-meta">{{ award.votedCategoryCount }} de {{ award.categoryCount }} categorias votadas</span>
+                <div class="tile-actions">
+                  <a class="btn btn-secondary btn-sm" [routerLink]="['/awards', award.slug]">Ver</a>
                 </div>
               </li>
             }
           </ul>
-        </div>
+        </section>
       }
     </section>
   `,
   styles: `
-    .dashboard { max-width: 46rem; margin: 0 auto; padding: var(--space-7) var(--space-5); }
+    .dashboard { max-width: 62rem; margin: 0 auto; }
 
-    .header-row {
+    /* Letterhead: title and the main action over a double red rule */
+    .letterhead {
       display: flex;
       justify-content: space-between;
       align-items: flex-end;
       gap: var(--space-4);
+      padding-bottom: var(--space-4);
       margin-bottom: var(--space-6);
+      border-bottom: 5px double var(--ga-accent);
     }
 
-    .heading .caps-label { display: block; margin-bottom: var(--space-1); }
-    .heading h1 { margin-bottom: 0; }
+    .letterhead h1 {
+      margin: 0;
+      font-size: clamp(2.25rem, 5vw, 3.25rem);
+    }
 
-    /* --- Shelf of sealed envelopes --- */
-    .award-shelf {
+    .letterhead .btn { flex: none; }
+
+    /* Shelf of pastel envelopes */
+    .shelf {
       list-style: none;
       margin: 0;
       padding: 0;
-      display: flex;
-      flex-direction: column;
-      gap: var(--space-4);
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(13.5rem, 1fr));
+      gap: 22px;
     }
 
-    .envelope {
-      position: relative;
-      background: var(--color-paper-raised);
-      border: 1px solid var(--color-paper-line);
-      border-radius: var(--radius-lg);
-      box-shadow: var(--shadow-paper);
-      padding: var(--space-5);
-      padding-top: calc(var(--space-5) + 1.5rem);
-      overflow: hidden;
-      transition: box-shadow var(--dur-base) var(--ease-settle),
-        transform var(--dur-base) var(--ease-settle);
-    }
-
-    .envelope:hover {
-      box-shadow: var(--shadow-lifted);
-      transform: translateY(-2px);
-    }
-
-    /* Navy liner peeking from the throat; base pattern/positioning comes
-       from styles.css (.envelope-liner--throat). Custom diagonal pattern: */
-    .envelope-liner {
-      background: var(--color-navy);
-      background-image: repeating-linear-gradient(
-        -45deg,
-        var(--color-navy-soft) 0px, var(--color-navy-soft) 6px,
-        var(--color-navy) 6px, var(--color-navy) 12px
-      );
-    }
-
-    /* Paper flap folded down over the liner */
-    .envelope-flap {
-      position: absolute;
-      top: 0;
-      left: 0;
-      right: 0;
-      height: 1.5rem;
-      background: var(--color-paper-raised);
-      border-bottom: 1px solid var(--color-paper-line);
-      clip-path: polygon(0 0, 100% 0, 100% 55%, 50% 100%, 0 55%);
-    }
-
-    /* Wax seal: crimson when sealed shut (draft / closed), gold foil when open */
-    .envelope::after {
-      content: '';
-      position: absolute;
-      top: 0.95rem;
-      left: 50%;
-      transform: translateX(-50%);
-      width: 1.4rem;
-      height: 1.4rem;
-      border-radius: 50%;
-      background: radial-gradient(circle at 35% 30%, var(--color-crimson), var(--color-crimson-deep));
-      box-shadow: var(--shadow-seal);
-      transition: background var(--dur-base) var(--ease-settle);
-    }
-
-    .envelope[data-status='open']::after {
-      background: radial-gradient(circle at 35% 30%, var(--color-gold-soft), var(--color-gold-deep));
-      box-shadow: 0 1px 2px rgba(27, 36, 64, 0.12), 0 6px 16px rgba(201, 162, 39, 0.3);
-    }
-
-    .envelope-body {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: var(--space-4);
-      flex-wrap: wrap;
-    }
-
-    .envelope-info {
-      display: flex;
-      flex-direction: column;
-      align-items: flex-start;
+    .env-tile {
+      min-height: 15rem;
       gap: var(--space-2);
-      min-width: 0;
+      padding-left: var(--space-4);
+      padding-right: var(--space-4);
+      transition: transform var(--dur-slow) var(--ease-settle), box-shadow var(--dur-slow) var(--ease-settle);
     }
 
-    .envelope-title {
-      font-family: var(--font-display);
-      font-weight: 400;
-      font-size: var(--text-lg);
-      color: var(--color-navy);
-      line-height: var(--leading-tight);
+    .env-tile:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 2px 4px rgba(43, 26, 28, 0.12), 0 16px 28px rgba(43, 26, 28, 0.16);
+    }
+
+    .tile-name {
+      max-width: 100%;
       overflow-wrap: anywhere;
+      display: -webkit-box;
+      -webkit-line-clamp: 3;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
     }
 
-    .actions {
-      display: flex;
-      gap: var(--space-2);
-      flex-shrink: 0;
+    .env-tile .ticket {
+      margin-top: var(--space-1);
+      background: var(--ga-paper);
+      color: var(--t-ink);
     }
 
-    .loading-text { margin: 0; }
-
-    .voted-section { margin-top: var(--space-7); }
-    .voted-section .caps-label { display: block; margin-bottom: var(--space-1); }
-    .voted-section h2 { margin: 0 0 var(--space-5); }
+    .env-tile .ticket[data-status='open'] { background: var(--ga-paper); color: var(--ga-mint-ink); }
+    .env-tile .ticket[data-status='closed'] { background: var(--ga-accent); color: var(--ga-cream); }
 
     .voted-meta {
       font-size: var(--text-sm);
-      color: var(--ink-soft);
+      line-height: 1.3;
+      color: var(--ga-ink);
+      font-variant-numeric: tabular-nums;
     }
 
-    .empty-state p { margin: 0; }
+    .tile-actions {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-2);
+      margin-top: var(--space-2);
+    }
 
-    @media (max-width: 34rem) {
-      .header-row { flex-direction: column; align-items: stretch; }
-      .header-row .btn { justify-content: center; }
+    .tile-actions .btn { height: 2.25rem; padding-top: 0; padding-bottom: 0; }
+    .tile-actions .btn-ghost { color: var(--ga-ink); }
+    .tile-actions .btn-ghost:hover { background: rgba(43, 26, 28, 0.08); color: var(--ga-ink); }
+
+    .loading-text { margin: 0; }
+
+    .voted-section { margin-top: var(--space-8); }
+
+    .voted-section h2 {
+      font-size: clamp(1.625rem, 4vw, 2.25rem);
+      margin: 0 0 var(--space-5);
+      padding-bottom: var(--space-3);
+      border-bottom: 1px solid var(--ga-gold);
+    }
+
+    /* Empty: a sealed, blank envelope */
+    .empty-state {
+      position: relative;
+      padding-top: var(--space-8);
+    }
+
+    .empty-seal {
+      position: absolute;
+      top: var(--space-5);
+      left: 50%;
+      width: 34px;
+      height: 34px;
+      margin-left: -17px;
+      border-radius: 50%;
+      background: var(--ga-seal);
+      color: var(--ga-cream);
+      display: grid;
+      place-items: center;
+      box-shadow: var(--shadow-seal);
+    }
+
+    .empty-seal .ga-icon { width: 16px; height: 16px; }
+
+    .empty-state .deadpan { margin: 0 auto; font-size: var(--text-lg); color: var(--ga-ink-soft); }
+
+    @media (prefers-reduced-motion: reduce) {
+      .env-tile, .env-tile:hover { transition: none; transform: none; }
+    }
+
+    @media (max-width: 560px) {
+      .letterhead { flex-wrap: wrap; align-items: center; margin-bottom: var(--space-5); }
+      .shelf { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+      .env-tile { min-height: 14rem; padding-left: var(--space-2); padding-right: var(--space-2); }
+      .env-tile .ticket { padding-left: 0.9rem; padding-right: 0.9rem; letter-spacing: 0.12em; font-size: 0.625rem; }
+      .tile-actions { flex-wrap: nowrap; width: 100%; gap: var(--space-1); }
+      .tile-actions .btn { flex: 1 1 auto; height: 2.5rem; padding-left: 0.6rem; padding-right: 0.6rem; }
+      .voted-meta { font-size: var(--text-xs); }
+      .voted-section { margin-top: var(--space-7); }
     }
   `,
 })
@@ -243,6 +231,11 @@ export class DashboardPage implements OnInit {
 
   statusLabel(status: number): string {
     return StatusLabels[status] ?? '—';
+  }
+
+  /** Pastel rotation along the shelf. */
+  tone(index: number): string {
+    return Tones[index % Tones.length];
   }
 
   statusKey(status: number): string {

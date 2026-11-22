@@ -16,102 +16,162 @@ interface AdminUser {
   selector: 'app-admin',
   imports: [FormsModule],
   template: `
-    <h1>Administração</h1>
-    <h2 class="caps-label section-label">Usuários</h2>
-    @if (error()) {
-      <p class="error">{{ error() }}</p>
-    }
-    <div class="ma-table-scroll">
-      <table data-testid="users-table">
-      <thead>
-        <tr>
-          <th><span class="caps-label">E-mail</span></th><th><span class="caps-label">Nome</span></th><th><span class="caps-label">Status</span></th><th><span class="caps-label">Awards</span></th><th><span class="caps-label">Ações</span></th>
-        </tr>
-      </thead>
-      <tbody>
-        @for (user of users(); track user.id) {
-          <tr>
-            <td class="email">{{ user.email }}</td>
-            <td>{{ user.displayName }}</td>
-            <td>
-              @if (user.isBanned) { <span class="badge" data-status="banned">Banido</span> }
-              @if (user.isGlobalAdmin) { <span class="badge" data-status="admin">Admin</span> }
-              @if (!user.isBanned && !user.isGlobalAdmin) { <span class="badge" data-status="active">Ativo</span> }
-            </td>
-            <td class="awards">{{ user.awardCount }}</td>
-            <td class="actions">
-              @if (user.isBanned) {
-                <button class="btn btn-ghost" (click)="unban(user)">Desbanir</button>
-              } @else {
-                <button class="btn btn-danger" (click)="ban(user)">Banir</button>
-              }
-              <button class="btn btn-ghost" (click)="resetPassword(user)">Resetar senha</button>
-              @if (user.isGlobalAdmin) {
-                <button class="btn btn-ghost" (click)="setAdmin(user, false)">Remover admin</button>
-              } @else {
-                <button class="btn btn-ghost" (click)="setAdmin(user, true)">Promover a admin</button>
-              }
-            </td>
-          </tr>
-        }
-      </tbody>
-    </table>
-    </div>
+    <section class="admin">
+      <header class="letterhead">
+        <h1>Administração</h1>
+      </header>
+      <h2 class="register-title">Usuários</h2>
+
+      <div class="admin-toast" role="alert" [class.visible]="error()">{{ error() }}</div>
+
+      <div class="ma-table-scroll">
+        <table class="register" data-testid="users-table">
+          <thead>
+            <tr>
+              <th scope="col">E-mail</th>
+              <th scope="col">Nome</th>
+              <th scope="col">Status</th>
+              <th scope="col" class="num">Awards</th>
+              <th scope="col" class="num">Cadastro</th>
+              <th scope="col">Ações</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (user of users(); track user.id) {
+              <tr>
+                <td class="email">{{ user.email }}</td>
+                <td class="name">{{ user.displayName }}</td>
+                <td class="status">
+                  @if (user.isBanned) { <span class="ticket" data-status="banned">Banido</span> }
+                  @if (user.isGlobalAdmin) { <span class="ticket" data-status="admin">Admin</span> }
+                  @if (!user.isBanned && !user.isGlobalAdmin) { <span class="ticket" data-status="active">Ativo</span> }
+                </td>
+                <td class="num">{{ user.awardCount }}</td>
+                <td class="num date">{{ formatDate(user.createdAt) }}</td>
+                <td>
+                  <div class="actions">
+                    @if (user.isBanned) {
+                      <button class="btn btn-secondary btn-sm" (click)="unban(user)">Desbanir</button>
+                    } @else {
+                      <button class="btn btn-danger btn-sm" (click)="ban(user)">Banir</button>
+                    }
+                    <button class="btn btn-ghost btn-sm" (click)="resetPassword(user)">Resetar senha</button>
+                    @if (user.isGlobalAdmin) {
+                      <button class="btn btn-ghost btn-sm" (click)="setAdmin(user, false)">Remover admin</button>
+                    } @else {
+                      <button class="btn btn-ghost btn-sm" (click)="setAdmin(user, true)">Promover a admin</button>
+                    }
+                  </div>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </section>
   `,
   styles: `
-    /* Scroll container keeps a wide table from forcing the page itself to
-       scroll horizontally on small viewports. */
+    .admin { max-width: 62rem; margin: 0 auto; }
+
+    .letterhead {
+      padding-bottom: var(--space-4);
+      margin-bottom: var(--space-6);
+      border-bottom: 5px double var(--ga-accent);
+    }
+
+    .letterhead h1 { margin: 0; font-size: clamp(2.25rem, 5vw, 3.25rem); }
+
+    .register-title {
+      font-size: clamp(1.625rem, 4vw, 2.25rem);
+      margin: 0 0 var(--space-4);
+    }
+
+    /* The hotel register: a ruled ledger on cream stock.
+       The scroll container keeps a wide table from scrolling the page. */
     .ma-table-scroll {
       overflow-x: auto;
+      background: var(--ga-paper);
+      border: 1px solid var(--ga-line);
       border-radius: var(--radius-md);
-    }
-    .ma-table-scroll::-webkit-scrollbar { height: 8px; }
-    .ma-table-scroll::-webkit-scrollbar-track { background: var(--color-paper-deep); }
-    .ma-table-scroll::-webkit-scrollbar-thumb {
-      background: var(--color-navy-soft);
-      border-radius: 999px;
-    }
-    .ma-table-scroll {
-      scrollbar-width: thin;
-      scrollbar-color: var(--color-navy-soft) var(--color-paper-deep);
+      box-shadow: var(--shadow-paper);
     }
 
-    .section-label { font-family: var(--font-body); font-size: var(--text-xs); font-weight: 600;
-      letter-spacing: var(--tracking-caps); text-transform: uppercase; color: var(--ink-soft);
-      margin-bottom: var(--space-4); }
+    .register {
+      width: 100%;
+      min-width: 56rem;
+      border-collapse: collapse;
+    }
 
-    table { border-collapse: collapse; width: 100%; background: var(--color-paper-raised);
-      border: 1px solid var(--color-navy-line); border-radius: var(--radius-md);
-      overflow: hidden; box-shadow: var(--shadow-paper); }
+    th {
+      text-align: left;
+      padding: var(--space-4) var(--space-4) var(--space-3);
+      font-family: var(--font-body);
+      font-size: var(--text-xs);
+      font-weight: 600;
+      line-height: 1.2;
+      letter-spacing: var(--tracking-caps);
+      text-transform: uppercase;
+      color: var(--ga-accent);
+      border-bottom: 4px double var(--ga-accent);
+      white-space: nowrap;
+    }
 
-    th { text-align: left; padding: var(--space-2) var(--space-4);
-      border-bottom: 2px solid var(--color-navy); background: var(--color-paper-deep); }
+    td {
+      padding: var(--space-3) var(--space-4);
+      text-align: left;
+      vertical-align: middle;
+      border-bottom: 1px solid var(--ga-line);
+    }
 
-    td { padding: var(--space-3) var(--space-4); text-align: left;
-      border-bottom: 1px solid rgba(27, 36, 64, 0.12); vertical-align: middle; }
-    tbody tr:last-child td { border-bottom: none; }
+    tbody tr:last-child td { border-bottom: 0; }
     tbody tr { transition: background-color var(--dur-fast) var(--ease-settle); }
-    tbody tr:hover { background-color: rgba(27, 36, 64, 0.03); }
+    tbody tr:hover { background-color: var(--ga-paper-deep); }
 
-    .email { font-size: var(--text-sm); color: var(--ink-soft); }
-    .awards { font-variant-numeric: tabular-nums; }
+    .num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .email { font-size: var(--text-sm); color: var(--ga-ink-soft); white-space: nowrap; }
+    .name { font-family: var(--font-display); font-variation-settings: var(--wonk); font-weight: 600; font-size: var(--text-md); white-space: nowrap; }
+    .date { font-size: var(--text-sm); color: var(--ga-ink-soft); }
 
-    .badge { display: inline-flex; align-items: center; gap: var(--space-1);
-      font-size: var(--text-xs); font-weight: 600; letter-spacing: 0.06em;
-      text-transform: uppercase; padding: 0.15rem 0.55rem;
-      border-radius: var(--radius-sm); border: 1px solid currentColor; }
-    .badge::before { content: ''; width: 6px; height: 6px; border-radius: 50%;
-      background: currentColor; }
-    .badge[data-status='banned'] { color: var(--state-error); background: var(--state-error-bg); }
-    .badge[data-status='admin'] { color: var(--color-gold-ink); background: var(--color-paper); }
-    .badge[data-status='active'] { color: var(--state-success); background: var(--state-success-bg); }
+    .status { white-space: nowrap; }
+    .status .ticket { padding: 0.45rem 0.95rem 0.4rem; font-size: 0.625rem; letter-spacing: 0.16em; }
+    .status .ticket + .ticket { margin-left: var(--space-1); }
+    .ticket[data-status='banned'] { background: var(--ga-accent); color: var(--ga-cream); }
+    .ticket[data-status='admin'] { background: var(--ga-mustard); color: var(--ga-mustard-ink); }
+    .ticket[data-status='active'] { background: var(--ga-mint); color: var(--ga-mint-ink); }
 
-    .actions { display: flex; gap: var(--space-1); flex-wrap: wrap; }
-    .actions .btn { padding: 0.25rem 0.6rem; font-size: var(--text-xs); }
+    .actions { display: flex; gap: var(--space-1); flex-wrap: nowrap; }
+    .actions .btn { white-space: nowrap; }
 
-    .error { color: var(--state-error); background: var(--state-error-bg);
-      border: 1px solid var(--color-crimson); border-radius: var(--radius-md);
-      padding: var(--space-2) var(--space-4); }
+    /* Action errors float over the page instead of pushing the register down */
+    .admin-toast {
+      position: fixed;
+      top: var(--space-5);
+      right: var(--space-5);
+      z-index: 50;
+      max-width: min(24rem, calc(100vw - 2 * var(--space-4)));
+      padding: var(--space-3) var(--space-5);
+      background: var(--ga-accent);
+      color: var(--ga-cream);
+      font-size: var(--text-sm);
+      border-radius: var(--radius-xs);
+      box-shadow: var(--shadow-lifted);
+      opacity: 0;
+      transform: translateY(-6px);
+      pointer-events: none;
+      transition: opacity var(--dur-base) var(--ease-settle), transform var(--dur-base) var(--ease-settle);
+    }
+
+    .admin-toast.visible { opacity: 1; transform: none; }
+
+    @media (prefers-reduced-motion: reduce) {
+      .admin-toast { transition: none; transform: none; }
+    }
+
+    @media (max-width: 560px) {
+      .letterhead { margin-bottom: var(--space-5); }
+      .admin-toast { top: var(--space-3); right: var(--space-4); }
+      .actions .btn { min-height: 2.5rem; }
+    }
   `,
 })
 export class AdminPage implements OnInit {
@@ -129,6 +189,11 @@ export class AdminPage implements OnInit {
       next: (users) => this.users.set(users),
       error: (err) => this.error.set(err.error?.error ?? 'Erro ao carregar usuários.'),
     });
+  }
+
+  formatDate(iso: string): string {
+    const date = new Date(iso);
+    return isNaN(date.getTime()) ? '—' : date.toLocaleDateString('pt-BR');
   }
 
   ban(user: AdminUser): void {

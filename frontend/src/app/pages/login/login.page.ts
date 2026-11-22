@@ -2,29 +2,31 @@ import { Component, signal } from '@angular/core';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { AuthService } from '../../core/auth.service';
+import { DESK_STYLES } from './desk-styles';
 
 @Component({
   selector: 'app-login',
   imports: [FormsModule, RouterLink],
   template: `
     <section class="envelope-card" aria-labelledby="login-title">
-      <span class="caps-label" aria-hidden="true">Cerimônia privada</span>
+      <div class="desk-crest" aria-hidden="true">
+        <span class="ga-icon ga-star"></span><span class="ga-icon ga-star"></span><span class="ga-icon ga-star"></span>
+      </div>
       <h1 id="login-title">Entrar</h1>
-      <p class="error" data-testid="login-error" [class.visible]="error()">
-        {{ error() }}
-      </p>
+      <p class="deadpan desk-line">A recepção funciona 24 horas.</p>
       <form (ngSubmit)="submit()">
         <label>
-          <span class="caps-label">E-mail</span>
-          <input class="input" type="email" [(ngModel)]="email" name="email" required />
+          <span class="field-label">E-mail</span>
+          <input class="input" type="email" [(ngModel)]="email" name="email" autocomplete="email" required />
         </label>
         <label>
-          <span class="caps-label">Senha</span>
-          <input class="input" type="password" [(ngModel)]="password" name="password" required />
+          <span class="field-label">Senha</span>
+          <input class="input" type="password" [(ngModel)]="password" name="password" autocomplete="current-password" required />
         </label>
         <button class="btn btn-primary" type="submit" [disabled]="busy()">
           {{ busy() ? 'Entrando…' : 'Entrar' }}
         </button>
+        <p class="error" data-testid="login-error" aria-live="polite" [class.visible]="error()">{{ error() }}</p>
       </form>
       <p class="switch-line">
         Não tem conta?
@@ -32,6 +34,7 @@ import { AuthService } from '../../core/auth.service';
       </p>
     </section>
   `,
+  styles: DESK_STYLES,
 })
 export class LoginPage {
   email = signal('');
