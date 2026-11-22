@@ -1,5 +1,5 @@
 import { Component, ElementRef, Injector, OnInit, QueryList, ViewChildren, computed, inject, output, signal } from '@angular/core';
-import { ActivatedRoute } from '@angular/router';
+import { ActivatedRoute, RouterLink } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { ApiService, AwardDetail, Category, CategoryResult, Nominee, Voter } from '../../core/api.service';
 import { AuthService } from '../../core/auth.service';
@@ -8,171 +8,107 @@ import { confettiBurst } from '../../shared/confetti-burst';
 
 @Component({
   selector: 'app-manage-award',
-  imports: [FormsModule],
-  // Note: shared envelope/reveal primitives live in styles.css; this
-  // component keeps only owner-console-specific styles (now under the
-  // 4 kB anyComponentStyle budget).
+  imports: [FormsModule, RouterLink],
   templateUrl: './manage-award.page.html',
+  // Owner console in the Hotel system: hotel sign, key card, envelopes, guest register.
   styles: `
-    .ma-page { max-width: 46rem; margin: 0 auto; padding: var(--space-7) var(--space-5); }
-
-    /* ---------- Award header: the call sheet ---------- */
+    :host { display: block; }
+    .ma-page { max-width: 50rem; margin: 0 auto; padding: var(--space-6) var(--space-5) var(--space-8); }
     .ma-header { margin-bottom: var(--space-6); }
-    .ma-title {
-      font-family: var(--font-display);
-      font-size: var(--text-display);
-      color: var(--color-navy);
-      margin: 0 0 var(--space-1);
-      line-height: var(--leading-tight);
+    .ma-status { display: flex; flex-direction: column; align-items: center; gap: var(--space-3); margin-top: var(--space-5); text-align: center; }
+    .ma-note { margin: 0; color: var(--ga-ink-soft); font-size: var(--text-sm); }
+
+    /* Stage card: cream card framed by a gold rule */
+    .ma-stage { position: relative; text-align: center; padding: var(--space-6) var(--space-5); margin: 0 0 var(--space-5);
+      background: var(--ga-paper); border-radius: var(--radius-xs); box-shadow: var(--shadow-lifted); }
+    .ma-stage::before { content: ''; position: absolute; inset: 8px; border: 1.5px solid var(--ga-gold); border-radius: 2px; pointer-events: none; }
+    .ma-stage-btn { position: relative; font-size: var(--text-md); padding: 1rem 2rem 0.95rem; }
+    .ma-stage-hint { margin: var(--space-3) auto var(--space-2); color: var(--ga-accent); font-size: var(--text-lg); }
+
+    /* Key card: notched ticket with a perforated stub */
+    .ma-key { display: flex; align-items: center; flex-wrap: wrap; gap: var(--space-3) var(--space-4);
+      margin: 0 0 var(--space-6); padding: var(--space-4) var(--space-6); background: var(--ga-gold-tint);
+      -webkit-mask: radial-gradient(circle 10px at 0 50%, #0000 97%, #000) left / 51% 100% no-repeat,
+        radial-gradient(circle 10px at 100% 50%, #0000 97%, #000) right / 51% 100% no-repeat;
+      mask: radial-gradient(circle 10px at 0 50%, #0000 97%, #000) left / 51% 100% no-repeat,
+        radial-gradient(circle 10px at 100% 50%, #0000 97%, #000) right / 51% 100% no-repeat; }
+    .ma-key .caps-label { color: var(--ga-gold-ink); padding-right: var(--space-4); border-right: 1px dashed var(--ga-gold-deep); }
+    .ma-key-url { flex: 1; min-width: 0; font-size: var(--text-sm); font-variant-numeric: tabular-nums; letter-spacing: 0.02em; overflow-wrap: anywhere; }
+    .ma-copy { min-width: 7.5rem; }
+    .ma-copy .ga-icon { width: 12px; height: 12px; }
+
+    .ma-error { margin: 0 0 var(--space-5); padding: var(--space-3) var(--space-4); background: var(--ga-error-bg);
+      color: var(--ga-error); border-radius: var(--radius-sm); font-size: var(--text-sm); }
+
+    /* Category envelope: pastel flap strip with a red seal */
+    .ma-env { --e-bg: var(--ga-pink); --e-flap: var(--ga-pink-flap); position: relative; overflow: hidden;
+      background: var(--ga-paper); border: 1px solid var(--ga-line); border-radius: var(--radius-md); box-shadow: var(--shadow-paper);
+      padding: calc(48px + var(--space-4)) var(--space-5) var(--space-5); margin: 0 0 var(--space-5); }
+    .ma-env[data-tone='mint'] { --e-bg: var(--ga-mint); --e-flap: var(--ga-mint-flap); }
+    .ma-env[data-tone='mustard'] { --e-bg: var(--ga-mustard-env); --e-flap: var(--ga-mustard-flap); }
+    .ma-env[data-tone='blue'] { --e-bg: var(--ga-blue); --e-flap: var(--ga-blue-flap); }
+    .ma-flap { position: absolute; inset: 0 0 auto; height: 20px; background: var(--e-bg); }
+    .ma-flap::before { content: ''; position: absolute; inset: 0 0 auto; height: 34px; background: var(--e-flap); clip-path: polygon(0 0, 100% 0, 50% 100%); }
+    .ma-seal { position: absolute; left: 50%; top: 34px; width: 26px; height: 26px; margin: -13px 0 0 -13px; border-radius: 50%;
+      background: var(--ga-seal); color: var(--ga-cream); display: grid; place-items: center; box-shadow: var(--shadow-seal); }
+    .ma-seal .ga-icon { width: 12px; height: 12px; }
+    .envelope-opened .ma-seal { background: var(--ga-mustard); color: var(--ga-ink); }
+    .seal-crack { z-index: 1; }
+    .ma-env-head { display: flex; align-items: center; flex-wrap: wrap; gap: var(--space-2) var(--space-3);
+      padding-bottom: var(--space-3); margin-bottom: var(--space-2); border-bottom: 1px solid var(--ga-gold); }
+    .ma-env-head h2 { flex: 1; min-width: 12rem; margin: 0; font-size: var(--text-xl); }
+    .ma-state { color: var(--ga-ink-soft); }
+    .ma-actions { display: flex; flex-wrap: wrap; gap: var(--space-1); }
+    .ma-upload:has(:focus-visible) { box-shadow: var(--focus-ring); }
+
+    /* Roster and result rows */
+    .ma-roster, .ma-results { display: flex; flex-direction: column; }
+    .ma-row { display: flex; align-items: center; gap: var(--space-4); padding: var(--space-3) var(--space-2); border-bottom: 1px solid var(--ga-line); }
+    .ma-row:last-child { border-bottom: 0; }
+    .ma-row.winner-gold { border: 1px solid var(--ga-gold); border-radius: var(--radius-sm); padding: var(--space-3) var(--space-4); margin: var(--space-1) 0; }
+    .portrait.ma-portrait { width: 44px; height: 56px; font-size: 1.25rem; box-shadow: 0 0 0 2px var(--ga-paper), 0 0 0 3px var(--ga-accent); }
+    .ma-row-body { flex: 1; min-width: 0; }
+    .ma-row-name { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-2); font-family: var(--font-display);
+      font-variation-settings: var(--wonk); font-weight: 600; font-size: var(--text-lg); line-height: 1.2; overflow-wrap: anywhere; }
+    .ma-row-name .winner-tag { font-family: var(--font-body); font-variation-settings: normal; }
+    .ma-row-desc { font-size: var(--text-sm); color: var(--ga-ink-soft); }
+    .ma-count { font-variant-numeric: tabular-nums; font-size: var(--text-sm); color: var(--ga-ink-soft); white-space: nowrap; }
+    .winner-gold .ma-count { color: var(--ga-gold-ink); font-weight: 600; }
+    .ma-bar { height: 4px; margin-top: 6px; background: var(--ga-paper-deep); border-radius: 2px; overflow: hidden; }
+    .ma-bar i { display: block; height: 100%; background: var(--ga-accent); }
+    .winner-gold .ma-bar i { background: var(--ga-gold); }
+    .ma-tie { color: var(--ga-gold-ink); margin: var(--space-2) 0 var(--space-1); }
+    .ma-novotes { font-family: var(--font-display); font-style: italic; font-size: var(--text-lg); margin: var(--space-2) 0; }
+
+    /* Inline forms */
+    .ma-form, .ma-foot { display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--space-3);
+      margin-top: var(--space-4); padding-top: var(--space-4); border-top: 1px dashed var(--ga-line-strong); }
+    .ma-foot { align-items: center; justify-content: space-between; }
+    .ma-field { flex: 1 1 12rem; min-width: 0; }
+    .ma-env.ma-blank { display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--space-3); padding: var(--space-5);
+      background: transparent; box-shadow: none; border: 1.5px dashed var(--ga-line-strong); }
+
+    /* Guest register */
+    .ma-register { margin-top: var(--space-7); text-align: center; }
+    .ma-ledger { list-style: none; margin: 0; padding: var(--space-2) var(--space-5); text-align: left; background: var(--ga-paper);
+      border: 1px solid var(--ga-line); border-top: 3px double var(--ga-gold); border-radius: var(--radius-xs); box-shadow: var(--shadow-paper); }
+    .ma-ledger li { display: flex; align-items: baseline; gap: var(--space-3); padding: var(--space-3) 0; border-bottom: 1px solid var(--ga-line); }
+    .ma-ledger li:last-child { border-bottom: 0; }
+    .ma-ledger-no { font-variant-numeric: tabular-nums; font-size: var(--text-xs); letter-spacing: 0.1em; color: var(--ga-gold-ink); }
+    .ma-ledger-name { font-family: var(--font-display); font-style: italic; font-variation-settings: var(--wonk-italic); font-size: var(--text-lg); min-width: 0; overflow-wrap: anywhere; }
+    .ma-ledger-dots { flex: 1; min-width: var(--space-4); border-bottom: 1px dotted var(--ga-line-strong); }
+
+    @media (max-width: 560px) {
+      .ma-page { padding: var(--space-5) var(--space-4) var(--space-7); }
+      .ma-env { padding-left: var(--space-4); padding-right: var(--space-4); }
+      .btn-sm { min-height: 40px; }
+      .ma-row { flex-wrap: wrap; }
+      .ma-row > .ma-actions { width: 100%; gap: 0; margin-left: calc(-1 * var(--space-3)); }
+      .ma-key { padding: var(--space-4) var(--space-5); }
+      .ma-key .caps-label, .ma-key-url { flex-basis: 100%; padding: 0; border: 0; }
+      .ma-form .btn, .ma-blank .btn, .ma-stage-btn { box-sizing: border-box; width: 100%; }
+      .ma-ledger { padding: var(--space-1) var(--space-4); }
     }
-    .ma-description { color: var(--ink-soft); margin: 0 0 var(--space-4); }
-    .ma-status-row { display: flex; align-items: center; gap: var(--space-4); flex-wrap: wrap; }
-
-    .ma-backstage {
-      display: flex; align-items: center; gap: var(--space-4);
-      flex-wrap: wrap; margin-top: var(--space-5);
-    }
-
-    /* ---------- Share-link copy box ---------- */
-    .ma-share {
-      display: flex; align-items: center; gap: var(--space-3);
-      flex-wrap: wrap;
-      background: var(--color-paper-raised);
-      border: 1px solid var(--color-gold);
-      border-radius: var(--radius-md);
-      box-shadow: var(--shadow-paper);
-      padding: var(--space-3) var(--space-4);
-      margin: var(--space-4) 0 var(--space-5);
-    }
-    .ma-share-url {
-      flex: 1; min-width: 12rem;
-      font-size: var(--text-sm); color: var(--ink-soft);
-      word-break: break-all;
-    }
-    .ma-copied { color: var(--color-gold-ink); font-weight: 600; font-size: var(--text-sm); }
-
-    .ma-error {
-      background: var(--state-error-bg);
-      color: var(--state-error);
-      border-radius: var(--radius-md);
-      padding: var(--space-3) var(--space-4);
-      margin: 0 0 var(--space-5);
-      font-size: var(--text-sm);
-    }
-
-    /* ---------- Category cards as sealed envelopes ---------- */
-    .ma-envelope {
-      position: relative;
-      background: var(--color-paper-raised);
-      border: 1px solid var(--color-paper-line);
-      border-radius: var(--radius-lg);
-      box-shadow: var(--shadow-paper);
-      padding: var(--space-5);
-      margin-bottom: var(--space-5);
-      overflow: hidden;
-    }
-
-    /* navy liner pattern lives in styles.css (.envelope-liner);
-       this card opens when its category is revealed */
-
-    /* wax seal has cracked — torn crimson edge lives in styles.css (.seal-crack) */
-
-    .ma-envelope-head {
-      display: flex; align-items: center; gap: var(--space-3);
-      padding-bottom: var(--space-3);
-      border-bottom: 1px dashed var(--color-paper-line-strong);
-      margin-bottom: var(--space-4);
-    }
-    .ma-envelope-head h2 {
-      flex: 1; margin: 0;
-      font-family: var(--font-display);
-      font-size: var(--text-xl);
-      color: var(--color-navy);
-    }
-    .ma-envelope-actions { display: flex; gap: var(--space-2); }
-
-    /* ---------- Nominee roster ---------- */
-    .ma-roster { display: flex; flex-direction: column; gap: var(--space-2); position: relative; }
-    .ma-nominee-row {
-      display: flex; align-items: center; gap: var(--space-3);
-      padding: var(--space-2) var(--space-3);
-      border: 1px solid var(--color-paper-line-faint);
-      border-radius: var(--radius-md);
-      background: var(--color-paper);
-    }
-    .ma-nominee-row img {
-      width: 44px; height: 44px;
-      object-fit: cover;
-      border-radius: var(--radius-sm);
-      border: 1px solid var(--color-paper-line);
-    }
-    .ma-nominee-body { flex: 1; min-width: 5rem; }
-    .ma-nominee-name { color: var(--ink); font-size: var(--text-md); }
-    .ma-nominee-desc { color: var(--ink-soft); font-size: var(--text-xs); }
-    .ma-nominee-actions { display: flex; gap: var(--space-2); flex-wrap: wrap; }
-
-    .ma-btn-sm { padding: 0.45rem 0.9rem; font-size: var(--text-xs); }
-
-    .ma-roster-empty {
-      color: var(--ink-faint);
-      font-style: italic;
-      margin: 0;
-      font-size: var(--text-sm);
-    }
-
-    /* ---------- Add forms ---------- */
-    .ma-new-form {
-      display: flex;
-      flex-direction: column;
-      align-items: stretch;
-      gap: var(--space-2);
-      margin-top: var(--space-4);
-    }
-    .ma-new-form .input, .ma-new-form .textarea { width: 100%; }
-
-    /* ---------- Reveal: the wax-seal action ----------
-       Orchestration (unfold, row rise, gold rise) lives in styles.css
-       (.reveal-unfold / .reveal-row / .reveal-gold). ---------- */
-    .ma-seal-btn { position: relative; }
-
-    .ma-seal-btn::before {
-      content: '';
-      width: 0.9rem; height: 0.9rem;
-      border-radius: 50%;
-      background: radial-gradient(circle at 38% 32%, var(--color-crimson-lift), var(--color-paper) 55%, var(--color-seal-porcelain));
-      box-shadow: inset 0 -1px 2px rgba(0, 0, 0, 0.2);
-    }
-
-    /* ---------- Revealed winner display (Phase 4 grammar) ---------- */
-    .ma-reveal-block { position: relative; }
-
-    .ma-revealed-tag {
-      font-size: var(--text-xs);
-      font-weight: 600;
-      text-transform: uppercase;
-      letter-spacing: var(--tracking-caps);
-      color: var(--color-gold-ink);
-    }
-
-    .ma-winner {
-      position: relative; /* keeps the chip above the absolute .envelope-liner--interior */
-      display: flex; align-items: center; gap: var(--space-3);
-      margin-top: var(--space-3);
-      padding: var(--space-3) var(--space-4);
-      border: 1px solid var(--color-gold);
-      border-radius: var(--radius-md);
-      background: var(--color-paper);
-    }
-    .ma-winner-name {
-      font-family: var(--font-display);
-      font-size: var(--text-lg);
-      color: var(--color-gold-ink);
-    }
-
-    /* ---------- Voters panel ---------- */
-    .ma-voters-note { color: var(--ink-soft); font-style: italic; margin: 0; }
-    .ma-voter-count { color: var(--ink-soft); font-size: var(--text-xs); }
-
   `,
 })
 export class ManageAwardPage implements OnInit {
@@ -264,13 +200,34 @@ export class ManageAwardPage implements OnInit {
     });
   }
 
-  winnerNames(categoryId: string): string {
-    const result = this.results().get(categoryId);
-    if (!result) return '';
-    return result.nominees
-      .filter((n) => result.winnerIds.includes(n.id))
-      .map((n) => n.name)
-      .join(', ');
+  readonly facts = computed(() => {
+    const a = this.award();
+    if (!a) return '';
+    const c = a.categories.length;
+    const n = a.categories.reduce((sum, cat) => sum + cat.nominees.length, 0);
+    return `${c} ${c === 1 ? 'categoria' : 'categorias'} · ${n} ${n === 1 ? 'indicado' : 'indicados'}`;
+  });
+
+  private static readonly TONES = ['pink', 'mint', 'mustard', 'blue'];
+
+  /** Pastel tone by index; `bg` maps mustard onto its envelope fill token. */
+  tone(index: number, bg = false): string {
+    const t = ManageAwardPage.TONES[index % 4];
+    return bg && t === 'mustard' ? 'mustard-env' : t;
+  }
+
+  initial(name: string): string {
+    return (name.match(/[\p{L}\p{N}]/u)?.[0] ?? '').toUpperCase();
+  }
+
+  totalVotes(result: CategoryResult): number {
+    return result.nominees.reduce((sum, n) => sum + n.voteCount, 0);
+  }
+
+  /** Bar width relative to the leader, so the winner always fills the row. */
+  share(result: CategoryResult, votes: number): number {
+    const max = Math.max(0, ...result.nominees.map((n) => n.voteCount));
+    return max ? Math.round((votes / max) * 100) : 0;
   }
 
   async copyLink(): Promise<void> {
