@@ -5,6 +5,8 @@ import { ApiService, AwardDetail, Category, CategoryResult, Nominee, Voter } fro
 import { AuthService } from '../../core/auth.service';
 import { ConfirmDialog } from '../../shared/confirm-dialog';
 import { confettiBurst } from '../../shared/confetti-burst';
+import { envelopeTone, nomineeInitial, portraitVars } from '../../shared/nominee-look';
+import { apiErrorMessage } from '../../shared/api-error';
 
 @Component({
   selector: 'app-manage-award',
@@ -15,6 +17,9 @@ import { confettiBurst } from '../../shared/confetti-burst';
     :host { display: block; }
     .ma-page { max-width: 50rem; margin: 0 auto; padding: var(--space-6) var(--space-5) var(--space-8); }
     .ma-header { margin-bottom: var(--space-6); }
+    .ma-page--narrow { max-width: 36rem; display: grid; justify-items: center; gap: 28px; }
+    .ma-page--narrow .title-card { width: 100%; box-sizing: border-box; }
+    .ma-unavailable h1 { font-size: clamp(1.75rem, 5vw, 2.25rem); }
     .ma-status { display: flex; flex-direction: column; align-items: center; gap: var(--space-3); margin-top: var(--space-5); text-align: center; }
     .ma-note { margin: 0; color: var(--ga-ink-soft); font-size: var(--text-sm); }
 
@@ -58,7 +63,8 @@ import { confettiBurst } from '../../shared/confetti-burst';
       padding-bottom: var(--space-3); margin-bottom: var(--space-2); border-bottom: 1px solid var(--ga-gold); }
     .ma-env-head h2 { flex: 1; min-width: 12rem; margin: 0; font-size: var(--text-xl); }
     .ma-state { color: var(--ga-ink-soft); }
-    .ma-actions { display: flex; flex-wrap: wrap; gap: var(--space-1); }
+    .ma-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1); }
+    .ma-actions .btn { white-space: nowrap; }
     .ma-upload:has(:focus-visible) { box-shadow: var(--focus-ring); }
 
     /* Roster and result rows */
@@ -101,9 +107,10 @@ import { confettiBurst } from '../../shared/confetti-burst';
     @media (max-width: 560px) {
       .ma-page { padding: var(--space-5) var(--space-4) var(--space-7); }
       .ma-env { padding-left: var(--space-4); padding-right: var(--space-4); }
-      .btn-sm { min-height: 40px; }
+      .ma-env-head h2 { flex-basis: 100%; min-width: 0; }
       .ma-row { flex-wrap: wrap; }
-      .ma-row > .ma-actions { width: 100%; gap: 0; margin-left: calc(-1 * var(--space-3)); }
+      .ma-actions { flex-basis: 100%; gap: 8px; }
+      .ma-row { row-gap: var(--space-2); }
       .ma-key { padding: var(--space-4) var(--space-5); }
       .ma-key .caps-label, .ma-key-url { flex-basis: 100%; padding: 0; border: 0; }
       .ma-form .btn, .ma-blank .btn, .ma-stage-btn { box-sizing: border-box; width: 100%; }
@@ -208,17 +215,9 @@ export class ManageAwardPage implements OnInit {
     return `${c} ${c === 1 ? 'categoria' : 'categorias'} · ${n} ${n === 1 ? 'indicado' : 'indicados'}`;
   });
 
-  private static readonly TONES = ['pink', 'mint', 'mustard', 'blue'];
-
-  /** Pastel tone by index; `bg` maps mustard onto its envelope fill token. */
-  tone(index: number, bg = false): string {
-    const t = ManageAwardPage.TONES[index % 4];
-    return bg && t === 'mustard' ? 'mustard-env' : t;
-  }
-
-  initial(name: string): string {
-    return (name.match(/[\p{L}\p{N}]/u)?.[0] ?? '').toUpperCase();
-  }
+  readonly envelopeTone = envelopeTone;
+  readonly nomineeInitial = nomineeInitial;
+  readonly portraitVars = portraitVars;
 
   totalVotes(result: CategoryResult): number {
     return result.nominees.reduce((sum, n) => sum + n.voteCount, 0);
@@ -248,7 +247,7 @@ export class ManageAwardPage implements OnInit {
           this.refresh();
           this.statusChanged.emit();
         },
-        error: (err) => this.error.set(err.error?.error ?? 'Erro ao abrir a votação.'),
+        error: (err) => this.error.set(apiErrorMessage(err, 'Erro ao abrir a votação.')),
       }));
   }
 
@@ -260,7 +259,7 @@ export class ManageAwardPage implements OnInit {
     this.withAward((a) =>
       this.api.closeAward(a.id).subscribe({
         next: () => this.refresh(),
-        error: (err) => this.error.set(err.error?.error ?? 'Erro ao fechar a votação.'),
+        error: (err) => this.error.set(apiErrorMessage(err, 'Erro ao fechar a votação.')),
       }));
   }
 
@@ -273,7 +272,7 @@ export class ManageAwardPage implements OnInit {
           this.newCategoryName = '';
           this.refresh();
         },
-        error: (err) => this.error.set(err.error?.error ?? 'Erro ao adicionar categoria.'),
+        error: (err) => this.error.set(apiErrorMessage(err, 'Erro ao adicionar categoria.')),
       }));
   }
 
@@ -302,7 +301,7 @@ export class ManageAwardPage implements OnInit {
         this.newNomineeDescriptions[category.id] = '';
         this.refresh();
       },
-      error: (err) => this.error.set(err.error?.error ?? 'Erro ao adicionar indicado.'),
+      error: (err) => this.error.set(apiErrorMessage(err, 'Erro ao adicionar indicado.')),
     });
   }
 
@@ -328,7 +327,7 @@ export class ManageAwardPage implements OnInit {
     if (!file) return;
     this.api.uploadNomineeImage(nominee.id, file).subscribe({
       next: () => this.refresh(),
-      error: (err) => this.error.set(err.error?.error ?? 'Erro no upload (jpg/png/webp, máx 2 MB).'),
+      error: (err) => this.error.set(apiErrorMessage(err, 'Erro no upload (jpg/png/webp, máx 2 MB).')),
     });
     input.value = '';
   }
@@ -347,7 +346,7 @@ export class ManageAwardPage implements OnInit {
         if (card) confettiBurst(card.nativeElement);
         this.refresh();
       },
-      error: (err) => this.error.set(err.error?.error ?? 'Erro ao revelar.'),
+      error: (err) => this.error.set(apiErrorMessage(err, 'Erro ao revelar.')),
     });
   }
 

@@ -4,10 +4,14 @@
     <span class="caps-label">Carregando…</span>
   </div>
 } @else if (notFound()) {
-  <div class="ma-page">
-    <div class="empty-state">
-      <p>Este award não está disponível</p>
-    </div>
+  <div class="ma-page ma-page--narrow">
+    <header class="title-card title-card--compact ma-unavailable">
+      <div class="crest" aria-hidden="true">
+        <span class="ga-icon ga-star"></span><span class="ga-icon ga-star"></span><span class="ga-icon ga-star"></span>
+      </div>
+      <h1>Este award não está disponível</h1>
+    </header>
+    <a class="btn btn-secondary" routerLink="/">Meus Awards</a>
   </div>
 } @else if (award(); as a) {
   <div class="ma-page">
@@ -67,7 +71,7 @@
     @for (category of a.categories; track category.id; let ci = $index) {
       <article #categoryCard class="ma-env" data-testid="category-card"
         [attr.data-category-id]="category.id"
-        [attr.data-tone]="tone(ci)"
+        [attr.data-tone]="envelopeTone(ci)"
         [class.envelope-opened]="!!category.revealedAt">
         <div class="ma-flap" aria-hidden="true"><span class="ma-seal"><span class="ga-icon ga-star"></span></span></div>
         @if (category.revealedAt) {
@@ -98,10 +102,8 @@
               @let won = totalVotes(r) > 0 && r.winnerIds.includes(n.id);
               <div class="ma-row reveal-row" [class.winner-gold]="won" [class.reveal-gold]="won"
                 [style.--row-index]="ri">
-                <span class="portrait ma-portrait" aria-hidden="true"
-                  [style.--p-bg]="'var(--ga-' + tone(ri, true) + ')'"
-                  [style.--p-ink]="'var(--ga-' + tone(ri) + '-ink)'">
-                  @if (n.imageUrl) { <img [src]="n.imageUrl" alt="" /> } @else { {{ initial(n.name) }} }
+                <span class="portrait ma-portrait" aria-hidden="true" [style]="portraitVars(ri)">
+                  @if (n.imageUrl) { <img [src]="n.imageUrl" alt="" /> } @else { {{ nomineeInitial(n.name) }} }
                 </span>
                 <div class="ma-row-body">
                   <div class="ma-row-name">
@@ -118,10 +120,8 @@
           <div class="ma-roster">
             @for (nominee of category.nominees; track nominee.id; let rowIndex = $index) {
               <div class="ma-row">
-                <span class="portrait ma-portrait" aria-hidden="true"
-                  [style.--p-bg]="'var(--ga-' + tone(rowIndex, true) + ')'"
-                  [style.--p-ink]="'var(--ga-' + tone(rowIndex) + '-ink)'">
-                  @if (nominee.imageUrl) { <img [src]="nominee.imageUrl" [alt]="nominee.name" /> } @else { {{ initial(nominee.name) }} }
+                <span class="portrait ma-portrait" aria-hidden="true" [style]="portraitVars(rowIndex)">
+                  @if (nominee.imageUrl) { <img [src]="nominee.imageUrl" [alt]="nominee.name" /> } @else { {{ nomineeInitial(nominee.name) }} }
                 </span>
                 <div class="ma-row-body">
                   <div class="ma-row-name">{{ nominee.name }}</div>
