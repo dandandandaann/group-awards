@@ -1,0 +1,54 @@
+# Group Awards - PRODUCTION compose, deployed by Dokploy on debmini.
+#
+# Differences from the dev docker-compose.yml:
+#   - JWT_KEY is mandatory (no fallback). Set it in the Dokploy Environment tab.
+#   - web publishes on 127.0.0.1 only (44000-44020 band) and also joins the
+#     external `dokploy-network` under the alias `group-awards-frontend`, the
+#     Cloudflare Tunnel origin (http://group-awards-frontend:80).
+#   - api has the unique alias `group-awards-api` on the default network, and
+#     web's nginx is pointed at it, so the generic name `api` is never resolved
+#     while web is attached to the shared dokploy-network.
+
+name: group-awards-prod
+
+services:
+  api:
+    build: ./backend
+    volumes:
+      - groupawards-data:/data
+    environment:
+      ConnectionStrings__DefaultConnection: Data Source=/data/groupawards.db
+      Uploads__Directory: /data/uploads
+      Jwt__Key: ${JWT_KEY:?JWT_KEY must be set}
+    expose:
+      - "8080"
+    networks:
+      default:
+        aliases:
+          - group-awards-api
+    restart: unless-stopped
+
+  web:
+    build: ./frontend
+    # Reuse the shared nginx.conf, retargeting the upstream at the unique alias.
+    command:
+      - sh
+      - -c
+      - sed -i 's#http://api:8080#http://group-awards-api:8080#g' /etc/nginx/conf.d/default.conf && exec nginx -g 'daemon off;'
+    ports:
+      - "127.0.0.1:${WEB_PORT:-44001}:80"
+    depends_on:
+      - api
+    networks:
+      default:
+      dokploy-network:
+        aliases:
+          - group-awards-frontend
+    restart: unless-stopped
+
+networks:
+  dokploy-network:
+    external: true
+
+volumes:
+  groupawards-data:
