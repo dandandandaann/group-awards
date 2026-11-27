@@ -8,12 +8,18 @@
 #   - api has the unique alias `group-awards-api` on the default network, and
 #     web's nginx is pointed at it, so the generic name `api` is never resolved
 #     while web is attached to the shared dokploy-network.
+#   - Fixed container names (group-awards-api, group-awards-web). Dokploy runs
+#     `docker compose -p <appName>`, which overrides `name:` below, so without
+#     these the containers get Dokploy's generated prefix. The project name, and
+#     so the data volume, stays the same. Dokploy finds compose containers by
+#     their project/service labels, which container_name does not change.
 
 name: group-awards-prod
 
 services:
   api:
     build: ./backend
+    container_name: group-awards-api
     volumes:
       - groupawards-data:/data
     environment:
@@ -30,6 +36,7 @@ services:
 
   web:
     build: ./frontend
+    container_name: group-awards-web
     # Reuse the shared nginx.conf, retargeting the upstream at the unique alias.
     command:
       - sh
