@@ -43,12 +43,12 @@
     <!-- ---------- Stage: the TV reveal ---------- -->
     @if (a.status === 2 && isOwner()) {
       <section class="ma-stage" aria-label="Abrir o palco">
+        <p class="deadpan ma-stage-hint">Revele na TV, um envelope por vez.</p>
         <a class="btn btn-primary ma-stage-btn" [routerLink]="['/awards', a.slug, 'palco']">
           <span class="ga-icon ga-star" aria-hidden="true"></span>Abrir o palco
         </a>
-        <p class="deadpan ma-stage-hint">Revele na TV, um envelope por vez.</p>
         @if (hasUnrevealed()) {
-          <p class="ma-note">Revele as categorias abaixo para mostrar os vencedores.</p>
+          <p class="ma-note ma-stage-note">Revele as categorias abaixo para mostrar os vencedores.</p>
         }
       </section>
     }

@@ -29,7 +29,8 @@ import { apiErrorMessage } from '../../shared/api-error';
       background: var(--ga-paper); border-radius: var(--radius-xs); box-shadow: var(--shadow-lifted); }
     .ma-stage::before { content: ''; position: absolute; inset: 8px; border: 1.5px solid var(--ga-gold); border-radius: 2px; pointer-events: none; }
     .ma-stage-btn { position: relative; font-size: var(--text-md); padding: 1rem 2rem 0.95rem; }
-    .ma-stage-hint { margin: var(--space-3) auto var(--space-2); color: var(--ga-accent); font-size: var(--text-lg); }
+    .ma-stage-hint { position: relative; margin: 0 auto var(--space-4); color: var(--ga-accent); font-size: var(--text-lg); }
+    .ma-stage-note { position: relative; margin: var(--space-4) auto 0; }
 
     /* Key card: notched ticket with a perforated stub */
     .ma-key { display: flex; align-items: center; flex-wrap: wrap; gap: var(--space-3) var(--space-4);
