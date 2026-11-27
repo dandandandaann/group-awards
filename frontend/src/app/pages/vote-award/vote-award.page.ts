@@ -57,8 +57,6 @@ import { apiErrorMessage } from '../../shared/api-error';
     .va-ballot { max-width: 1000px; margin: 60px auto 0; padding: 0 28px; text-align: center; scroll-margin-top: 24px; overflow-x: clip; }
     .va-ballot-title { margin: 0; font-size: clamp(1.875rem, 4vw, 2.625rem); font-weight: 600; line-height: 1.08; }
     .va-ballot-hint { margin: 10px auto 0; color: var(--ga-ink-soft); max-width: none; }
-    .va-voted-tag { display: inline-flex; align-items: center; gap: 5px; margin-left: 10px; font-size: .6875rem; font-weight: 500; letter-spacing: .16em; text-transform: uppercase; color: var(--ga-mint-ink); white-space: nowrap; }
-    .va-voted-tag .ga-icon { width: 12px; height: 12px; }
 
     .va-nominees { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 18px; margin-top: 30px; }
     .va-nominee {
@@ -127,7 +125,6 @@ import { apiErrorMessage } from '../../shared/api-error';
       .va-portrait-wrap { margin-bottom: 12px; }
       .va-nominee-name { font-size: 1rem; }
       .va-nominee-desc { font-size: .8125rem; }
-      .va-voted-tag { display: flex; justify-content: center; margin: 6px 0 0; }
       .va-result-row { padding: 10px 12px; }
     }
   `,
