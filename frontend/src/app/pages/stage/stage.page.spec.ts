@@ -18,11 +18,11 @@ const award = (over: Partial<AwardDetail> = {}): AwardDetail => ({
   status: 2,
   categories: [
     {
-      id: 'c2', name: 'Melhor Desculpa', displayOrder: 1, revealedAt: null,
+      id: 'c2', name: 'Melhor Desculpa', description: null, displayOrder: 1, revealedAt: null,
       nominees: [{ id: 'n3', name: 'Gato doente', description: null, imageUrl: null, displayOrder: 0 }],
     },
     {
-      id: 'c1', name: 'Rainha do Café', displayOrder: 0, revealedAt: null,
+      id: 'c1', name: 'Rainha do Café', description: null, displayOrder: 0, revealedAt: null,
       nominees: [
         { id: 'n1', name: 'Carla', description: null, imageUrl: null, displayOrder: 0 },
         { id: 'n2', name: 'Diego', description: null, imageUrl: null, displayOrder: 1 },

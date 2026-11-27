@@ -120,6 +120,9 @@
         [class.envelope-opened]="a.status === 2 && results().has(category.id)">
         <div class="orn" aria-hidden="true"><span class="ga-icon ga-star"></span></div>
         <h2 class="va-ballot-title" [id]="'ballot-title-' + category.id">{{ category.name }}</h2>
+        @if (category.description) {
+          <p class="va-ballot-desc">{{ category.description }}</p>
+        }
 
         @if (a.status === 1) {
           <p class="va-ballot-hint">Escolha um indicado.</p>

@@ -62,6 +62,9 @@ namespace GroupAwards.Api.Migrations
                     b.Property<Guid>("AwardId")
                         .HasColumnType("TEXT");
 
+                    b.Property<string>("Description")
+                        .HasColumnType("TEXT");
+
                     b.Property<int>("DisplayOrder")
                         .HasColumnType("INTEGER");
 

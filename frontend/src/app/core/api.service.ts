@@ -26,6 +26,7 @@ export interface VotedAward {
 export interface Category {
   id: string;
   name: string;
+  description: string | null;
   displayOrder: number;
   revealedAt: string | null;
   nominees: Nominee[];
@@ -116,8 +117,8 @@ export class ApiService {
     return this.http.post<Category>(`/api/awards/${awardId}/categories`, { name });
   }
 
-  updateCategory(id: string, name: string, displayOrder?: number): Observable<Category> {
-    return this.http.put<Category>(`/api/categories/${id}`, { name, displayOrder });
+  updateCategory(id: string, name: string, description?: string, displayOrder?: number): Observable<Category> {
+    return this.http.put<Category>(`/api/categories/${id}`, { name, description, displayOrder });
   }
 
   deleteCategory(id: string): Observable<void> {

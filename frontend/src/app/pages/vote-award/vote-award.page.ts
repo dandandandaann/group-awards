@@ -56,6 +56,7 @@ import { apiErrorMessage } from '../../shared/api-error';
 
     .va-ballot { max-width: 1000px; margin: 60px auto 0; padding: 0 28px; text-align: center; scroll-margin-top: 24px; overflow-x: clip; }
     .va-ballot-title { margin: 0; font-size: clamp(1.875rem, 4vw, 2.625rem); font-weight: 600; line-height: 1.08; }
+    .va-ballot-desc { margin: 10px auto 0; max-width: 56ch; font-family: var(--font-display); font-style: italic; font-size: 1.0625rem; line-height: 1.45; color: var(--ga-ink); white-space: pre-line; text-wrap: pretty; }
     .va-ballot-hint { margin: 10px auto 0; color: var(--ga-ink-soft); max-width: none; }
 
     .va-nominees { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 18px; margin-top: 30px; }

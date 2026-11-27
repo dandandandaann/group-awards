@@ -14,15 +14,10 @@ import {
 } from '@angular/core';
 
 /**
- * Modal confirm dialog styled as a hotel notice card with a red wax seal.
- * Usage: `const confirmed = await ConfirmDialog.open(injector, 'Mensagem?')`
- * Returns a Promise<boolean>. ESC and backdrop click resolve false.
- * The dialog fully destroys itself on every exit path.
+ * Shared look for the hotel-notice modals (ConfirmDialog, CategoryDialog):
+ * dimmed backdrop, cream card with double red rules, red wax seal on top.
  */
-@Component({
-  selector: 'app-confirm-dialog',
-  changeDetection: ChangeDetectionStrategy.OnPush,
-  styles: `
+export const NOTICE_DIALOG_STYLES = `
     .backdrop {
       position: fixed;
       inset: 0;
@@ -128,7 +123,18 @@ import {
       .actions { flex-direction: column-reverse; }
       .actions .btn { width: 100%; }
     }
-  `,
+`;
+
+/**
+ * Modal confirm dialog styled as a hotel notice card with a red wax seal.
+ * Usage: `const confirmed = await ConfirmDialog.open(injector, 'Mensagem?')`
+ * Returns a Promise<boolean>. ESC and backdrop click resolve false.
+ * The dialog fully destroys itself on every exit path.
+ */
+@Component({
+  selector: 'app-confirm-dialog',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  styles: NOTICE_DIALOG_STYLES,
   template: `
     <div class="backdrop" (click)="onBackdropClick($event)">
       <div

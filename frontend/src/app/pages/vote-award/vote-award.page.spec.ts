@@ -19,6 +19,7 @@ const award: AwardDetail = {
     {
       id: 'c1',
       name: 'Best Picture',
+      description: null,
       displayOrder: 0,
       revealedAt: null,
       nominees: [
@@ -29,6 +30,7 @@ const award: AwardDetail = {
     {
       id: 'c2',
       name: 'Best Actor',
+      description: null,
       displayOrder: 1,
       revealedAt: null,
       nominees: [

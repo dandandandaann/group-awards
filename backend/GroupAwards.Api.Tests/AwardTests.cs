@@ -1,6 +1,7 @@
 using System.Net;
 using System.Net.Http.Headers;
 using System.Net.Http.Json;
+using System.Text.Json;
 using Microsoft.Extensions.DependencyInjection;
 using GroupAwards.Api.Data;
 using GroupAwards.Api.Services;
@@ -230,6 +231,36 @@ public class AwardTests : ApiTestBase
             $"/api/categories/{categoryId}", new { name = "Renamed" })).StatusCode);
         Assert.Equal(HttpStatusCode.Conflict, (await Client.DeleteAsync(
             $"/api/categories/{categoryId}")).StatusCode);
+    }
+
+    [Fact]
+    public async Task UpdateCategory_SetsKeepsAndClearsDescription()
+    {
+        var (ownerToken, _) = await SetupTwoUsersAsync();
+        Client.DefaultRequestHeaders.Authorization = new("Bearer", ownerToken);
+
+        var created = await ReadJsonAsync(await Client.PostAsJsonAsync("/api/awards", new { title = "A" }));
+        var awardId = created.GetProperty("id").GetString()!;
+        var cat = await ReadJsonAsync(await Client.PostAsJsonAsync($"/api/awards/{awardId}/categories",
+            new { name = "Cat" }));
+        var categoryId = cat.GetProperty("id").GetString()!;
+        Assert.Equal(JsonValueKind.Null, cat.GetProperty("description").ValueKind);
+
+        // Set: trimmed.
+        var set = await ReadJsonAsync(await Client.PutAsJsonAsync($"/api/categories/{categoryId}",
+            new { name = " Melhor café ", description = "  Quem faz o melhor café do escritório  " }));
+        Assert.Equal("Melhor café", set.GetProperty("name").GetString());
+        Assert.Equal("Quem faz o melhor café do escritório", set.GetProperty("description").GetString());
+
+        // Omitted: unchanged.
+        var kept = await ReadJsonAsync(await Client.PutAsJsonAsync($"/api/categories/{categoryId}",
+            new { name = "Renamed" }));
+        Assert.Equal("Quem faz o melhor café do escritório", kept.GetProperty("description").GetString());
+
+        // Blank: cleared.
+        var cleared = await ReadJsonAsync(await Client.PutAsJsonAsync($"/api/categories/{categoryId}",
+            new { name = "Renamed", description = "   " }));
+        Assert.Equal(JsonValueKind.Null, cleared.GetProperty("description").ValueKind);
     }
 
     [Fact]

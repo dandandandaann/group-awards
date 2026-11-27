@@ -84,11 +84,14 @@
           }
           @if (a.status === 0) {
             <div class="ma-actions">
-              <button class="btn btn-ghost btn-sm" type="button" (click)="renameCategory(category)">Editar</button>
+              <button class="btn btn-ghost btn-sm" type="button" (click)="editCategory(category)">Editar</button>
               <button class="btn btn-danger btn-sm" type="button" (click)="deleteCategory(category)">Excluir</button>
             </div>
           }
         </div>
+        @if (category.description) {
+          <p class="ma-note ma-cat-desc">{{ category.description }}</p>
+        }
 
         @if (category.revealedAt && results().get(category.id); as r) {
           <!-- Revealed: counts, winners in gold -->

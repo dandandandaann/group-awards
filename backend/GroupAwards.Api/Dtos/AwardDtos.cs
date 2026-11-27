@@ -12,8 +12,8 @@ public record VotedAwardDto(Guid Id, Guid OwnerId, string Slug, string Title, st
     AwardStatus Status, int VotedCategoryCount, int CategoryCount);
 public record AwardDetailDto(Guid Id, Guid OwnerId, string Slug, string Title, string? Description,
     AwardStatus Status, List<CategoryDto> Categories);
-public record CategoryDto(Guid Id, string Name, int DisplayOrder, DateTime? RevealedAt,
-    List<NomineeDto> Nominees);
+public record CategoryDto(Guid Id, string Name, string? Description, int DisplayOrder,
+    DateTime? RevealedAt, List<NomineeDto> Nominees);
 public record NomineeDto(Guid Id, string Name, string? Description, string? ImageUrl, int DisplayOrder);
 public record VoterDto(Guid UserId, string DisplayName, int VotedCategoryCount);
 public record NomineeResultDto(Guid Id, string Name, string? ImageUrl, int VoteCount);
@@ -22,7 +22,8 @@ public record CategoryResultsDto(Guid CategoryId, string CategoryName,
 
 // ----- Categories -----
 public record CreateCategoryRequest(string Name);
-public record UpdateCategoryRequest(string Name, int? DisplayOrder);
+// Description: null leaves it unchanged; blank clears it.
+public record UpdateCategoryRequest(string Name, int? DisplayOrder, string? Description = null);
 
 // ----- Nominees -----
 public record CreateNomineeRequest(string Name, string? Description);
@@ -48,7 +49,7 @@ public static class AwardDtoMapper
                 .ToList());
 
     public static CategoryDto ToDto(this Category category) =>
-        new(category.Id, category.Name, category.DisplayOrder, category.RevealedAt,
+        new(category.Id, category.Name, category.Description, category.DisplayOrder, category.RevealedAt,
             category.Nominees
                 .OrderBy(n => n.DisplayOrder)
                 .Select(n => n.ToDto())

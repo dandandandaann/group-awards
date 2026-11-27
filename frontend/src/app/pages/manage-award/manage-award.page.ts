@@ -4,6 +4,7 @@ import { FormsModule } from '@angular/forms';
 import { ApiService, AwardDetail, Category, CategoryResult, Nominee, Voter } from '../../core/api.service';
 import { AuthService } from '../../core/auth.service';
 import { ConfirmDialog } from '../../shared/confirm-dialog';
+import { CategoryDialog } from '../../shared/category-dialog';
 import { confettiBurst } from '../../shared/confetti-burst';
 import { envelopeTone, nomineeInitial, portraitVars } from '../../shared/nominee-look';
 import { apiErrorMessage } from '../../shared/api-error';
@@ -63,6 +64,7 @@ import { apiErrorMessage } from '../../shared/api-error';
       padding-bottom: var(--space-3); margin-bottom: var(--space-2); border-bottom: 1px solid var(--ga-gold); }
     .ma-env-head h2 { flex: 1; min-width: 12rem; margin: 0; font-size: var(--text-xl); }
     .ma-state { color: var(--ga-ink-soft); }
+    .ma-cat-desc { margin: var(--space-1) 0 var(--space-3); white-space: pre-line; text-wrap: pretty; }
     .ma-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1); }
     .ma-actions .btn { white-space: nowrap; }
     .ma-upload:has(:focus-visible) { box-shadow: var(--focus-ring); }
@@ -276,10 +278,13 @@ export class ManageAwardPage implements OnInit {
       }));
   }
 
-  renameCategory(category: Category): void {
-    const name = prompt('Nome da categoria', category.name);
-    if (!name?.trim()) return;
-    this.api.updateCategory(category.id, name).subscribe({ next: () => this.refresh() });
+  async editCategory(category: Category): Promise<void> {
+    const edit = await CategoryDialog.open(this.injector, category);
+    if (!edit) return;
+    this.api.updateCategory(category.id, edit.name, edit.description).subscribe({
+      next: () => this.refresh(),
+      error: (err) => this.error.set(apiErrorMessage(err, 'Erro ao salvar a categoria.')),
+    });
   }
 
   async deleteCategory(category: Category): Promise<void> {

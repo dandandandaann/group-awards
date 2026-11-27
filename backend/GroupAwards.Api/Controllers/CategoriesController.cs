@@ -77,6 +77,12 @@ public class CategoriesController(GroupAwardsDbContext db) : ControllerBase
         }
 
         category.Name = request.Name.Trim();
+        if (request.Description is not null)
+        {
+            var description = request.Description.Trim();
+            category.Description = description.Length == 0 ? null : description;
+        }
+
         if (request.DisplayOrder.HasValue)
         {
             category.DisplayOrder = request.DisplayOrder.Value;
