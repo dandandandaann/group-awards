@@ -175,6 +175,24 @@
       </article>
     }
 
+    <!-- ---------- Duplicate category: copy an envelope ---------- -->
+    @if (a.status === 0 && a.categories.length > 0) {
+      <form class="ma-env ma-blank" (ngSubmit)="duplicateCategory()">
+        <div class="ma-field">
+          <label class="field-label" for="duplicate-category">Categoria para duplicar</label>
+          <select class="select" id="duplicate-category"
+            [(ngModel)]="duplicateCategoryId" name="duplicateCategory">
+            <option value="" disabled>Escolha uma categoria</option>
+            @for (category of a.categories; track category.id) {
+              <option [value]="category.id">{{ category.name }}</option>
+            }
+          </select>
+        </div>
+        <button class="btn btn-secondary" type="submit"
+          [disabled]="!duplicateCategoryId || duplicating()">Duplicar categoria</button>
+      </form>
+    }
+
     <!-- ---------- Add category: a blank envelope ---------- -->
     @if (a.status === 0) {
       <form class="ma-env ma-blank" (ngSubmit)="addCategory()">

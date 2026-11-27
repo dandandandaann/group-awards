@@ -11,8 +11,10 @@ namespace GroupAwards.Api.Controllers;
 [ApiController]
 [Route("api")]
 [Authorize]
-public class CategoriesController(GroupAwardsDbContext db) : ControllerBase
+public class CategoriesController(GroupAwardsDbContext db, ImageStorageService imageStorage) : ControllerBase
 {
+    public const string DuplicateSuffix = " - Duplicado";
+
     /// <summary>Add a category while the award is in Draft (FR-21).</summary>
     [HttpPost("awards/{awardId:guid}/categories")]
     public async Task<ActionResult<CategoryDto>> Create(Guid awardId, CreateCategoryRequest request)
@@ -90,6 +92,80 @@ public class CategoriesController(GroupAwardsDbContext db) : ControllerBase
 
         await db.SaveChangesAsync();
         return Ok(category.ToDto());
+    }
+
+    /// <summary>
+    /// Copy a category with its description and nominees (names, descriptions, photos) while the
+    /// award is in Draft. The copy goes last and its name gets the " - Duplicado" suffix.
+    /// Photos are copied to new files, so editing or deleting one category never touches the other.
+    /// </summary>
+    [HttpPost("categories/{id:guid}/duplicate")]
+    public async Task<ActionResult<CategoryDto>> Duplicate(Guid id)
+    {
+        var source = await db.Categories
+            .Include(c => c.Nominees)
+            .FirstOrDefaultAsync(c => c.Id == id);
+        if (source is null)
+        {
+            return NotFound();
+        }
+
+        var award = await db.Awards.FindAsync(source.AwardId);
+        if (award is null)
+        {
+            return NotFound();
+        }
+
+        // Any signed-in link holder may edit the structure while Draft (FR-21).
+        if (award.Status != AwardStatus.Draft)
+        {
+            return Conflict(new { error = "The award structure is locked once voting opens." });
+        }
+
+        var displayOrder = await db.Categories
+            .Where(c => c.AwardId == source.AwardId)
+            .CountAsync();
+        var copy = new Category
+        {
+            AwardId = source.AwardId,
+            Name = source.Name + DuplicateSuffix,
+            Description = source.Description,
+            DisplayOrder = displayOrder,
+        };
+
+        var copiedImages = new List<string>();
+        try
+        {
+            foreach (var nominee in source.Nominees.OrderBy(n => n.DisplayOrder))
+            {
+                var imagePath = nominee.ImagePath is null ? null : imageStorage.Copy(nominee.ImagePath);
+                if (imagePath is not null)
+                {
+                    copiedImages.Add(imagePath);
+                }
+
+                copy.Nominees.Add(new Nominee
+                {
+                    CategoryId = copy.Id,
+                    Name = nominee.Name,
+                    Description = nominee.Description,
+                    ImagePath = imagePath,
+                    ImageContentType = imagePath is null ? null : nominee.ImageContentType,
+                    DisplayOrder = nominee.DisplayOrder,
+                });
+            }
+
+            db.Categories.Add(copy);
+            await db.SaveChangesAsync();
+        }
+        catch
+        {
+            // Don't leave orphaned photo copies behind when the duplicate isn't saved.
+            copiedImages.ForEach(imageStorage.Delete);
+            throw;
+        }
+
+        return StatusCode(StatusCodes.Status201Created, copy.ToDto());
     }
 
     /// <summary>Delete a category (cascades nominees + votes) while the award is in Draft (FR-25).</summary>

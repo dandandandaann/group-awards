@@ -67,6 +67,24 @@ public class ImageStorageService
         }
     }
 
+    /// <summary>
+    /// Copies a stored image to a new file name, so the copy can be replaced or deleted on its own.
+    /// Returns null when the source file is missing.
+    /// </summary>
+    public string? Copy(string fileName)
+    {
+        var safeName = Path.GetFileName(fileName);
+        var source = Path.Combine(_uploadDirectory, safeName);
+        if (!File.Exists(source))
+        {
+            return null;
+        }
+
+        var copyName = $"{Guid.NewGuid():N}{Path.GetExtension(safeName).ToLowerInvariant()}";
+        File.Copy(source, Path.Combine(_uploadDirectory, copyName));
+        return copyName;
+    }
+
     public bool Exists(string fileName)
     {
         var safeName = Path.GetFileName(fileName);

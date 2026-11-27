@@ -117,6 +117,11 @@ export class ApiService {
     return this.http.post<Category>(`/api/awards/${awardId}/categories`, { name });
   }
 
+  /** Copies the category with its description and nominees; the copy's name ends in " - Duplicado". */
+  duplicateCategory(id: string): Observable<Category> {
+    return this.http.post<Category>(`/api/categories/${id}/duplicate`, null);
+  }
+
   updateCategory(id: string, name: string, description?: string, displayOrder?: number): Observable<Category> {
     return this.http.put<Category>(`/api/categories/${id}`, { name, description, displayOrder });
   }

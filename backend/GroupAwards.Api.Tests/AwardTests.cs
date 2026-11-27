@@ -358,6 +358,66 @@ public class AwardTests : ApiTestBase
     }
 
     [Fact]
+    public async Task DuplicateCategory_CopiesEverythingWithSuffix_AndOwnPhotoFiles()
+    {
+        var (ownerToken, _) = await SetupTwoUsersAsync();
+        Client.DefaultRequestHeaders.Authorization = new("Bearer", ownerToken);
+        var created = await ReadJsonAsync(await Client.PostAsJsonAsync("/api/awards", new { title = "A" }));
+        var awardId = created.GetProperty("id").GetString()!;
+        var slug = created.GetProperty("slug").GetString()!;
+        var cat = await ReadJsonAsync(await Client.PostAsJsonAsync($"/api/awards/{awardId}/categories",
+            new { name = "Melhor café" }));
+        var categoryId = cat.GetProperty("id").GetString()!;
+        await Client.PutAsJsonAsync($"/api/categories/{categoryId}",
+            new { name = "Melhor café", description = "Quem faz o melhor café" });
+        var n1 = await ReadJsonAsync(await Client.PostAsJsonAsync(
+            $"/api/categories/{categoryId}/nominees", new { name = "Ana", description = "Coado" }));
+        await Client.PostAsJsonAsync($"/api/categories/{categoryId}/nominees", new { name = "Bia" });
+
+        var jpegBytes = new byte[] { 0xFF, 0xD8, 0xFF, 0xE0, 0x00, 0x10, 0x4A, 0x46, 0x49, 0x46, 0x00, 0x01 };
+        using (var content = new MultipartFormDataContent())
+        {
+            var fileContent = new ByteArrayContent(jpegBytes);
+            fileContent.Headers.ContentType = new MediaTypeHeaderValue("image/jpeg");
+            content.Add(fileContent, "file", "photo.jpg");
+            await Client.PostAsync($"/api/nominees/{n1.GetProperty("id").GetString()}/image", content);
+        }
+
+        var response = await Client.PostAsync($"/api/categories/{categoryId}/duplicate", null);
+        Assert.Equal(HttpStatusCode.Created, response.StatusCode);
+        var copy = await ReadJsonAsync(response);
+
+        Assert.NotEqual(categoryId, copy.GetProperty("id").GetString());
+        Assert.Equal("Melhor café - Duplicado", copy.GetProperty("name").GetString());
+        Assert.Equal("Quem faz o melhor café", copy.GetProperty("description").GetString());
+        Assert.Equal(1, copy.GetProperty("displayOrder").GetInt32());
+        var nominees = copy.GetProperty("nominees");
+        Assert.Equal(2, nominees.GetArrayLength());
+        Assert.Equal("Ana", nominees[0].GetProperty("name").GetString());
+        Assert.Equal("Coado", nominees[0].GetProperty("description").GetString());
+        Assert.Equal("Bia", nominees[1].GetProperty("name").GetString());
+        Assert.Equal(JsonValueKind.Null, nominees[1].GetProperty("imageUrl").ValueKind);
+
+        // The photo is a separate file: deleting the original nominee keeps the copy's photo.
+        var copyImageUrl = nominees[0].GetProperty("imageUrl").GetString()!;
+        var award = await ReadJsonAsync(await Client.GetAsync($"/api/awards/{slug}"));
+        var originalImageUrl = award.GetProperty("categories")[0].GetProperty("nominees")[0]
+            .GetProperty("imageUrl").GetString()!;
+        Assert.NotEqual(originalImageUrl, copyImageUrl);
+        await Client.DeleteAsync($"/api/nominees/{n1.GetProperty("id").GetString()}");
+        var image = await Client.GetAsync(copyImageUrl);
+        Assert.Equal(HttpStatusCode.OK, image.StatusCode);
+        Assert.Equal(jpegBytes, await image.Content.ReadAsByteArrayAsync());
+
+        // Locked once voting opens (the original needs two nominees again to open).
+        await Client.PostAsJsonAsync($"/api/categories/{categoryId}/nominees", new { name = "Carla" });
+        Assert.Equal(HttpStatusCode.OK,
+            (await Client.PostAsync($"/api/awards/{awardId}/open", null)).StatusCode);
+        Assert.Equal(HttpStatusCode.Conflict,
+            (await Client.PostAsync($"/api/categories/{categoryId}/duplicate", null)).StatusCode);
+    }
+
+    [Fact]
     public async Task ImageUpload_Rejects_TooLarge_And_WrongType()
     {
         var (ownerToken, _) = await SetupTwoUsersAsync();

@@ -135,6 +135,8 @@ export class ManageAwardPage implements OnInit {
   @ViewChildren('categoryCard') categoryCards!: QueryList<ElementRef<HTMLElement>>;
 
   newCategoryName = '';
+  duplicateCategoryId = '';
+  duplicating = signal(false);
   newNomineeNames: Record<string, string> = {};
   newNomineeDescriptions: Record<string, string> = {};
 
@@ -279,6 +281,23 @@ export class ManageAwardPage implements OnInit {
       }));
   }
 
+  duplicateCategory(): void {
+    const id = this.duplicateCategoryId;
+    if (!id || this.duplicating()) return;
+    this.duplicating.set(true);
+    this.api.duplicateCategory(id).subscribe({
+      next: () => {
+        this.duplicating.set(false);
+        this.duplicateCategoryId = '';
+        this.refresh();
+      },
+      error: (err) => {
+        this.duplicating.set(false);
+        this.error.set(apiErrorMessage(err, 'Erro ao duplicar a categoria.'));
+      },
+    });
+  }
+
   async editCategory(category: Category): Promise<void> {
     const edit = await CategoryDialog.open(this.injector, category);
     if (!edit) return;
@@ -293,6 +312,7 @@ export class ManageAwardPage implements OnInit {
       'Excluir esta categoria e todos os seus indicados?'))) {
       return;
     }
+    if (this.duplicateCategoryId === category.id) this.duplicateCategoryId = '';
     this.api.deleteCategory(category.id).subscribe({ next: () => this.refresh() });
   }
 
