@@ -45,6 +45,25 @@
   /* (--ga-ink-soft on --ga-mustard-env is 4.2:1: use --ga-mustard-ink for small text on mustard) */
   --ga-blue: #a7c4e2;    --ga-blue-flap: #98b8d9;    --ga-blue-ink: #2f4a6b;
 
+  /* --- Award tones: 16 more pastels for award tiles (one per award, picked from its id).
+     Each ink is >= 5:1 on its own pastel and on --ga-paper; --ga-tile-ink and --ga-ink are >= 6:1 on every pastel. --- */
+  --ga-peach: #f6cbaa;      --ga-peach-flap: #f6c198;      --ga-peach-ink: #664023;
+  --ga-coral: #f2ada0;      --ga-coral-flap: #f29e8e;      --ga-coral-ink: #642f25;
+  --ga-apricot: #f1c486;    --ga-apricot-flap: #f1bd74;    --ga-apricot-ink: #664a24;
+  --ga-butter: #f0dc96;     --ga-butter-flap: #f0d884;     --ga-butter-ink: #645626;
+  --ga-sand: #e6d4b4;       --ga-sand-flap: #e3cda5;       --ga-sand-ink: #5b4b2f;
+  --ga-terracotta: #e3a68c; --ga-terracotta-flap: #e29a7b; --ga-terracotta-ink: #583628;
+  --ga-sage: #c2d3a4;       --ga-sage-flap: #bbcf96;       --ga-sage-ink: #46552b;
+  --ga-olive: #d3d293;      --ga-olive-flap: #d0cf84;      --ga-olive-ink: #525129;
+  --ga-rosewood: #d39a9e;   --ga-rosewood-flap: #d08b90;   --ga-rosewood-ink: #552b2e;
+  --ga-teal: #9fcbc9;       --ga-teal-flap: #91c7c5;       --ga-teal-ink: #274f4d;
+  --ga-powder: #bcdaee;     --ga-powder-flap: #acd2ec;     --ga-powder-ink: #2c4a5d;
+  --ga-slate: #bcc7d2;      --ga-slate-flap: #afbecd;      --ga-slate-ink: #2f455b;
+  --ga-periwinkle: #bcc2ea; --ga-periwinkle-flap: #adb4e7; --ga-periwinkle-ink: #2f355b;
+  --ga-lavender: #cfbfe5;   --ga-lavender-flap: #c5b1e1;   --ga-lavender-ink: #412f5b;
+  --ga-lilac: #e4c3e1;      --ga-lilac-flap: #e0b5dc;      --ga-lilac-ink: #5b2f57;
+  --ga-mauve: #d4a5b8;      --ga-mauve-flap: #d097ae;      --ga-mauve-ink: #5b2f41;
+
   /* --- The stage (TV reveal) --- */
   --ga-velvet: #a8292c;
   --ga-velvet-deep: #3a0508;
@@ -590,7 +609,8 @@ a:hover { color: var(--ga-accent-deep); }
      <h3 class="tile-name">Name</h3>
      <span class="tile-state">State</span>
    </li>
-   Colors: .is-pink .is-mint .is-mustard .is-blue (rotate by index).
+   Colors: .is-pink .is-mint .is-mustard .is-blue (rotate by index), plus
+   16 award tones; award tiles use awardTone(id), so one award keeps one color.
    .is-current marks the active one. Interactive tiles tilt on hover.
    ------------------------------------------------------------ */
 .env-tile {
@@ -690,6 +710,23 @@ a.env-tile:nth-child(even):hover, button.env-tile:nth-child(even):hover,
 .env-tile.is-mint { --t-bg: var(--ga-mint); --t-flap: var(--ga-mint-flap); --t-ink: var(--ga-mint-ink); }
 .env-tile.is-mustard { --t-bg: var(--ga-mustard-env); --t-flap: var(--ga-mustard-flap); --t-ink: var(--ga-mustard-ink); }
 .env-tile.is-blue { --t-bg: var(--ga-blue); --t-flap: var(--ga-blue-flap); --t-ink: var(--ga-blue-ink); }
+/* Award tones (awardTone() in shared/nominee-look.ts picks one per award id) */
+.env-tile.is-peach { --t-bg: var(--ga-peach); --t-flap: var(--ga-peach-flap); --t-ink: var(--ga-peach-ink); }
+.env-tile.is-coral { --t-bg: var(--ga-coral); --t-flap: var(--ga-coral-flap); --t-ink: var(--ga-coral-ink); }
+.env-tile.is-apricot { --t-bg: var(--ga-apricot); --t-flap: var(--ga-apricot-flap); --t-ink: var(--ga-apricot-ink); }
+.env-tile.is-butter { --t-bg: var(--ga-butter); --t-flap: var(--ga-butter-flap); --t-ink: var(--ga-butter-ink); }
+.env-tile.is-sand { --t-bg: var(--ga-sand); --t-flap: var(--ga-sand-flap); --t-ink: var(--ga-sand-ink); }
+.env-tile.is-terracotta { --t-bg: var(--ga-terracotta); --t-flap: var(--ga-terracotta-flap); --t-ink: var(--ga-terracotta-ink); }
+.env-tile.is-sage { --t-bg: var(--ga-sage); --t-flap: var(--ga-sage-flap); --t-ink: var(--ga-sage-ink); }
+.env-tile.is-olive { --t-bg: var(--ga-olive); --t-flap: var(--ga-olive-flap); --t-ink: var(--ga-olive-ink); }
+.env-tile.is-rosewood { --t-bg: var(--ga-rosewood); --t-flap: var(--ga-rosewood-flap); --t-ink: var(--ga-rosewood-ink); }
+.env-tile.is-teal { --t-bg: var(--ga-teal); --t-flap: var(--ga-teal-flap); --t-ink: var(--ga-teal-ink); }
+.env-tile.is-powder { --t-bg: var(--ga-powder); --t-flap: var(--ga-powder-flap); --t-ink: var(--ga-powder-ink); }
+.env-tile.is-slate { --t-bg: var(--ga-slate); --t-flap: var(--ga-slate-flap); --t-ink: var(--ga-slate-ink); }
+.env-tile.is-periwinkle { --t-bg: var(--ga-periwinkle); --t-flap: var(--ga-periwinkle-flap); --t-ink: var(--ga-periwinkle-ink); }
+.env-tile.is-lavender { --t-bg: var(--ga-lavender); --t-flap: var(--ga-lavender-flap); --t-ink: var(--ga-lavender-ink); }
+.env-tile.is-lilac { --t-bg: var(--ga-lilac); --t-flap: var(--ga-lilac-flap); --t-ink: var(--ga-lilac-ink); }
+.env-tile.is-mauve { --t-bg: var(--ga-mauve); --t-flap: var(--ga-mauve-flap); --t-ink: var(--ga-mauve-ink); }
 /* The current tile gets a red ring drawn as a shadow, so the gold focus ring
    (also a shadow) can replace it while the tile has keyboard focus. */
 .env-tile.is-current { box-shadow: 0 0 0 5px var(--ga-page), 0 0 0 7px var(--ga-accent), 0 8px 18px rgba(43, 26, 28, 0.12); }

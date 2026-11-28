@@ -1,6 +1,7 @@
 import { Component, OnInit, signal } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { ApiService, Award, VotedAward } from '../../core/api.service';
+import { awardTone } from '../../shared/nominee-look';
 
 const StatusLabels: Record<number, string> = {
   0: 'Rascunho',
@@ -13,8 +14,6 @@ const StatusKeys: Record<number, string> = {
   1: 'open',
   2: 'closed',
 };
-
-const Tones = ['is-pink', 'is-mint', 'is-mustard', 'is-blue'];
 
 @Component({
   selector: 'app-dashboard',
@@ -39,8 +38,8 @@ const Tones = ['is-pink', 'is-mint', 'is-mustard', 'is-blue'];
         </div>
       } @else {
         <ul class="shelf">
-          @for (award of awards(); track award.id; let i = $index) {
-            <li [class]="'env-tile ' + tone(i)" [attr.data-status]="statusKey(award.status)">
+          @for (award of awards(); track award.id) {
+            <li [class]="'env-tile ' + tone(award.id)" [attr.data-status]="statusKey(award.status)">
               <span class="tile-seal" aria-hidden="true"><span class="ga-icon ga-star"></span></span>
               <h2 class="tile-name">{{ award.title }}</h2>
               <span class="ticket" [attr.data-status]="statusKey(award.status)">{{ statusLabel(award.status) }}</span>
@@ -57,8 +56,8 @@ const Tones = ['is-pink', 'is-mint', 'is-mustard', 'is-blue'];
         <section class="voted-section" aria-labelledby="voted-title">
           <h2 id="voted-title">Awards que você votou</h2>
           <ul class="shelf">
-            @for (award of votedAwards(); track award.id; let i = $index) {
-              <li [class]="'env-tile ' + tone(i + 1)" [attr.data-status]="statusKey(award.status)">
+            @for (award of votedAwards(); track award.id) {
+              <li [class]="'env-tile ' + tone(award.id)" [attr.data-status]="statusKey(award.status)">
                 <span class="tile-seal" aria-hidden="true"><span class="ga-icon ga-star"></span></span>
                 <h3 class="tile-name">{{ award.title }}</h3>
                 <span class="ticket" [attr.data-status]="statusKey(award.status)">{{ statusLabel(award.status) }}</span>
@@ -244,9 +243,9 @@ export class DashboardPage implements OnInit {
     return StatusLabels[status] ?? '—';
   }
 
-  /** Pastel rotation along the shelf. */
-  tone(index: number): string {
-    return Tones[index % Tones.length];
+  /** One pastel per award id: the same award has the same color in both lists and for every user. */
+  tone(id: string): string {
+    return 'is-' + awardTone(id);
   }
 
   statusKey(status: number): string {
