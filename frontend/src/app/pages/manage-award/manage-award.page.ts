@@ -353,7 +353,7 @@ export class ManageAwardPage implements OnInit {
     if (!file) return;
     this.api.uploadNomineeImage(nominee.id, file).subscribe({
       next: () => this.refresh(),
-      error: (err) => this.error.set(apiErrorMessage(err, 'Erro no upload (jpg/png/webp, máx 2 MB).')),
+      error: (err) => this.error.set(apiErrorMessage(err, 'Erro no upload (jpg/png/webp, máx 10 MB).')),
     });
     input.value = '';
   }

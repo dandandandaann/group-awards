@@ -36,8 +36,7 @@ import { ApiService } from '../../core/api.service';
           <li>Votos: quem votou em qual categoria e em quem.</li>
         </ul>
         <p>
-          As fotos ficam guardadas exatamente como foram enviadas, sem remoção de metadados. Antes de enviar uma foto,
-          remova dela os dados de localização (GPS), se houver.
+          Ao receber uma foto, removemos os dados de localização (GPS) e outros metadados, e reduzimos o tamanho da imagem.
         </p>
       </section>
 

@@ -22,7 +22,7 @@ const PT_BR: Record<string, string> = {
   'Voting is only allowed while the award is open.': 'Votação encerrada.',
   'No file uploaded.': 'Escolha uma foto para enviar.',
   'Only jpg, png and webp images are allowed.': 'A foto precisa ser jpg, png ou webp.',
-  'Image must be between 1 byte and 2 MB.': 'A foto pode ter no máximo 2 MB.',
+  'Image must be between 1 byte and 10 MB.': 'A foto pode ter no máximo 10 MB.',
   'You cannot ban yourself.': 'Não é possível banir a própria conta.',
   'Password must be at least 6 characters.': 'A senha precisa ter pelo menos 6 caracteres.',
   'You cannot remove your own admin flag.': 'Não é possível remover o próprio acesso de admin.',
