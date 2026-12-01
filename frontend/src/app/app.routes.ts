@@ -10,5 +10,6 @@ export const routes: Routes = [
   { path: 'awards/:slug', loadComponent: () => import('./pages/vote-award/vote-award.page').then(m => m.VoteAwardPage) },
   { path: 'admin', canActivate: [adminGuard], loadComponent: () => import('./pages/admin/admin.page').then(m => m.AdminPage) },
   { path: '', canActivate: [authGuard], loadComponent: () => import('./pages/dashboard/dashboard.page').then(m => m.DashboardPage) },
+  { path: 'sobre', loadComponent: () => import('./pages/about/about.page').then(m => m.AboutPage) },
   { path: '**', loadComponent: () => import('./pages/not-found/not-found.page').then(m => m.NotFoundPage) },
 ];

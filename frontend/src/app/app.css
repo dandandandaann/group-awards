@@ -146,3 +146,6 @@ main.is-bare { max-width: none; padding: 0; }
   .user-menu-item { min-height: 44px; }
   main { padding: 1.75rem 1rem 3rem; }
 }
+
+.app-footer { max-width: 62rem; margin: 0 auto; padding: 0 1.5rem 2rem; text-align: center; }
+.app-footer a { font-size: 0.8125rem; color: var(--ga-ink-soft); }
