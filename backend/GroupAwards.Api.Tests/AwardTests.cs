@@ -336,8 +336,7 @@ public class AwardTests : ApiTestBase
             $"/api/categories/{cat.GetProperty("id").GetString()}/nominees", new { name = "N1" }));
         var nomineeId = nominee.GetProperty("id").GetString()!;
 
-        // Minimal valid JPEG (JFIF header bytes).
-        var jpegBytes = new byte[] { 0xFF, 0xD8, 0xFF, 0xE0, 0x00, 0x10, 0x4A, 0x46, 0x49, 0x46, 0x00, 0x01 };
+        var jpegBytes = TestImages.Jpeg();
         using var content = new MultipartFormDataContent();
         var fileContent = new ByteArrayContent(jpegBytes);
         fileContent.Headers.ContentType = new MediaTypeHeaderValue("image/jpeg");
@@ -374,7 +373,7 @@ public class AwardTests : ApiTestBase
             $"/api/categories/{categoryId}/nominees", new { name = "Ana", description = "Coado" }));
         await Client.PostAsJsonAsync($"/api/categories/{categoryId}/nominees", new { name = "Bia" });
 
-        var jpegBytes = new byte[] { 0xFF, 0xD8, 0xFF, 0xE0, 0x00, 0x10, 0x4A, 0x46, 0x49, 0x46, 0x00, 0x01 };
+        var jpegBytes = TestImages.Jpeg();
         using (var content = new MultipartFormDataContent())
         {
             var fileContent = new ByteArrayContent(jpegBytes);
@@ -407,7 +406,7 @@ public class AwardTests : ApiTestBase
         await Client.DeleteAsync($"/api/nominees/{n1.GetProperty("id").GetString()}");
         var image = await Client.GetAsync(copyImageUrl);
         Assert.Equal(HttpStatusCode.OK, image.StatusCode);
-        Assert.Equal(jpegBytes, await image.Content.ReadAsByteArrayAsync());
+        Assert.Equal(new byte[] { 0xFF, 0xD8, 0xFF }, (await image.Content.ReadAsByteArrayAsync())[..3]);
 
         // Locked once voting opens (the original needs two nominees again to open).
         await Client.PostAsJsonAsync($"/api/categories/{categoryId}/nominees", new { name = "Carla" });
@@ -440,7 +439,7 @@ public class AwardTests : ApiTestBase
                 (await Client.PostAsync($"/api/nominees/{nomineeId}/image", content)).StatusCode);
         }
 
-        // Too large (> 2 MB).
+        // Too large (> 10 MB).
         using (var content = new MultipartFormDataContent())
         {
             var fileContent = new ByteArrayContent(new byte[ImageStorageService.MaxFileSizeBytes + 1]);

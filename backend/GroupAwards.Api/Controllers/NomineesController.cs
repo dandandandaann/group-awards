@@ -134,7 +134,7 @@ public class NomineesController(
         return NoContent();
     }
 
-    /// <summary>Upload a nominee photo: jpg/png/webp, max 2 MB (FR-23).</summary>
+    /// <summary>Upload a nominee photo: jpg/png/webp, max 10 MB, re-encoded without metadata (FR-23).</summary>
     [HttpPost("nominees/{id:guid}/image")]
     public async Task<ActionResult<ImageUploadResponse>> UploadImage(Guid id, IFormFile file)
     {

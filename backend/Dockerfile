@@ -1,7 +1,7 @@
 FROM mcr.microsoft.com/dotnet/sdk:9.0 AS build
 WORKDIR /src
 COPY GroupAwards.Api/ GroupAwards.Api/
-RUN dotnet publish GroupAwards.Api -c Release -o /app/publish
+RUN dotnet publish GroupAwards.Api -c Release -r linux-x64 --self-contained false -o /app/publish
 
 FROM mcr.microsoft.com/dotnet/aspnet:9.0
 WORKDIR /app

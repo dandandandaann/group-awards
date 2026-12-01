@@ -6,7 +6,10 @@ namespace GroupAwards.Api.Services;
 /// </summary>
 public class ImageStorageService
 {
-    public const long MaxFileSizeBytes = 2 * 1024 * 1024;
+    public const long MaxFileSizeBytes = 10 * 1024 * 1024;
+    private const int MaxPixels = 40_000_000;
+    private const int MaxEdge = 16384;
+    private const int TargetEdge = 1600;
     private static readonly string[] AllowedExtensions = [".jpg", ".jpeg", ".png", ".webp"];
     private static readonly string[] AllowedContentTypes =
         ["image/jpeg", "image/png", "image/webp"];
@@ -34,13 +37,62 @@ public class ImageStorageService
 
         if (file.Length is <= 0 or > MaxFileSizeBytes)
         {
-            throw new ArgumentException("Image must be between 1 byte and 2 MB.");
+            throw new ArgumentException("Image must be between 1 byte and 10 MB.");
         }
 
-        var fileName = $"{Guid.NewGuid():N}{extension}";
-        using var stream = File.Create(Path.Combine(_uploadDirectory, fileName));
-        file.CopyTo(stream);
-        return (fileName, file.ContentType.ToLowerInvariant());
+        byte[] bytes;
+        using (var ms = new MemoryStream((int)file.Length))
+        {
+            file.CopyTo(ms);
+            bytes = ms.ToArray();
+        }
+
+        string format;
+        byte[] output;
+        try
+        {
+            var loader = NetVips.Image.FindLoadBuffer(bytes);
+            format = loader switch
+            {
+                "VipsForeignLoadJpegBuffer" => "jpeg",
+                "VipsForeignLoadPngBuffer" => "png",
+                "VipsForeignLoadWebpBuffer" => "webp",
+                _ => throw new ArgumentException("Only jpg, png and webp images are allowed."),
+            };
+
+            using (var header = NetVips.Image.NewFromBuffer(bytes))
+            {
+                if (header.Width > MaxEdge || header.Height > MaxEdge
+                    || (long)header.Width * header.Height > MaxPixels)
+                {
+                    throw new ArgumentException("Image dimensions are too large.");
+                }
+            }
+
+            using var thumb = NetVips.Image.ThumbnailBuffer(
+                bytes, TargetEdge, height: TargetEdge, size: NetVips.Enums.Size.Down);
+            output = format switch
+            {
+                "jpeg" => thumb.JpegsaveBuffer(q: 82, optimizeCoding: true, keep: NetVips.Enums.ForeignKeep.None),
+                "webp" => thumb.WebpsaveBuffer(q: 82, keep: NetVips.Enums.ForeignKeep.None),
+                _ => thumb.PngsaveBuffer(keep: NetVips.Enums.ForeignKeep.None),
+            };
+        }
+        catch (NetVips.VipsException ex)
+        {
+            _logger.LogInformation(ex, "Rejected undecodable image upload.");
+            throw new ArgumentException("The file is not a valid image.");
+        }
+
+        var (storedExtension, contentType) = format switch
+        {
+            "jpeg" => (".jpg", "image/jpeg"),
+            "webp" => (".webp", "image/webp"),
+            _ => (".png", "image/png"),
+        };
+        var fileName = $"{Guid.NewGuid():N}{storedExtension}";
+        File.WriteAllBytes(Path.Combine(_uploadDirectory, fileName), output);
+        return (fileName, contentType);
     }
 
     /// <summary>Best-effort file deletion (FR-19).</summary>

@@ -93,6 +93,12 @@ builder.Services.AddRateLimiter(options =>
 
 var app = builder.Build();
 
+// Small-container libvips settings; reading the version here makes a missing native library fail at boot.
+NetVips.Cache.Max = 0;
+NetVips.Cache.MaxMem = 0;
+NetVips.NetVips.Concurrency = 2;
+app.Logger.LogInformation("libvips {Version} loaded.", NetVips.NetVips.Version(0) + "." + NetVips.NetVips.Version(1) + "." + NetVips.NetVips.Version(2));
+
 app.UseRateLimiter();
 app.UseAuthentication();
 app.UseAuthorization();
