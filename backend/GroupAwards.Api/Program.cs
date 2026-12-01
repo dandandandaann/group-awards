@@ -98,6 +98,13 @@ app.UseAuthentication();
 app.UseAuthorization();
 app.MapControllers();
 
+// Public site info for the static frontend (About/privacy page).
+app.MapGet("/api/site-info", (IConfiguration config, HttpContext context) =>
+{
+    context.Response.Headers.CacheControl = "public, max-age=300";
+    return Results.Ok(new { contactEmail = config["Site:ContactEmail"] });
+});
+
 // Public nominee image serving (FR-40, NFR-6): content type stored at upload, served verbatim,
 // nosniff, no path traversal (service sanitizes the filename).
 app.MapGet("/uploads/{fileName}", async (string fileName, ImageStorageService images,

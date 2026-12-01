@@ -8,6 +8,7 @@ services:
       ConnectionStrings__DefaultConnection: Data Source=/data/groupawards.db
       Uploads__Directory: /data/uploads
       Jwt__Key: ${JWT_KEY:-change-me-in-production-min-32-chars!!}
+      Site__ContactEmail: ${CONTACT_EMAIL:-daniel@estufa.dev}
     expose:
       - "8080"
 
