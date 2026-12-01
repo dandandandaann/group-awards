@@ -70,8 +70,10 @@ import { ApiService } from '../../core/api.service';
       <section aria-labelledby="direitos">
         <h2 id="direitos">Seus direitos</h2>
         <p>
-          Pela LGPD, você pode pedir acesso, correção e exclusão dos seus dados. Escreva para o e-mail de contato abaixo.
-          A exclusão da conta e dos dados associados é feita pelo administrador, a pedido, em até 15 dias.
+          Pela LGPD, você pode pedir acesso, correção e exclusão dos seus dados, incluindo a exclusão da sua conta.
+          Escreva para o e-mail de contato abaixo. Confirmamos o recebimento em até 3 dias úteis e atendemos o quanto
+          antes, em no máximo 15 dias. Se não for possível atender, ou se precisarmos de mais tempo, explicamos o
+          motivo. O atendimento é gratuito.
         </p>
       </section>
 
