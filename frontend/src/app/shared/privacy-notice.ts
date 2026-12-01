@@ -23,7 +23,7 @@ function alreadySeen(): boolean {
     @if (visible()) {
       <div class="notice" role="region" aria-label="Aviso de privacidade">
         <p>
-          Aqui não tem cookie de rastreamento. Só guardamos o necessário para você entrar.
+          Este site não utiliza cookie de rastreamento. Só armazenamos o necessário para você entrar.
           <a routerLink="/sobre">Saiba mais</a>
         </p>
         <button type="button" (click)="dismiss()">Entendi</button>

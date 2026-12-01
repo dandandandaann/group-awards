@@ -8,7 +8,11 @@ import { ApiService } from '../../core/api.service';
     <article class="envelope-card about" aria-labelledby="about-title">
       <p class="label">Sobre e privacidade</p>
       <h1 id="about-title">Group Awards</h1>
-      <p class="deadpan about-line">Cerimônia de premiação para o seu grupo. Sem tapete vermelho, com muita pompa.</p>
+      <p class="deadpan about-line">
+        Cerimônia de premiação para o seu grupo. 
+        <br/>
+        Traje de gala opcional. Tapete vermelho não incluso.
+      </p>
 
       <section aria-labelledby="sobre">
         <h2 id="sobre">Sobre o Group Awards</h2>
@@ -22,7 +26,7 @@ import { ApiService } from '../../core/api.service';
         <h2 id="dados">Quais dados guardamos</h2>
         <ul>
           <li>Conta: e-mail, nome de exibição, senha (guardada somente como hash, nunca em texto), marcações internas de administrador e de banimento, e a data de criação.</li>
-          <li>Premiações: títulos, categorias e indicados, com nome e, se você quiser, uma foto (jpg, png ou webp, até 2 MB).</li>
+          <li>Premiações: títulos, categorias e indicados, com nome e, se você quiser, uma foto.</li>
           <li>Votos: quem votou em qual categoria e em quem.</li>
         </ul>
         <p>
@@ -42,26 +46,16 @@ import { ApiService } from '../../core/api.service';
       <section aria-labelledby="cookies">
         <h2 id="cookies">Cookies e armazenamento local</h2>
         <p>
-          O Group Awards não define cookies. Ao entrar, guardamos um token de sessão no armazenamento local (localStorage) do seu
+          O Group Awards não define cookies. Ao entrar, guardamos um token de sessão no armazenamento local do seu
           navegador. Ele é necessário para o site funcionar e some quando você sai da conta.
-        </p>
-      </section>
-
-      <section aria-labelledby="analise">
-        <h2 id="analise">Análise de acesso</h2>
-        <p>
-          Medimos visitas com o Umami, hospedado por nós em umami.estufa.dev, sem cookies. Ele conta páginas vistas e
-          o desempenho do carregamento, em números agregados. Não há rastreamento entre sites. O tráfego do site passa
-          pela Cloudflare, que atua como proxy e CDN.
         </p>
       </section>
 
       <section aria-labelledby="quem-ve">
         <h2 id="quem-ve">Quem vê o quê</h2>
         <ul>
-          <li>As premiações não são listadas em nenhum diretório: só acessa quem tem o link, e as páginas pedem aos buscadores que não as indexem.</li>
+          <li>As premiações não são listadas em nenhum diretório: só acessa quem tem o link.</li>
           <li>O organizador vê quem votou, nunca em quem a pessoa votou.</li>
-          <li>Resultados revelados são permanentes.</li>
           <li>As fotos dos indicados podem ser abertas por qualquer pessoa que tenha o link do arquivo.</li>
           <li>O site não envia e-mails.</li>
         </ul>
@@ -72,8 +66,7 @@ import { ApiService } from '../../core/api.service';
         <p>
           Pela LGPD, você pode pedir acesso, correção e exclusão dos seus dados, incluindo a exclusão da sua conta.
           Escreva para o e-mail de contato abaixo. Confirmamos o recebimento em até 3 dias úteis e atendemos o quanto
-          antes, em no máximo 15 dias. Se não for possível atender, ou se precisarmos de mais tempo, explicamos o
-          motivo. O atendimento é gratuito.
+          antes, em no máximo 15 dias.
         </p>
       </section>
 
