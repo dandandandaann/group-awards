@@ -1,4 +1,5 @@
-import { Component, inject, signal } from '@angular/core';
+import { Component, HostListener, inject, signal } from '@angular/core';
+import { Router } from '@angular/router';
 import { Title } from '@angular/platform-browser';
 import { ApiService } from '../../core/api.service';
 
@@ -6,7 +7,12 @@ import { ApiService } from '../../core/api.service';
   selector: 'app-about',
   template: `
     <article class="envelope-card about" aria-labelledby="about-title">
-      <p class="label">Sobre e privacidade</p>
+      <button type="button" class="back" aria-label="Voltar ao início" (click)="goHome()">
+        <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false">
+          <path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+      </button>
+      <p class="label">Política de privacidade:</p>
       <h1 id="about-title">Group Awards</h1>
       <p class="deadpan about-line">
         Cerimônia de premiação para o seu grupo. 
@@ -91,7 +97,13 @@ import { ApiService } from '../../core/api.service';
     </article>
   `,
   styles: `
-    .about { text-align: left; }
+    .about { text-align: left; max-width: 100%; }
+    .back { position: absolute; top: 1.4rem; left: 1.4rem; z-index: 2; display: grid; place-items: center;
+      width: 2.25rem; height: 2.25rem; padding: 0; background: transparent; color: var(--ga-accent);
+      border: 0; border-radius: 50%; cursor: pointer; }
+    .back:hover { background: rgba(142, 38, 34, 0.08); }
+    .back:focus-visible { outline: 2px solid var(--ga-accent); outline-offset: 2px; }
+    .about .label, .about .updated { display: block; max-width: none; margin-inline: auto; text-align: center; }
     .about > * { position: relative; z-index: 1; }
     .about h1, .about .label, .about-line { text-align: center; }
     .about-line { margin: 0 auto var(--space-6); color: var(--ga-ink-soft); }
@@ -104,14 +116,31 @@ import { ApiService } from '../../core/api.service';
   `,
 })
 export class AboutPage {
+  private router = inject(Router);
   readonly contactEmail = signal('');
   readonly failed = signal(false);
 
   constructor() {
-    inject(Title).setTitle('Sobre e privacidade · Group Awards');
+    inject(Title).setTitle('Política de privacidade · Group Awards');
     inject(ApiService).getSiteInfo().subscribe({
       next: (info) => (info.contactEmail ? this.contactEmail.set(info.contactEmail) : this.failed.set(true)),
       error: () => this.failed.set(true),
     });
+  }
+
+  goHome(): void {
+    this.router.navigateByUrl('/');
+  }
+
+  /** Modal behaviour: a click on the page area outside the card, or Escape, closes it. */
+  @HostListener('document:click', ['$event'])
+  onDocumentClick(event: MouseEvent): void {
+    const target = event.target as Element | null;
+    if (target?.closest('main') && !target.closest('.about')) this.goHome();
+  }
+
+  @HostListener('document:keydown.escape')
+  onEscape(): void {
+    this.goHome();
   }
 }

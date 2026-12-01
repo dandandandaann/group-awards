@@ -33,10 +33,5 @@
   <router-outlet />
 </main>
 @if (!bare()) {
-<footer class="app-footer" [class.notice-open]="notice()?.visible()">
-  @if (!onAbout()) {
-    <a routerLink="/sobre">Sobre e privacidade</a>
-  }
-</footer>
 <app-privacy-notice />
 }
