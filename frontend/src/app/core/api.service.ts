@@ -64,9 +64,17 @@ export interface CategoryResult {
   winnerIds: string[];
 }
 
+export interface SiteInfo {
+  contactEmail: string;
+}
+
 @Injectable({ providedIn: 'root' })
 export class ApiService {
   private readonly http = inject(HttpClient);
+
+  getSiteInfo(): Observable<SiteInfo> {
+    return this.http.get<SiteInfo>('/api/site-info');
+  }
 
   // ----- auth -----
   me(): Observable<{ id: string; email: string; displayName: string; isGlobalAdmin: boolean }> {

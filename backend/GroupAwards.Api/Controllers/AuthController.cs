@@ -6,6 +6,7 @@ using GroupAwards.Api.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.EntityFrameworkCore;
 
 namespace GroupAwards.Api.Controllers;
@@ -20,6 +21,7 @@ public class AuthController(
     /// <summary>Register a new account. First user becomes global admin (FR-1, FR-2, FR-4).</summary>
     [HttpPost("register")]
     [AllowAnonymous]
+    [EnableRateLimiting("register")]
     public async Task<ActionResult<AuthResponse>> Register(RegisterRequest request)
     {
         if (string.IsNullOrWhiteSpace(request.Email)
@@ -57,6 +59,7 @@ public class AuthController(
     /// <summary>Login with e-mail + password (FR-3, FR-5).</summary>
     [HttpPost("login")]
     [AllowAnonymous]
+    [EnableRateLimiting("login")]
     public async Task<ActionResult<AuthResponse>> Login(LoginRequest request)
     {
         var email = request.Email.Trim().ToLowerInvariant();

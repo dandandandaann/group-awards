@@ -2,6 +2,7 @@ import { Component, signal } from '@angular/core';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { AuthService } from '../../core/auth.service';
+import { apiErrorMessage } from '../../shared/api-error';
 import { DESK_STYLES } from './desk-styles';
 
 @Component({
@@ -33,8 +34,13 @@ import { DESK_STYLES } from './desk-styles';
         <a routerLink="/registrar" [queryParams]="{ redirect: route.snapshot.queryParamMap.get('redirect') ?? null }">Criar conta</a>
       </p>
     </section>
+    <p class="privacy-link"><a routerLink="/sobre">Política de privacidade</a></p>
   `,
-  styles: DESK_STYLES,
+  styles: DESK_STYLES + `
+    .envelope-card { margin-bottom: var(--space-3); }
+    .privacy-link { display: block; max-width: none; margin: 0 auto var(--space-6); text-align: center; }
+    .privacy-link a { font-size: 0.8125rem; color: var(--ga-ink-soft); }
+  `,
 })
 export class LoginPage {
   email = signal('');
@@ -52,7 +58,9 @@ export class LoginPage {
       error: (err) => {
         this.error.set(err.status === 403
           ? 'Esta conta está banida.'
-          : 'Credenciais inválidas.');
+          : err.status === 429
+            ? apiErrorMessage(err, 'Muitas tentativas. Tente novamente em alguns minutos.')
+            : 'Credenciais inválidas.');
         this.busy.set(false);
       },
     });

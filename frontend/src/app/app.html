@@ -32,3 +32,6 @@
 <main [class.is-bare]="bare()">
   <router-outlet />
 </main>
+@if (!bare()) {
+<app-privacy-notice />
+}

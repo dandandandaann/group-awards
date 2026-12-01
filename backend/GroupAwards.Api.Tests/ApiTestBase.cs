@@ -18,8 +18,12 @@ public class GroupAwardsApiFactory : WebApplicationFactory<Program>
 
     public SqliteConnection Connection => _connection;
 
+    /// <summary>Rate limiting is off for general tests; RateLimitTests turns it on via config.</summary>
+    protected virtual bool RateLimitingEnabled => false;
+
     protected override void ConfigureWebHost(Microsoft.AspNetCore.Hosting.IWebHostBuilder builder)
     {
+        builder.UseSetting("RateLimiting:Enabled", RateLimitingEnabled ? "true" : "false");
         _connection.Open();
         builder.ConfigureServices(services =>
         {
