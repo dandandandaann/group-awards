@@ -34,6 +34,8 @@ const PT_BR: Record<string, string> = {
 };
 
 export function apiErrorMessage(err: unknown, fallback: string): string {
+  // nginx rejects oversized bodies with an HTML 413 page, so there is no error.error to map.
+  if ((err as { status?: number } | null)?.status === 413) return 'Arquivo grande demais (máx 10 MB).';
   const raw = (err as { error?: { error?: unknown } } | null)?.error?.error;
   if (typeof raw !== 'string' || !raw.trim()) return fallback;
   const text = raw.trim();
