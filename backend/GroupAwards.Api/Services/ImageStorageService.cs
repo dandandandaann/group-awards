@@ -14,6 +14,9 @@ public class ImageStorageService
     private static readonly string[] AllowedContentTypes =
         ["image/jpeg", "image/png", "image/webp"];
 
+    // Caps parallel decode/resize/encode so a few big PNG uploads cannot exhaust container memory.
+    private static readonly SemaphoreSlim ProcessingGate = new(2);
+
     private readonly string _uploadDirectory;
     private readonly ILogger<ImageStorageService> _logger;
 
@@ -69,14 +72,23 @@ public class ImageStorageService
                 }
             }
 
-            using var thumb = NetVips.Image.ThumbnailBuffer(
-                bytes, TargetEdge, height: TargetEdge, size: NetVips.Enums.Size.Down);
-            output = format switch
+            ProcessingGate.Wait();
+            try
             {
-                "jpeg" => thumb.JpegsaveBuffer(q: 82, optimizeCoding: true, keep: NetVips.Enums.ForeignKeep.None),
-                "webp" => thumb.WebpsaveBuffer(q: 82, keep: NetVips.Enums.ForeignKeep.None),
-                _ => thumb.PngsaveBuffer(keep: NetVips.Enums.ForeignKeep.None),
-            };
+                using var thumb = NetVips.Image.ThumbnailBuffer(
+                    bytes, TargetEdge, height: TargetEdge, size: NetVips.Enums.Size.Down,
+                    outputProfile: "srgb");
+                output = format switch
+                {
+                    "jpeg" => thumb.JpegsaveBuffer(q: 82, optimizeCoding: true, keep: NetVips.Enums.ForeignKeep.None),
+                    "webp" => thumb.WebpsaveBuffer(q: 82, keep: NetVips.Enums.ForeignKeep.None),
+                    _ => thumb.PngsaveBuffer(keep: NetVips.Enums.ForeignKeep.None),
+                };
+            }
+            finally
+            {
+                ProcessingGate.Release();
+            }
         }
         catch (NetVips.VipsException ex)
         {

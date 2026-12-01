@@ -44,6 +44,32 @@ public class ImageUploadTests : ApiTestBase
     }
 
     [Fact]
+    public async Task Upload_ConvertsIccProfileToSrgbAndDropsIt()
+    {
+        byte[] source;
+        using (var plain = Image.Black(40, 20).NewFromImage(new double[] { 200, 80, 40 })
+            .Copy(interpretation: Enums.Interpretation.Srgb).Cast(Enums.BandFormat.Uchar))
+        using (var tagged = plain.IccTransform("p3"))
+        {
+            source = tagged.JpegsaveBuffer(q: 90);
+        }
+
+        using (var check = Image.NewFromBuffer(source))
+        {
+            Assert.Contains("icc-profile-data", check.GetFields());
+        }
+
+        var (bytes, _, _) = await UploadOkAsync(source, "image/jpeg", "p3.jpg");
+
+        using var stored = Image.NewFromBuffer(bytes);
+        var fields = stored.GetFields();
+        Assert.DoesNotContain("icc-profile-data", fields);
+        Assert.DoesNotContain("exif-data", fields);
+        Assert.Equal(40, stored.Width);
+        Assert.InRange(stored.Getpoint(5, 5)[0], 190, 210); // converted back to sRGB, not left as raw P3 values
+    }
+
+    [Fact]
     public async Task Upload_StripsExifGpsAndXmp()
     {
         var source = TestImages.JpegWithGps();
