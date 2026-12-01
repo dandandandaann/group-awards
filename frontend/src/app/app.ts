@@ -1,4 +1,4 @@
-import { Component, inject } from '@angular/core';
+import { Component, inject, viewChild } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { filter, map } from 'rxjs';
@@ -26,6 +26,17 @@ export class App {
         while (r.firstChild) r = r.firstChild;
         return r.data['bare'] === true;
       }),
+    ),
+    { initialValue: false },
+  );
+
+  readonly notice = viewChild(PrivacyNotice);
+
+  /** The about page is what the footer link points to, so the link is hidden there. */
+  readonly onAbout = toSignal(
+    this.router.events.pipe(
+      filter((e) => e instanceof NavigationEnd),
+      map((e) => e.urlAfterRedirects.split(/[?#]/)[0] === '/sobre'),
     ),
     { initialValue: false },
   );

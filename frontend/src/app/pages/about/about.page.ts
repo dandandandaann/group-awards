@@ -42,7 +42,7 @@ import { ApiService } from '../../core/api.service';
       <section aria-labelledby="cookies">
         <h2 id="cookies">Cookies e armazenamento local</h2>
         <p>
-          O site não usa cookies. Ao entrar, guardamos um token de sessão no armazenamento local (localStorage) do seu
+          O Group Awards não define cookies. Ao entrar, guardamos um token de sessão no armazenamento local (localStorage) do seu
           navegador. Ele é necessário para o site funcionar e some quando você sai da conta.
         </p>
       </section>
