@@ -38,7 +38,7 @@ import { DESK_STYLES } from './desk-styles';
   `,
   styles: DESK_STYLES + `
     .envelope-card { margin-bottom: var(--space-3); }
-    .privacy-link { text-align: center; margin: 0 0 var(--space-6); }
+    .privacy-link { display: block; max-width: none; margin: 0 auto var(--space-6); text-align: center; }
     .privacy-link a { font-size: 0.8125rem; color: var(--ga-ink-soft); }
   `,
 })
