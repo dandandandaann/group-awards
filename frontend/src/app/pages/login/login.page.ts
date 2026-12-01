@@ -2,6 +2,7 @@ import { Component, signal } from '@angular/core';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { AuthService } from '../../core/auth.service';
+import { apiErrorMessage } from '../../shared/api-error';
 import { DESK_STYLES } from './desk-styles';
 
 @Component({
@@ -52,7 +53,9 @@ export class LoginPage {
       error: (err) => {
         this.error.set(err.status === 403
           ? 'Esta conta está banida.'
-          : 'Credenciais inválidas.');
+          : err.status === 429
+            ? apiErrorMessage(err, 'Muitas tentativas. Tente novamente em alguns minutos.')
+            : 'Credenciais inválidas.');
         this.busy.set(false);
       },
     });

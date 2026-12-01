@@ -3,6 +3,7 @@ using GroupAwards.Api.Data;
 using GroupAwards.Api.Models;
 using GroupAwards.Api.Services;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
+using System.Threading.RateLimiting;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
@@ -37,8 +38,62 @@ builder.Services
     });
 builder.Services.AddAuthorization();
 
+// Per-client-IP fixed-window limits on login/register. Behind Cloudflare + nginx the real IP
+// is in CF-Connecting-IP (nginx forwards it); fall back to X-Real-IP, then the socket address.
+var rateLimiting = builder.Configuration.GetSection("RateLimiting");
+var rateLimitingEnabled = rateLimiting.GetValue("Enabled", true);
+var loginPermits = rateLimiting.GetValue("LoginPermitLimit", 10);
+var loginWindow = TimeSpan.FromMinutes(rateLimiting.GetValue("LoginWindowMinutes", 1.0));
+var registerPermits = rateLimiting.GetValue("RegisterPermitLimit", 5);
+var registerWindow = TimeSpan.FromMinutes(rateLimiting.GetValue("RegisterWindowMinutes", 10.0));
+
+static string ClientIp(HttpContext context)
+{
+    var headers = context.Request.Headers;
+    if (!string.IsNullOrWhiteSpace(headers["CF-Connecting-IP"]))
+    {
+        return headers["CF-Connecting-IP"].ToString().Trim();
+    }
+    if (!string.IsNullOrWhiteSpace(headers["X-Real-IP"]))
+    {
+        return headers["X-Real-IP"].ToString().Trim();
+    }
+    return context.Connection.RemoteIpAddress?.ToString() ?? "unknown";
+}
+
+builder.Services.AddRateLimiter(options =>
+{
+    options.OnRejected = async (context, token) =>
+    {
+        var response = context.HttpContext.Response;
+        response.StatusCode = StatusCodes.Status429TooManyRequests;
+        if (context.Lease.TryGetMetadata(MetadataName.RetryAfter, out var retryAfter))
+        {
+            response.Headers.RetryAfter = ((int)Math.Ceiling(retryAfter.TotalSeconds)).ToString();
+        }
+        await response.WriteAsJsonAsync(
+            new { error = "Muitas tentativas. Tente novamente em alguns minutos." }, token);
+    };
+
+    RateLimitPartition<string> Partition(HttpContext context, string name, int permits, TimeSpan window) =>
+        RateLimitPartition.GetFixedWindowLimiter($"{name}:{ClientIp(context)}", _ => new FixedWindowRateLimiterOptions
+        {
+            PermitLimit = permits,
+            Window = window,
+            QueueLimit = 0,
+        });
+
+    options.AddPolicy("login", context => rateLimitingEnabled
+        ? Partition(context, "login", loginPermits, loginWindow)
+        : RateLimitPartition.GetNoLimiter("login"));
+    options.AddPolicy("register", context => rateLimitingEnabled
+        ? Partition(context, "register", registerPermits, registerWindow)
+        : RateLimitPartition.GetNoLimiter("register"));
+});
+
 var app = builder.Build();
 
+app.UseRateLimiter();
 app.UseAuthentication();
 app.UseAuthorization();
 app.MapControllers();

@@ -30,6 +30,7 @@ const PT_BR: Record<string, string> = {
   'Email already registered.': 'Este e-mail já está cadastrado.',
   'Invalid credentials.': 'Credenciais inválidas.',
   'This account is banned.': 'Esta conta está banida.',
+  'Muitas tentativas. Tente novamente em alguns minutos.': 'Muitas tentativas. Tente novamente em alguns minutos.',
 };
 
 export function apiErrorMessage(err: unknown, fallback: string): string {
