@@ -14,10 +14,10 @@
     </a>
     <div class="topbar-end">
       @if (auth.currentUser(); as user) {
-        <button type="button" class="avatar" popovertarget="user-menu" [attr.aria-label]="'Conta de ' + user.displayName">
+        <button type="button" class="avatar" popovertarget="user-menu" [attr.aria-label]="'Conta de ' + user.displayName" #avatar>
           {{ initials(user.displayName) }}
         </button>
-        <div id="user-menu" popover class="user-menu" #menu>
+        <div id="user-menu" popover class="user-menu" #menu (beforetoggle)="onMenuToggle($event)">
           <p class="user-menu-name">{{ user.displayName }}</p>
           @if (user.isGlobalAdmin) {
             <a routerLink="/admin" class="user-menu-item" (click)="menu.hidePopover()">Administração</a>

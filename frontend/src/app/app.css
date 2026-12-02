@@ -78,7 +78,8 @@
 .avatar:hover { background: var(--ga-accent-deep); }
 .avatar:focus-visible { border-radius: 50%; }
 
-/* The account menu: a small cream card under the avatar */
+/* The account menu: a small cream card under the avatar.
+   top/right are fallbacks; App.placeMenu() sets them from the avatar's box on open. */
 .user-menu {
   position: fixed;
   inset: auto;
