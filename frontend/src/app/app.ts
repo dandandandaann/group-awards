@@ -1,4 +1,4 @@
-import { Component, inject } from '@angular/core';
+import { Component, ElementRef, HostListener, inject, viewChild } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { filter, map } from 'rxjs';
@@ -29,6 +29,32 @@ export class App {
     ),
     { initialValue: false },
   );
+
+  private readonly avatar = viewChild<ElementRef<HTMLElement>>('avatar');
+  private readonly menu = viewChild<ElementRef<HTMLElement>>('menu');
+
+  /** The account menu lives in the top layer, so it is placed from the avatar's on-screen box
+   *  each time it opens: right edges aligned, just under the avatar. */
+  onMenuToggle(event: Event): void {
+    if ((event as ToggleEvent).newState === 'open') this.placeMenu();
+  }
+
+  /** Keeps an open menu under the avatar when the window resizes or the page scrolls. */
+  @HostListener('window:resize')
+  @HostListener('window:scroll')
+  followAvatar(): void {
+    if (this.menu()?.nativeElement.matches(':popover-open')) this.placeMenu();
+  }
+
+  private placeMenu(): void {
+    const anchor = this.avatar()?.nativeElement;
+    const menu = this.menu()?.nativeElement;
+    if (!anchor || !menu) return;
+    const box = anchor.getBoundingClientRect();
+    const viewportWidth = document.documentElement.clientWidth;
+    menu.style.top = `${Math.round(box.bottom + 8)}px`;
+    menu.style.right = `${Math.max(8, Math.round(viewportWidth - box.right))}px`;
+  }
 
   /** Up to two initials for the avatar: "Daniel Alves" -> "DA", "Ana" -> "AN". */
   initials(name: string): string {
