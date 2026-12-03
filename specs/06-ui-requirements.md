@@ -149,7 +149,9 @@ The API answers errors in English (`{ "error": "Title is required." }`). The fro
 | Category already revealed. | Esta categoria já foi revelada. |
 | Voting is only allowed while the award is open. | Votação encerrada. |
 | No file uploaded. | Escolha uma foto para enviar. |
-| Only jpg, png and webp images are allowed. | A foto precisa ser jpg, png ou webp. |
+| Only jpg, png, webp and heic images are allowed. | A foto precisa ser jpg, png, webp ou heic. |
+| Image dimensions are too large. | A foto tem resolução alta demais (máx 50 megapixels). |
+| The file is not a valid image. | Não foi possível ler esta foto. Tente outra imagem. |
 | Image must be between 1 byte and 2 MB. | A foto pode ter no máximo 2 MB. |
 | You cannot ban yourself. | Não é possível banir a própria conta. |
 | Password must be at least 6 characters. | A senha precisa ter pelo menos 6 caracteres. |
