@@ -10,8 +10,7 @@ public static partial class SentryScrubber
     [GeneratedRegex(@"/awards/(?!(?:mine|voted)(?:[/?#]|$))[^/?#]+", RegexOptions.IgnoreCase)]
     private static partial Regex SlugPattern();
 
-    private static readonly string[] RemovedHeaders =
-        ["Authorization", "Cookie", "Set-Cookie", "CF-Connecting-IP", "X-Forwarded-For", "X-Real-IP", "Referer"];
+    private static readonly string[] AllowedHeaders = ["Accept", "User-Agent", "Content-Type"];
 
     public static string ScrubSlug(string value) => SlugPattern().Replace(value, "/awards/:slug");
 
@@ -22,12 +21,11 @@ public static partial class SentryScrubber
         var request = sentryEvent.Request;
         request.QueryString = null;
         request.Cookies = null;
-        foreach (var header in RemovedHeaders)
+        request.Data = null;
+        request.Env.Clear();
+        foreach (var key in request.Headers.Keys.Where(k => !AllowedHeaders.Contains(k, StringComparer.OrdinalIgnoreCase)).ToList())
         {
-            foreach (var key in request.Headers.Keys.Where(k => string.Equals(k, header, StringComparison.OrdinalIgnoreCase)).ToList())
-            {
-                request.Headers.Remove(key);
-            }
+            request.Headers.Remove(key);
         }
         if (request.Url is { } url)
         {
@@ -39,6 +37,45 @@ public static partial class SentryScrubber
             sentryEvent.TransactionName = ScrubSlug(transaction);
         }
 
+        if (sentryEvent.Message is { } message)
+        {
+            message.Message = message.Message is { } m ? ScrubSlug(m) : null;
+            message.Formatted = message.Formatted is { } f ? ScrubSlug(f) : null;
+        }
+
+        if (sentryEvent.SentryExceptions is { } exceptions)
+        {
+            foreach (var exception in exceptions)
+            {
+                exception.Value = exception.Value is { } v ? ScrubSlug(v) : null;
+            }
+        }
+
+        foreach (var pair in sentryEvent.Extra.ToList())
+        {
+            if (pair.Value is string text)
+            {
+                sentryEvent.SetExtra(pair.Key, ScrubSlug(text));
+            }
+        }
+
+        foreach (var pair in sentryEvent.Tags.ToList())
+        {
+            if (pair.Value is { } tag)
+            {
+                sentryEvent.SetTag(pair.Key, ScrubSlug(tag));
+            }
+        }
+
         return sentryEvent;
     }
+
+    /// <summary>Breadcrumbs are immutable in Sentry 7.x, so they are rebuilt with scrubbed text at capture time.</summary>
+    public static Breadcrumb? BeforeBreadcrumb(Breadcrumb breadcrumb, SentryHint hint) =>
+        new(
+            ScrubSlug(breadcrumb.Message ?? string.Empty),
+            breadcrumb.Type ?? string.Empty,
+            breadcrumb.Data?.ToDictionary(d => d.Key, d => ScrubSlug(d.Value)),
+            breadcrumb.Category,
+            breadcrumb.Level);
 }

@@ -20,6 +20,7 @@ builder.WebHost.UseSentry(o =>
     o.MaxRequestBodySize = Sentry.Extensibility.RequestSize.None;
     o.MinimumEventLevel = LogLevel.Error;
     o.SetBeforeSend(GroupAwards.Api.Services.SentryScrubber.BeforeSend);
+    o.SetBeforeBreadcrumb(GroupAwards.Api.Services.SentryScrubber.BeforeBreadcrumb);
 });
 
 builder.Services.AddControllers();
@@ -126,13 +127,7 @@ app.MapGet("/api/site-info", (IConfiguration config, HttpContext context) =>
 // Lets operators confirm error reporting end to end. Only mapped when explicitly enabled.
 if (builder.Configuration.GetValue("Sentry:EnableTestEndpoint", false))
 {
-    app.MapGet("/api/_diagnostics/sentry-test", () =>
-    {
-        throw new InvalidOperationException("bugsink-api-test");
-#pragma warning disable CS0162
-        return Results.Ok();
-#pragma warning restore CS0162
-    });
+    app.MapGet("/api/_diagnostics/sentry-test", IResult () => throw new InvalidOperationException("bugsink-api-test"));
 }
 
 // Public nominee image serving (FR-40, NFR-6): content type stored at upload, served verbatim,
