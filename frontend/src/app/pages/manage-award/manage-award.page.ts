@@ -46,7 +46,7 @@ import { apiErrorMessage } from '../../shared/api-error';
     .ma-copy .ga-icon { width: 12px; height: 12px; }
 
     .ma-toast { position: fixed; top: var(--space-4); left: 50%; transform: translateX(-50%); z-index: 200;
-      width: max-content; max-width: calc(100vw - 2 * var(--space-4)); padding: var(--space-3) var(--space-5);
+      box-sizing: border-box; overflow-wrap: anywhere; width: max-content; max-width: calc(100vw - 2 * var(--space-4)); padding: var(--space-3) var(--space-5);
       border-radius: var(--radius-xs); box-shadow: var(--shadow-lifted); font-size: var(--text-sm);
       background: var(--ga-accent); color: var(--ga-cream); }
     .ma-toast[data-kind='success'] { background: var(--ga-mint); color: var(--ga-mint-ink); }
