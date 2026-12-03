@@ -10,6 +10,18 @@ using Microsoft.IdentityModel.Tokens;
 
 var builder = WebApplication.CreateBuilder(args);
 
+// Error reporting to Bugsink (Sentry-compatible). With no Sentry:Dsn the SDK is disabled.
+builder.WebHost.UseSentry(o =>
+{
+    o.Dsn = builder.Configuration["Sentry:Dsn"] ?? string.Empty;
+    o.Environment = builder.Configuration["Sentry:Environment"] is { Length: > 0 } env ? env : "production";
+    o.SendDefaultPii = false;
+    o.TracesSampleRate = 0;
+    o.MaxRequestBodySize = Sentry.Extensibility.RequestSize.None;
+    o.MinimumEventLevel = LogLevel.Error;
+    o.SetBeforeSend(GroupAwards.Api.Services.SentryScrubber.BeforeSend);
+});
+
 builder.Services.AddControllers();
 
 builder.Services.AddDbContext<GroupAwardsDbContext>(options =>
@@ -110,6 +122,18 @@ app.MapGet("/api/site-info", (IConfiguration config, HttpContext context) =>
     context.Response.Headers.CacheControl = "public, max-age=300";
     return Results.Ok(new { contactEmail = config["Site:ContactEmail"] });
 });
+
+// Lets operators confirm error reporting end to end. Only mapped when explicitly enabled.
+if (builder.Configuration.GetValue("Sentry:EnableTestEndpoint", false))
+{
+    app.MapGet("/api/_diagnostics/sentry-test", () =>
+    {
+        throw new InvalidOperationException("bugsink-api-test");
+#pragma warning disable CS0162
+        return Results.Ok();
+#pragma warning restore CS0162
+    });
+}
 
 // Public nominee image serving (FR-40, NFR-6): content type stored at upload, served verbatim,
 // nosniff, no path traversal (service sanitizes the filename).
