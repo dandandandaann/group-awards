@@ -19,6 +19,7 @@
     "@angular/router": "^22.2.0",
     "@fontsource-variable/fraunces": "^5.3.0",
     "@fontsource-variable/jost": "^5.3.0",
+    "@sentry/angular": "11.23.0",
     "canvas-confetti": "^1.9.4",
     "rxjs": "~7.8.0",
     "tslib": "^2.3.0"
