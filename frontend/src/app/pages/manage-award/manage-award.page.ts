@@ -45,6 +45,13 @@ import { apiErrorMessage } from '../../shared/api-error';
     .ma-copy { min-width: 7.5rem; }
     .ma-copy .ga-icon { width: 12px; height: 12px; }
 
+    .ma-toast { position: fixed; top: var(--space-4); left: 50%; transform: translateX(-50%); z-index: 200;
+      width: max-content; max-width: calc(100vw - 2 * var(--space-4)); padding: var(--space-3) var(--space-5);
+      border-radius: var(--radius-xs); box-shadow: var(--shadow-lifted); font-size: var(--text-sm);
+      background: var(--ga-accent); color: var(--ga-cream); }
+    .ma-toast[data-kind='success'] { background: var(--ga-mint); color: var(--ga-mint-ink); }
+    .ma-upload[aria-disabled='true'] { opacity: 0.6; pointer-events: none; }
+
     .ma-error { margin: 0 0 var(--space-5); padding: var(--space-3) var(--space-4); background: var(--ga-error-bg);
       color: var(--ga-error); border-radius: var(--radius-sm); font-size: var(--text-sm); }
 
@@ -129,6 +136,9 @@ export class ManageAwardPage implements OnInit {
   loading = signal(true);
   notFound = signal(false);
   error = signal('');
+  toast = signal<{ kind: 'success' | 'error'; text: string } | null>(null);
+  uploadingId = signal<string | null>(null);
+  private toastTimer: ReturnType<typeof setTimeout> | undefined;
   copied = signal(false);
   justRevealedId = signal<string | null>(null);
 
@@ -372,12 +382,27 @@ export class ManageAwardPage implements OnInit {
   uploadImage(nominee: Nominee, event: Event): void {
     const input = event.target as HTMLInputElement;
     const file = input.files?.[0];
-    if (!file) return;
+    input.value = ''; // lets the same file be picked again after a failure
+    if (!file || this.uploadingId()) return;
+    this.uploadingId.set(nominee.id);
     this.api.uploadNomineeImage(nominee.id, file).subscribe({
-      next: () => this.refresh(),
-      error: (err) => this.error.set(apiErrorMessage(err, 'Erro no upload (jpg/png/webp/heic, máx 10 MB).')),
+      next: () => {
+        this.uploadingId.set(null);
+        this.showToast('success', 'Foto enviada.');
+        this.refresh();
+      },
+      error: (err) => {
+        this.uploadingId.set(null);
+        this.showToast('error', apiErrorMessage(err, 'Não foi possível enviar a foto. Tente novamente.'));
+      },
     });
-    input.value = '';
+  }
+
+  /** Floating toast (never shifts the layout); clears itself after ~4 s. */
+  private showToast(kind: 'success' | 'error', text: string): void {
+    clearTimeout(this.toastTimer);
+    this.toast.set({ kind, text });
+    this.toastTimer = setTimeout(() => this.toast.set(null), 4000);
   }
 
   // ----- reveal -----
