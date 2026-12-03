@@ -43,6 +43,7 @@ services:
       context: ./frontend
       args:
         BUGSINK_DSN_WEB: ${BUGSINK_DSN_WEB:-}
+        SENTRY_ENVIRONMENT: ${SENTRY_ENVIRONMENT:-production}
     container_name: group-awards-web
     # Reuse the shared nginx.conf, retargeting the upstream at the unique alias.
     command:
