@@ -32,10 +32,11 @@ public class ImageStorageService
     /// The format comes from the file's bytes, never from its name or claimed content type: iPhones may send
     /// HEIC named .jpg, or a content type such as image/jpg. HEIC/HEIF is stored as JPEG.
     /// </summary>
-    public (string FileName, string ContentType) Save(IFormFile file)
+    public (string FileName, string ContentType) Save(IFormFile file, Guid? nomineeId = null)
     {
         if (file.Length is <= 0 or > MaxFileSizeBytes)
         {
+            LogRejection(file.Length <= 0 ? "Empty" : "TooLarge", file, nomineeId);
             throw new ArgumentException("Image must be between 1 byte and 10 MB.");
         }
 
@@ -48,9 +49,12 @@ public class ImageStorageService
 
         string format;
         byte[] output;
+        string? loader = null;
+        int? width = null;
+        int? height = null;
         try
         {
-            var loader = NetVips.Image.FindLoadBuffer(bytes);
+            loader = NetVips.Image.FindLoadBuffer(bytes);
             format = loader switch
             {
                 "VipsForeignLoadJpegBuffer" => "jpeg",
@@ -58,14 +62,17 @@ public class ImageStorageService
                 "VipsForeignLoadWebpBuffer" => "webp",
                 // HEIC/HEIF (and AVIF, same loader): browsers can't show HEIC, so it is stored as JPEG.
                 HeifLoader => "jpeg",
-                _ => throw new ArgumentException(UnsupportedFormatMessage),
+                _ => throw new UnsupportedFormatException(),
             };
 
             using (var header = NetVips.Image.NewFromBuffer(bytes))
             {
+                width = header.Width;
+                height = header.Height;
                 if (header.Width > MaxEdge || header.Height > MaxEdge
                     || (long)header.Width * header.Height > MaxPixels)
                 {
+                    LogRejection("PixelCapExceeded", file, nomineeId, bytes, loader, width, height);
                     throw new ArgumentException("Image dimensions are too large.");
                 }
             }
@@ -96,9 +103,14 @@ public class ImageStorageService
                 ProcessingGate.Release();
             }
         }
+        catch (UnsupportedFormatException)
+        {
+            LogRejection("UnsupportedFormat", file, nomineeId, bytes, loader);
+            throw new ArgumentException(UnsupportedFormatMessage);
+        }
         catch (Exception ex) when (ex is NetVips.VipsException or ImageMagick.MagickException)
         {
-            _logger.LogInformation(ex, "Rejected undecodable image upload.");
+            LogRejection("Undecodable", file, nomineeId, bytes, loader, width, height, ex);
             throw new ArgumentException("The file is not a valid image.");
         }
 
@@ -112,6 +124,43 @@ public class ImageStorageService
         File.WriteAllBytes(Path.Combine(_uploadDirectory, fileName), output);
         return (fileName, contentType);
     }
+
+    /// <summary>Logs a request with no file or an empty one, which the controller rejects before Save.</summary>
+    public void LogEmptyUpload(IFormFile? file, Guid nomineeId) => LogRejection("Empty", file, nomineeId);
+
+    /// <summary>
+    /// One structured line per rejected upload. Logs only the extension (never the file name), the claimed
+    /// content type, the detected loader and the first 16 bytes (signature / ftyp brand), never the contents.
+    /// </summary>
+    private void LogRejection(
+        string reason, IFormFile? file, Guid? nomineeId, byte[]? bytes = null, string? loader = null,
+        int? width = null, int? height = null, Exception? ex = null)
+    {
+        var head = bytes ?? ReadHead(file);
+        var firstBytes = Convert.ToHexString(head.AsSpan(0, Math.Min(16, head.Length)));
+        var extension = file is null ? null : Path.GetExtension(file.FileName).ToLowerInvariant();
+        _logger.LogWarning(
+            "Rejected image upload. Reason={Reason} NomineeId={NomineeId} Loader={Loader} ContentType={ContentType} " +
+            "Extension={Extension} SizeBytes={SizeBytes} FirstBytes={FirstBytes} Width={Width} Height={Height} " +
+            "ExceptionType={ExceptionType} ExceptionMessage={ExceptionMessage}",
+            reason, nomineeId, loader, file?.ContentType, extension, file?.Length, firstBytes, width, height,
+            ex?.GetType().Name, ex?.Message);
+    }
+
+    private static byte[] ReadHead(IFormFile? file)
+    {
+        if (file is null || file.Length == 0)
+        {
+            return [];
+        }
+
+        using var stream = file.OpenReadStream();
+        var buffer = new byte[16];
+        var read = stream.Read(buffer, 0, buffer.Length);
+        return buffer[..read];
+    }
+
+    private sealed class UnsupportedFormatException : Exception;
 
     /// <summary>
     /// Decodes HEIC/HEIF/AVIF with Magick.NET, because the bundled libvips reads HEIF headers but has no
