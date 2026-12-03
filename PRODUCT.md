@@ -35,7 +35,7 @@ Self-serve awards for small informal groups: no public directory, no ticketing â
 - Registered users vote one per category; votes editable while Open.
 - Organizer sees who voted (never what they voted).
 - Winner reveal is per category, manual, only after Close; ties produce multiple winners; revealed results permanent.
-- Nominee photos: optional, jpg/png/webp, max 10 MB upload; stored re-encoded, metadata stripped, long edge <= 1600 px.
+- Nominee photos: optional, jpg/png/webp/heic (heic stored as jpg), max 10 MB and ~50 MP upload; stored re-encoded, metadata stripped, long edge <= 1600 px.
 - No e-mail infrastructure; global admin handles password resets.
 - First registered user is global admin.
 

@@ -7,12 +7,12 @@ namespace GroupAwards.Api.Services;
 public class ImageStorageService
 {
     public const long MaxFileSizeBytes = 10 * 1024 * 1024;
-    private const int MaxPixels = 40_000_000;
+    // Fits 48 MP iPhone (8064x6048) and 50 MP Android (8160x6144) photos.
+    public const int MaxPixels = 52_000_000;
     private const int MaxEdge = 16384;
     private const int TargetEdge = 1600;
-    private static readonly string[] AllowedExtensions = [".jpg", ".jpeg", ".png", ".webp"];
-    private static readonly string[] AllowedContentTypes =
-        ["image/jpeg", "image/png", "image/webp"];
+    private const string UnsupportedFormatMessage = "Only jpg, png, webp and heic images are allowed.";
+    private const string HeifLoader = "VipsForeignLoadHeifBuffer";
 
     // Caps parallel decode/resize/encode so a few big PNG uploads cannot exhaust container memory.
     private static readonly SemaphoreSlim ProcessingGate = new(2);
@@ -27,17 +27,13 @@ public class ImageStorageService
         Directory.CreateDirectory(_uploadDirectory);
     }
 
-    /// <summary>Validates and saves an upload; returns (filename, contentType). Throws ArgumentException on invalid input.</summary>
+    /// <summary>
+    /// Validates and saves an upload; returns (filename, contentType). Throws ArgumentException on invalid input.
+    /// The format comes from the file's bytes, never from its name or claimed content type: iPhones may send
+    /// HEIC named .jpg, or a content type such as image/jpg. HEIC/HEIF is stored as JPEG.
+    /// </summary>
     public (string FileName, string ContentType) Save(IFormFile file)
     {
-        var extension = Path.GetExtension(file.FileName).ToLowerInvariant();
-        if (!AllowedExtensions.Contains(extension)
-            || file.ContentType is null
-            || !AllowedContentTypes.Contains(file.ContentType.ToLowerInvariant()))
-        {
-            throw new ArgumentException("Only jpg, png and webp images are allowed.");
-        }
-
         if (file.Length is <= 0 or > MaxFileSizeBytes)
         {
             throw new ArgumentException("Image must be between 1 byte and 10 MB.");
@@ -60,7 +56,9 @@ public class ImageStorageService
                 "VipsForeignLoadJpegBuffer" => "jpeg",
                 "VipsForeignLoadPngBuffer" => "png",
                 "VipsForeignLoadWebpBuffer" => "webp",
-                _ => throw new ArgumentException("Only jpg, png and webp images are allowed."),
+                // HEIC/HEIF (and AVIF, same loader): browsers can't show HEIC, so it is stored as JPEG.
+                HeifLoader => "jpeg",
+                _ => throw new ArgumentException(UnsupportedFormatMessage),
             };
 
             using (var header = NetVips.Image.NewFromBuffer(bytes))
@@ -75,14 +73,22 @@ public class ImageStorageService
             ProcessingGate.Wait();
             try
             {
-                using var thumb = NetVips.Image.ThumbnailBuffer(
-                    bytes, TargetEdge, height: TargetEdge, size: NetVips.Enums.Size.Down,
-                    outputProfile: "srgb");
+                using var heif = loader == HeifLoader ? DecodeHeif(bytes) : null;
+                using var thumb = heif is not null
+                    ? heif.ThumbnailImage(TargetEdge, height: TargetEdge, size: NetVips.Enums.Size.Down)
+                    : NetVips.Image.ThumbnailBuffer(
+                        bytes, TargetEdge, height: TargetEdge, size: NetVips.Enums.Size.Down,
+                        outputProfile: "srgb");
+                // JPEG has no alpha: a transparent HEIF is flattened onto white, not black.
+                using var flat = format == "jpeg" && thumb.HasAlpha()
+                    ? thumb.Flatten(background: [255, 255, 255])
+                    : null;
+                var image = flat ?? thumb;
                 output = format switch
                 {
-                    "jpeg" => thumb.JpegsaveBuffer(q: 82, optimizeCoding: true, keep: NetVips.Enums.ForeignKeep.None),
-                    "webp" => thumb.WebpsaveBuffer(q: 82, keep: NetVips.Enums.ForeignKeep.None),
-                    _ => thumb.PngsaveBuffer(keep: NetVips.Enums.ForeignKeep.None),
+                    "jpeg" => image.JpegsaveBuffer(q: 82, optimizeCoding: true, keep: NetVips.Enums.ForeignKeep.None),
+                    "webp" => image.WebpsaveBuffer(q: 82, keep: NetVips.Enums.ForeignKeep.None),
+                    _ => image.PngsaveBuffer(keep: NetVips.Enums.ForeignKeep.None),
                 };
             }
             finally
@@ -90,7 +96,7 @@ public class ImageStorageService
                 ProcessingGate.Release();
             }
         }
-        catch (NetVips.VipsException ex)
+        catch (Exception ex) when (ex is NetVips.VipsException or ImageMagick.MagickException)
         {
             _logger.LogInformation(ex, "Rejected undecodable image upload.");
             throw new ArgumentException("The file is not a valid image.");
@@ -105,6 +111,32 @@ public class ImageStorageService
         var fileName = $"{Guid.NewGuid():N}{storedExtension}";
         File.WriteAllBytes(Path.Combine(_uploadDirectory, fileName), output);
         return (fileName, contentType);
+    }
+
+    /// <summary>
+    /// Decodes HEIC/HEIF/AVIF with Magick.NET, because the bundled libvips reads HEIF headers but has no
+    /// HEVC decoder. Returns sRGB 8-bit pixels, rotated upright, as an in-memory NetVips image.
+    /// The coder is forced to HEIC so ImageMagick never sniffs the bytes into another format.
+    /// </summary>
+    private static NetVips.Image DecodeHeif(byte[] bytes)
+    {
+        using var magick = new ImageMagick.MagickImage(
+            bytes, new ImageMagick.MagickReadSettings { Format = ImageMagick.MagickFormat.Heic });
+        magick.AutoOrient();
+        // Shrink here (never enlarge) so a 48 MP photo is not copied around at full size.
+        magick.Resize(new ImageMagick.MagickGeometry(TargetEdge, TargetEdge) { Greater = true });
+        if (magick.GetColorProfile() is not null)
+        {
+            magick.TransformColorSpace(ImageMagick.ColorProfiles.SRGB);
+        }
+
+        var bands = magick.HasAlpha ? 4 : 3;
+        var pixels = magick.GetPixels().ToByteArray(magick.HasAlpha ? "RGBA" : "RGB")
+            ?? throw new ImageMagick.MagickCorruptImageErrorException("No pixel data.");
+        using var raw = NetVips.Image.NewFromMemory(
+            pixels, (int)magick.Width, (int)magick.Height, bands, NetVips.Enums.BandFormat.Uchar);
+        // Copy out of the managed buffer so the image does not depend on `pixels` staying pinned.
+        return raw.Copy(interpretation: NetVips.Enums.Interpretation.Srgb).CopyMemory();
     }
 
     /// <summary>Best-effort file deletion (FR-19).</summary>

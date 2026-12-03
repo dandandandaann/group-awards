@@ -160,6 +160,92 @@ public class ImageUploadTests : ApiTestBase
 
     private const long ImageStorageServiceLimit = GroupAwards.Api.Services.ImageStorageService.MaxFileSizeBytes;
 
+    [Theory]
+    [InlineData("image/heic", "IMG_0001.HEIC")]
+    [InlineData("image/heif", "IMG_0001.heif")]
+    [InlineData("image/jpeg", "IMG_0001.jpg")] // iPhones can send HEIC bytes under a JPEG name and type
+    [InlineData("application/octet-stream", "IMG_0001")]
+    public async Task Upload_Heic_IsStoredAsJpeg(string contentType, string name)
+    {
+        var (bytes, type, url) = await UploadOkAsync(TestImages.Heic(), contentType, name);
+
+        Assert.Equal("image/jpeg", type);
+        Assert.EndsWith(".jpg", url);
+        Assert.Equal("VipsForeignLoadJpegBuffer", Image.FindLoadBuffer(bytes));
+        using var stored = Image.NewFromBuffer(bytes);
+        Assert.Equal(96, stored.Width);
+        Assert.Equal(64, stored.Height);
+        Assert.InRange(stored.Getpoint(10, 10)[0], 185, 215);
+    }
+
+    [Fact]
+    public async Task Upload_RotatedHeic_IsUprightAndRotatedOnce()
+    {
+        var (bytes, _, _) = await UploadOkAsync(TestImages.HeicRotated(), "image/heic", "IMG_0002.HEIC");
+
+        using var stored = Image.NewFromBuffer(bytes);
+        Assert.Equal(60, stored.Width);
+        Assert.Equal(120, stored.Height);
+        Assert.InRange(stored.Getpoint(30, 5)[0], 190, 255);  // red on top
+        Assert.InRange(stored.Getpoint(30, 115)[2], 190, 255); // blue at the bottom
+        Assert.DoesNotContain("exif-data", stored.GetFields());
+    }
+
+    [Fact]
+    public async Task Upload_TransparentHeif_IsFlattenedOntoWhite()
+    {
+        var (bytes, type, _) = await UploadOkAsync(TestImages.TransparentAvif(), "image/avif", "a.avif");
+
+        Assert.Equal("image/jpeg", type);
+        using var stored = Image.NewFromBuffer(bytes);
+        Assert.False(stored.HasAlpha());
+        Assert.All(stored.Getpoint(5, 5), v => Assert.InRange(v, 245, 255));
+    }
+
+    [Theory]
+    [InlineData("image/jpg", "IMG_0002.JPG")]
+    [InlineData("application/octet-stream", "photo")]
+    [InlineData("", "photo.jpeg")]
+    public async Task Upload_JpegWithUnusualTypeOrName_IsAccepted(string contentType, string name)
+    {
+        var nomineeId = await CreateNomineeAsync();
+        using var content = new MultipartFormDataContent();
+        var fileContent = new ByteArrayContent(TestImages.Jpeg(60, 40));
+        if (contentType != "")
+        {
+            fileContent.Headers.ContentType = new MediaTypeHeaderValue(contentType);
+        }
+        content.Add(fileContent, "file", name);
+
+        var response = await Client.PostAsync($"/api/nominees/{nomineeId}/image", content);
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        Assert.EndsWith(".jpg", (await ReadJsonAsync(response)).GetProperty("imageUrl").GetString());
+    }
+
+    [Fact]
+    public async Task Upload_48MegapixelPhoto_IsAccepted()
+    {
+        // iPhone 48 MP sensor size; was rejected by the old 40 MP cap.
+        var (bytes, _, _) = await UploadOkAsync(TestImages.Jpeg(8064, 6048), "image/jpeg", "48mp.jpg");
+
+        using var stored = Image.NewFromBuffer(bytes);
+        Assert.Equal(1600, stored.Width);
+    }
+
+    [Fact]
+    public async Task Upload_UnsupportedFormat_ReturnsBadRequestWithMessage()
+    {
+        var nomineeId = await CreateNomineeAsync();
+        using var gif = Image.Black(10, 10).Cast(Enums.BandFormat.Uchar);
+
+        var response = await UploadAsync(nomineeId, gif.GifsaveBuffer(), "image/gif", "a.gif");
+
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        Assert.Equal("Only jpg, png, webp and heic images are allowed.",
+            (await ReadJsonAsync(response)).GetProperty("error").GetString());
+    }
+
     [Fact]
     public async Task Upload_PngNamedJpg_IsStoredAsPng()
     {
