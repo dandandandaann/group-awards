@@ -4,7 +4,7 @@ import { FormsModule } from '@angular/forms';
 import { ApiService, AwardDetail, Category, CategoryResult, Nominee, Voter } from '../../core/api.service';
 import { AuthService } from '../../core/auth.service';
 import { ConfirmDialog } from '../../shared/confirm-dialog';
-import { CategoryDialog } from '../../shared/category-dialog';
+import { EditDialog } from '../../shared/edit-dialog';
 import { confettiBurst } from '../../shared/confetti-burst';
 import { envelopeTone, nomineeInitial, portraitVars } from '../../shared/nominee-look';
 import { apiErrorMessage } from '../../shared/api-error';
@@ -23,6 +23,7 @@ import { apiErrorMessage } from '../../shared/api-error';
     .ma-unavailable h1 { font-size: clamp(1.75rem, 5vw, 2.25rem); }
     .ma-status { display: flex; flex-direction: column; align-items: center; gap: var(--space-3); margin-top: var(--space-5); text-align: center; }
     .ma-note { margin: 0; color: var(--ga-ink-soft); font-size: var(--text-sm); }
+    .ma-owner-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--space-3); }
 
     /* Stage card: cream card framed by a gold rule */
     .ma-stage { position: relative; text-align: center; padding: var(--space-6) var(--space-5); margin: 0 0 var(--space-5);
@@ -240,6 +241,21 @@ export class ManageAwardPage implements OnInit {
     setTimeout(() => this.copied.set(false), 2000);
   }
 
+  // ----- award -----
+  /** Owner or global admin edits title and description while the award is a draft. */
+  async editAward(): Promise<void> {
+    const award = this.award();
+    if (!award) return;
+    const edit = await EditDialog.open(this.injector, {
+      heading: 'Editar award', nameLabel: 'Título', name: award.title, description: award.description,
+    });
+    if (!edit) return;
+    this.api.updateAward(award.id, edit.name, edit.description || null).subscribe({
+      next: () => this.refresh(),
+      error: (err) => this.error.set(apiErrorMessage(err, 'Erro ao salvar o award.')),
+    });
+  }
+
   // ----- status transitions -----
   async openVoting(): Promise<void> {
     if (!(await ConfirmDialog.open(this.injector,
@@ -299,7 +315,9 @@ export class ManageAwardPage implements OnInit {
   }
 
   async editCategory(category: Category): Promise<void> {
-    const edit = await CategoryDialog.open(this.injector, category);
+    const edit = await EditDialog.open(this.injector, {
+      heading: 'Editar categoria', name: category.name, description: category.description,
+    });
     if (!edit) return;
     this.api.updateCategory(category.id, edit.name, edit.description).subscribe({
       next: () => this.refresh(),
@@ -331,12 +349,16 @@ export class ManageAwardPage implements OnInit {
     });
   }
 
-  editNominee(nominee: Nominee): void {
-    const name = prompt('Nome do indicado', nominee.name);
-    if (!name?.trim()) return;
-    const description = prompt('Descrição (opcional)', nominee.description ?? '');
-    this.api.updateNominee(nominee.id, name, description)
-      .subscribe({ next: () => this.refresh() });
+  async editNominee(nominee: Nominee): Promise<void> {
+    const edit = await EditDialog.open(this.injector, {
+      heading: 'Editar indicado', name: nominee.name, description: nominee.description,
+    });
+    if (!edit) return;
+    // A blank description is sent as '' so the API clears it (null would leave it unchanged).
+    this.api.updateNominee(nominee.id, edit.name, edit.description).subscribe({
+      next: () => this.refresh(),
+      error: (err) => this.error.set(apiErrorMessage(err, 'Erro ao salvar o indicado.')),
+    });
   }
 
   async deleteNominee(nominee: Nominee): Promise<void> {

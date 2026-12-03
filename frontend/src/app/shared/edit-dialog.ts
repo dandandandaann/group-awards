@@ -15,20 +15,29 @@ import {
 } from '@angular/core';
 import { NOTICE_DIALOG_STYLES } from './confirm-dialog';
 
-export interface CategoryEdit {
+export interface EditResult {
   name: string;
   description: string;
 }
 
+export interface EditDialogOptions {
+  /** Heading, e.g. 'Editar categoria'. */
+  heading: string;
+  /** Label of the required field. Defaults to 'Nome'. */
+  nameLabel?: string;
+  name: string;
+  description?: string | null;
+}
+
 /**
- * Modal form to edit a category's name and description, in the same hotel
- * notice card as ConfirmDialog.
- * Usage: `const edit = await CategoryDialog.open(injector, category)`
+ * Modal form to edit a name (or title) and an optional description, in the
+ * same hotel notice card as ConfirmDialog. Used for awards, categories and nominees.
+ * Usage: `const edit = await EditDialog.open(injector, { heading: 'Editar categoria', ...category })`
  * Resolves the trimmed values on save, or null on cancel, ESC or backdrop click.
  * The dialog fully destroys itself on every exit path.
  */
 @Component({
-  selector: 'app-category-dialog',
+  selector: 'app-edit-dialog',
   changeDetection: ChangeDetectionStrategy.OnPush,
   styles: [NOTICE_DIALOG_STYLES, `
     .notice-card { max-width: 32rem; text-align: left; }
@@ -47,16 +56,16 @@ export interface CategoryEdit {
         class="notice-card"
         role="dialog"
         aria-modal="true"
-        aria-labelledby="category-dialog-title"
+        aria-labelledby="edit-dialog-title"
         (submit)="save($event)"
       >
         <div class="seal" aria-hidden="true"><span class="ga-icon ga-star"></span></div>
-        <h2 class="title" id="category-dialog-title">Editar categoria</h2>
+        <h2 class="title" id="edit-dialog-title">{{ heading() }}</h2>
         <div class="field">
-          <label class="field-label" for="category-dialog-name">Nome</label>
+          <label class="field-label" for="edit-dialog-name">{{ nameLabel() }}</label>
           <input
             #nameInput
-            id="category-dialog-name"
+            id="edit-dialog-name"
             class="input"
             type="text"
             required
@@ -66,11 +75,11 @@ export interface CategoryEdit {
           />
         </div>
         <div class="field">
-          <label class="field-label" for="category-dialog-description">
+          <label class="field-label" for="edit-dialog-description">
             Descrição <span class="optional">(opcional)</span>
           </label>
           <textarea
-            id="category-dialog-description"
+            id="edit-dialog-description"
             class="textarea"
             rows="3"
             [value]="description()"
@@ -89,26 +98,31 @@ export interface CategoryEdit {
     '(document:keydown.tab)': 'onKeydown($any($event))',
   },
 })
-export class CategoryDialog {
+export class EditDialog {
+  readonly heading = signal('');
+  readonly nameLabel = signal('Nome');
   readonly name = signal('');
   readonly description = signal('');
   readonly canSave = computed(() => this.name().trim().length > 0);
 
-  private resolveFn: ((value: CategoryEdit | null) => void) | null = null;
+  private resolveFn: ((value: EditResult | null) => void) | null = null;
   private destroyed = false;
   private readonly zone = inject(NgZone);
   private readonly cardRef = viewChild<ElementRef<HTMLElement>>('card');
   private readonly nameRef = viewChild<ElementRef<HTMLInputElement>>('nameInput');
 
-  static open(injector: Injector, category: { name: string; description?: string | null }): Promise<CategoryEdit | null> {
+  static open(injector: Injector, options: EditDialogOptions): Promise<EditResult | null> {
     const appRef = injector.get(ApplicationRef);
     const envInjector = injector.get(EnvironmentInjector);
-    const componentRef = createComponent(CategoryDialog, {
+    const componentRef = createComponent(EditDialog, {
       environmentInjector: envInjector,
       elementInjector: injector,
     });
-    componentRef.instance.name.set(category.name);
-    componentRef.instance.description.set(category.description ?? '');
+    const dialog = componentRef.instance;
+    dialog.heading.set(options.heading);
+    dialog.nameLabel.set(options.nameLabel ?? 'Nome');
+    dialog.name.set(options.name);
+    dialog.description.set(options.description ?? '');
     // Remember what opened the dialog, so keyboard focus can go back there when it closes.
     const opener = document.activeElement instanceof HTMLElement ? document.activeElement : null;
     appRef.attachView(componentRef.hostView);
@@ -130,7 +144,7 @@ export class CategoryDialog {
     });
   }
 
-  readonly opened: Promise<CategoryEdit | null> = new Promise((resolve) => {
+  readonly opened: Promise<EditResult | null> = new Promise((resolve) => {
     this.resolveFn = resolve;
   });
 
@@ -165,7 +179,7 @@ export class CategoryDialog {
     this.resolve({ name: this.name().trim(), description: this.description().trim() });
   }
 
-  resolve(value: CategoryEdit | null): void {
+  resolve(value: EditResult | null): void {
     if (this.destroyed) return;
     this.destroyed = true;
     this.resolveFn?.(value);
