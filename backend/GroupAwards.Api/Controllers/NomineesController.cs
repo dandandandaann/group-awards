@@ -159,6 +159,7 @@ public class NomineesController(
 
         if (file is null || file.Length == 0)
         {
+            imageStorage.LogEmptyUpload(file, id);
             return BadRequest(new { error = "No file uploaded." });
         }
 
@@ -166,7 +167,7 @@ public class NomineesController(
         string contentType;
         try
         {
-            (fileName, contentType) = imageStorage.Save(file);
+            (fileName, contentType) = imageStorage.Save(file, id);
         }
         catch (ArgumentException ex)
         {
