@@ -27,6 +27,9 @@ services:
       Uploads__Directory: /data/uploads
       Jwt__Key: ${JWT_KEY:?JWT_KEY must be set}
       Site__ContactEmail: ${CONTACT_EMAIL:-daniel@estufa.dev}
+      Sentry__Dsn: ${BUGSINK_DSN_API:-}
+      Sentry__Environment: ${SENTRY_ENVIRONMENT:-production}
+      Sentry__EnableTestEndpoint: ${SENTRY_TEST_ENDPOINT:-false}
     expose:
       - "8080"
     networks:
@@ -36,7 +39,11 @@ services:
     restart: unless-stopped
 
   web:
-    build: ./frontend
+    build:
+      context: ./frontend
+      args:
+        BUGSINK_DSN_WEB: ${BUGSINK_DSN_WEB:-}
+        SENTRY_ENVIRONMENT: ${SENTRY_ENVIRONMENT:-production}
     container_name: group-awards-web
     # Reuse the shared nginx.conf, retargeting the upstream at the unique alias.
     command:
