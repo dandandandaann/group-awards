@@ -14,7 +14,7 @@ import {
 } from '@angular/core';
 
 /**
- * Shared look for the hotel-notice modals (ConfirmDialog, CategoryDialog):
+ * Shared look for the hotel-notice modals (ConfirmDialog, EditDialog):
  * dimmed backdrop, cream card with double red rules, red wax seal on top.
  */
 export const NOTICE_DIALOG_STYLES = `
