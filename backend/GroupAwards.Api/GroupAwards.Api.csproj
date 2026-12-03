@@ -18,6 +18,7 @@
     <PackageReference Include="Microsoft.Extensions.Identity.Core" Version="9.0.0" />
     <PackageReference Include="NetVips" Version="3.2.0" />
     <PackageReference Include="NetVips.Native.linux-x64" Version="8.18.8" />
+    <PackageReference Include="Sentry.AspNetCore" Version="7.1.0" />
   </ItemGroup>
 
 </Project>
