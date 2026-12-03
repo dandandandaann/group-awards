@@ -21,7 +21,7 @@ const PT_BR: Record<string, string> = {
   'Category already revealed.': 'Esta categoria já foi revelada.',
   'Voting is only allowed while the award is open.': 'Votação encerrada.',
   'No file uploaded.': 'Escolha uma foto para enviar.',
-  'Only jpg, png, webp and heic images are allowed.': 'A foto precisa ser jpg, png, webp ou heic.',
+  'Only jpg, png, webp and heic images are allowed.': 'Formato de imagem não suportado. Use JPG, PNG, WebP ou HEIC.',
   'Image must be between 1 byte and 10 MB.': 'A foto pode ter no máximo 10 MB.',
   'Image dimensions are too large.': 'A foto tem resolução alta demais (máx 50 megapixels).',
   'The file is not a valid image.': 'Não foi possível ler esta foto. Tente outra imagem.',
@@ -38,6 +38,7 @@ const PT_BR: Record<string, string> = {
 export function apiErrorMessage(err: unknown, fallback: string): string {
   // nginx rejects oversized bodies with an HTML 413 page, so there is no error.error to map.
   if ((err as { status?: number } | null)?.status === 413) return 'Arquivo grande demais (máx 10 MB).';
+  if ((err as { status?: number } | null)?.status === 0) return 'Sem conexão. Verifique a internet e tente de novo.';
   const raw = (err as { error?: { error?: unknown } } | null)?.error?.error;
   if (typeof raw !== 'string' || !raw.trim()) return fallback;
   const text = raw.trim();

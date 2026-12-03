@@ -137,9 +137,9 @@
                 </div>
                 @if (a.status === 0) {
                   <div class="ma-actions">
-                    <label class="btn btn-ghost btn-sm ma-upload">
-                      Enviar foto
-                      <input class="sr-only" type="file" accept="image/jpeg,image/png,image/webp,image/heic,image/heif"
+                    <label class="btn btn-ghost btn-sm ma-upload" [attr.aria-disabled]="uploadingId() ? 'true' : null">
+                      {{ uploadingId() === nominee.id ? 'Enviando…' : 'Enviar foto' }}
+                      <input class="sr-only" type="file" [disabled]="!!uploadingId()" accept="image/jpeg,image/png,image/webp,image/heic,image/heif"
                         aria-label="Foto (opcional)"
                         (change)="uploadImage(nominee, $event)" />
                     </label>
@@ -231,4 +231,8 @@
       </section>
     }
   </div>
+}
+
+@if (toast(); as t) {
+  <div class="ma-toast" [attr.data-kind]="t.kind" [attr.role]="t.kind === 'error' ? 'alert' : 'status'" data-testid="upload-toast">{{ t.text }}</div>
 }
