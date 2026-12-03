@@ -113,6 +113,11 @@ public class ImageStorageService
             LogRejection("Undecodable", file, nomineeId, bytes, loader, width, height, ex);
             throw new ArgumentException("The file is not a valid image.");
         }
+        catch (Exception ex) when (ex is not ArgumentException)
+        {
+            LogRejection("Unexpected", file, nomineeId, bytes, loader, width, height, ex);
+            throw;
+        }
 
         var (storedExtension, contentType) = format switch
         {
@@ -138,13 +143,54 @@ public class ImageStorageService
     {
         var head = bytes ?? ReadHead(file);
         var firstBytes = Convert.ToHexString(head.AsSpan(0, Math.Min(16, head.Length)));
-        var extension = file is null ? null : Path.GetExtension(file.FileName).ToLowerInvariant();
+        var extension = file is null ? null : SafeExtension(file.FileName);
         _logger.LogWarning(
             "Rejected image upload. Reason={Reason} NomineeId={NomineeId} Loader={Loader} ContentType={ContentType} " +
             "Extension={Extension} SizeBytes={SizeBytes} FirstBytes={FirstBytes} Width={Width} Height={Height} " +
             "ExceptionType={ExceptionType} ExceptionMessage={ExceptionMessage}",
-            reason, nomineeId, loader, file?.ContentType, extension, file?.Length, firstBytes, width, height,
-            ex?.GetType().Name, ex?.Message);
+            reason, nomineeId, loader, Sanitize(file?.ContentType, 64), extension, file?.Length, firstBytes, width, height,
+            ex?.GetType().Name, CleanMessage(ex?.Message));
+    }
+
+    /// <summary>Replaces every character outside [A-Za-z0-9./+_-] with '_' and truncates, so client-supplied values cannot forge log lines.</summary>
+    private static string? Sanitize(string? value, int max)
+    {
+        if (value is null)
+        {
+            return null;
+        }
+
+        var text = value.Length > max ? value[..max] : value;
+        var chars = text.ToCharArray();
+        for (var i = 0; i < chars.Length; i++)
+        {
+            var c = chars[i];
+            var ok = c is (>= 'A' and <= 'Z') or (>= 'a' and <= 'z') or (>= '0' and <= '9')
+                or '.' or '/' or '+' or '_' or '-';
+            if (!ok)
+            {
+                chars[i] = '_';
+            }
+        }
+
+        return new string(chars);
+    }
+
+    private static string SafeExtension(string? fileName)
+    {
+        var extension = Path.GetExtension(fileName ?? "").ToLowerInvariant();
+        return System.Text.RegularExpressions.Regex.IsMatch(extension, @"^\.[A-Za-z0-9]{1,10}$") ? extension : "invalid";
+    }
+
+    private static string? CleanMessage(string? message)
+    {
+        if (message is null)
+        {
+            return null;
+        }
+
+        var cleaned = message.Replace('\r', ' ').Replace('\n', ' ');
+        return cleaned.Length > 300 ? cleaned[..300] : cleaned;
     }
 
     private static byte[] ReadHead(IFormFile? file)
