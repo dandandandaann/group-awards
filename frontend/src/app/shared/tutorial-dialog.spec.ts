@@ -1,0 +1,60 @@
+import { Injector } from '@angular/core';
+import { TestBed } from '@angular/core/testing';
+import { openTutorial } from './tutorial-dialog';
+
+describe('openTutorial', () => {
+  let trigger: HTMLButtonElement;
+  let injector: Injector;
+
+  beforeEach(() => {
+    injector = TestBed.inject(Injector);
+    trigger = document.createElement('button');
+    document.body.appendChild(trigger);
+    trigger.focus();
+  });
+
+  afterEach(() => trigger.remove());
+
+  const dialog = () => document.querySelector('[role="dialog"]');
+
+  it('creates no iframe until opened, then adds one with the expected attributes', async () => {
+    expect(document.querySelector('iframe')).toBeNull();
+    const done = openTutorial(injector);
+    const iframe = document.querySelector('iframe')!;
+    expect(iframe.getAttribute('src')).toBe('https://player.vimeo.com/video/1252734282?dnt=1');
+    expect(iframe.getAttribute('title')).toBe('Como usar o Group Awards');
+    expect(iframe.getAttribute('allow')).toBe('fullscreen; picture-in-picture');
+    expect(iframe.getAttribute('referrerpolicy')).toBe('strict-origin-when-cross-origin');
+    const d = dialog()!;
+    expect(d.getAttribute('aria-modal')).toBe('true');
+    expect(document.getElementById(d.getAttribute('aria-labelledby')!)).not.toBeNull();
+    (document.querySelector('.actions button') as HTMLElement).click();
+    await done;
+    expect(document.querySelector('iframe')).toBeNull();
+  });
+
+  it('closes on Escape and returns focus to the trigger', async () => {
+    const done = openTutorial(injector);
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+    await done;
+    expect(dialog()).toBeNull();
+    expect(document.activeElement).toBe(trigger);
+  });
+
+  it('closes on backdrop click but not on card click', async () => {
+    const done = openTutorial(injector);
+    (document.querySelector('.notice-card') as HTMLElement).click();
+    expect(dialog()).not.toBeNull();
+    (document.querySelector('.backdrop') as HTMLElement).click();
+    await done;
+    expect(dialog()).toBeNull();
+  });
+
+  it('moves focus to the Fechar button on open', async () => {
+    const done = openTutorial(injector);
+    await new Promise((r) => setTimeout(r, 50));
+    expect(document.activeElement?.textContent?.trim()).toBe('Fechar');
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+    await done;
+  });
+});
