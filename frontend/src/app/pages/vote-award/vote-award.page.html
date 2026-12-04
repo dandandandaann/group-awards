@@ -6,9 +6,6 @@
 } @else if (unavailable()) {
   <div class="va-page va-page--narrow">
     <header class="title-card title-card--compact va-unavailable">
-      <div class="crest" aria-hidden="true">
-        <span class="ga-icon ga-star"></span><span class="ga-icon ga-star"></span><span class="ga-icon ga-star"></span>
-      </div>
       <h1>Este award não está disponível</h1>
     </header>
     @if (auth.currentUser()) {
@@ -32,9 +29,6 @@
   <div class="va-page">
     <header class="va-hero">
       <div class="title-card">
-        <div class="crest" aria-hidden="true">
-          <span class="ga-icon ga-star"></span><span class="ga-icon ga-star"></span><span class="ga-icon ga-star"></span>
-        </div>
         <h1>{{ a.title }}</h1>
         <p class="facts">{{ factsLine(a) }}</p>
         <p class="deadpan">{{ a.description || deadpanDefault }}</p>
@@ -83,9 +77,9 @@
     @if (a.categories.length) {
       <nav class="va-shelf-wrap" aria-label="Categorias">
         <ul class="va-shelf">
-          @for (category of a.categories; track category.id; let i = $index) {
+          @for (category of a.categories; track category.id) {
             <li>
-              <button type="button" class="env-tile" [class]="tileColor(i)"
+              <button type="button" class="env-tile"
                 [class.is-current]="a.status === 1 && currentId() === category.id"
                 [attr.aria-controls]="'ballot-' + category.id"
                 (click)="goTo(category.id)">
@@ -118,7 +112,6 @@
         [attr.data-category-id]="category.id"
         [attr.aria-labelledby]="'ballot-title-' + category.id"
         [class.envelope-opened]="a.status === 2 && results().has(category.id)">
-        <div class="orn" aria-hidden="true"><span class="ga-icon ga-star"></span></div>
         <h2 class="va-ballot-title" [id]="'ballot-title-' + category.id">{{ category.name }}</h2>
         @if (category.description) {
           <p class="va-ballot-desc">{{ category.description }}</p>
@@ -154,10 +147,12 @@
                     </button>
                   }
                 </span>
-                <span class="va-nominee-name">{{ nominee.name }}</span>
-                @if (nominee.description) {
-                  <span class="va-nominee-desc">{{ nominee.description }}</span>
-                }
+                <span class="va-nominee-copy">
+                  <span class="va-nominee-name">{{ nominee.name }}</span>
+                  @if (nominee.description) {
+                    <span class="va-nominee-desc">{{ nominee.description }}</span>
+                  }
+                </span>
                 <span class="stamp" aria-hidden="true"
                   [class.is-stamped]="selection()[category.id] === nominee.id">Votado</span>
               </label>

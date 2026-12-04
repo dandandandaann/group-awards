@@ -1,17 +1,16 @@
 @if (!bare()) {
 <header class="app-header">
   <nav class="topbar" aria-label="Principal">
+    <a routerLink="/" class="brand">
+      <span class="ga-icon ga-star brand-star" aria-hidden="true"></span>
+      <span class="brand-name">Group Awards</span>
+    </a>
     <div class="topbar-start">
       @if (auth.currentUser()) {
         <a routerLink="/" class="nav-link" routerLinkActive="is-active" [routerLinkActiveOptions]="{ exact: true }"
           ariaCurrentWhenActive="page">Meus Awards</a>
       }
     </div>
-    <a routerLink="/" class="brand">
-      <span class="ga-icon ga-star brand-star" aria-hidden="true"></span>
-      <span class="brand-name">Group Awards</span>
-      <span class="ga-icon ga-star brand-star" aria-hidden="true"></span>
-    </a>
     <div class="topbar-end">
       @if (auth.currentUser(); as user) {
         <button type="button" class="avatar" popovertarget="user-menu" [attr.aria-label]="'Conta de ' + user.displayName" #avatar>

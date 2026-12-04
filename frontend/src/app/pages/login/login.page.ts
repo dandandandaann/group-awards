@@ -9,38 +9,34 @@ import { DESK_STYLES } from './desk-styles';
   selector: 'app-login',
   imports: [FormsModule, RouterLink],
   template: `
-    <section class="envelope-card" aria-labelledby="login-title">
-      <div class="desk-crest" aria-hidden="true">
-        <span class="ga-icon ga-star"></span><span class="ga-icon ga-star"></span><span class="ga-icon ga-star"></span>
-      </div>
-      <h1 id="login-title">Entrar</h1>
-      <p class="deadpan desk-line">A recepção funciona 24 horas.</p>
-      <form (ngSubmit)="submit()">
-        <label>
-          <span class="field-label">E-mail</span>
-          <input class="input" type="email" [(ngModel)]="email" name="email" autocomplete="email" required />
-        </label>
-        <label>
-          <span class="field-label">Senha</span>
-          <input class="input" type="password" [(ngModel)]="password" name="password" autocomplete="current-password" required />
-        </label>
-        <button class="btn btn-primary" type="submit" [disabled]="busy()">
-          {{ busy() ? 'Entrando…' : 'Entrar' }}
-        </button>
-        <p class="error" data-testid="login-error" aria-live="polite" [class.visible]="error()">{{ error() }}</p>
-      </form>
-      <p class="switch-line">
-        Não tem conta?
-        <a routerLink="/registrar" [queryParams]="{ redirect: route.snapshot.queryParamMap.get('redirect') ?? null }">Criar conta</a>
-      </p>
-    </section>
-    <p class="privacy-link"><a routerLink="/sobre">Política de privacidade</a></p>
+    <div class="auth-layout">
+      <div class="auth-scene" aria-hidden="true"></div>
+      <section class="envelope-card" aria-labelledby="login-title">
+        <h1 id="login-title">Entrar</h1>
+        <p class="deadpan desk-line">A recepção funciona 24 horas.</p>
+        <form (ngSubmit)="submit()">
+          <label>
+            <span class="field-label">E-mail</span>
+            <input class="input" type="email" [(ngModel)]="email" name="email" autocomplete="email" required />
+          </label>
+          <label>
+            <span class="field-label">Senha</span>
+            <input class="input" type="password" [(ngModel)]="password" name="password" autocomplete="current-password" required />
+          </label>
+          <button class="btn btn-primary" type="submit" [disabled]="busy()">
+            {{ busy() ? 'Entrando…' : 'Entrar' }}
+          </button>
+          <p class="error" data-testid="login-error" aria-live="polite" [class.visible]="error()">{{ error() }}</p>
+        </form>
+        <p class="switch-line">
+          Não tem conta?
+          <a routerLink="/registrar" [queryParams]="{ redirect: route.snapshot.queryParamMap.get('redirect') ?? null }">Criar conta</a>
+        </p>
+        <p class="privacy-link"><a routerLink="/sobre">Política de privacidade</a></p>
+      </section>
+    </div>
   `,
-  styles: DESK_STYLES + `
-    .envelope-card { margin-bottom: var(--space-3); }
-    .privacy-link { display: block; max-width: none; margin: 0 auto var(--space-6); text-align: center; }
-    .privacy-link a { font-size: 0.8125rem; color: var(--ga-ink-soft); }
-  `,
+  styles: DESK_STYLES,
 })
 export class LoginPage {
   email = signal('');

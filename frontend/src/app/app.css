@@ -1,85 +1,69 @@
-/* Shell: a hotel letterhead. Three columns, double red rule underneath. */
 .app-header {
-  background: var(--ga-page);
-  border-bottom: 5px double var(--ga-accent);
+  background: var(--ga-paper);
+  border-bottom: 1px solid var(--ga-line);
 }
 
 .topbar {
-  display: grid;
-  grid-template-columns: 1fr auto 1fr;
+  display: flex;
   align-items: center;
-  max-width: 72rem;
-  margin: 0 auto;
-  padding: 16px 28px 14px;
-  color: var(--ga-accent);
+  gap: 2rem;
+  max-width: 74rem;
+  min-height: 68px;
+  margin-inline: auto;
+  padding: 0 2rem;
 }
 
-.topbar-start { justify-self: start; }
-.topbar-end { justify-self: end; }
-
-.nav-link {
-  font-size: 0.8125rem;
-  font-weight: 500;
-  line-height: 1;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
-  color: var(--ga-accent);
-  text-decoration: none;
-  padding: 8px 0;
-  border-bottom: 1px solid transparent;
-  transition: border-color var(--dur-base) var(--ease-settle);
-}
-
-.nav-link:hover,
-.nav-link.is-active { border-bottom-color: currentColor; color: var(--ga-accent); }
+.topbar-start { margin-left: auto; }
+.topbar-end { display: flex; }
 
 .brand {
   display: inline-flex;
+  gap: .65rem;
   align-items: center;
-  gap: 10px;
-  color: var(--ga-accent);
+  min-height: 44px;
   text-decoration: none;
+  white-space: nowrap;
 }
-
-.brand:hover { color: var(--ga-accent-deep); }
 
 .brand-name {
-  font-family: var(--font-display);
-  font-size: 1.5rem;
-  font-weight: 600;
+  font: 650 1.32rem/1 var(--font-display);
   font-variation-settings: var(--wonk);
-  line-height: 1;
+  letter-spacing: -.025em;
 }
 
-.brand-star {
-  width: 11px;
-  height: 11px;
-  color: var(--ga-seal);
+.brand-star { width: 1rem; height: 1rem; color: var(--ga-gold-ink); }
+
+.nav-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding-inline: .4rem;
+  font-weight: 500;
+  color: var(--ga-ink-soft);
+  text-decoration: none;
+  white-space: nowrap;
 }
+
+.nav-link:hover, .nav-link.is-active { color: var(--ga-accent); }
+.nav-link.is-active { text-decoration: underline; text-underline-offset: .45em; text-decoration-color: var(--ga-gold-deep); }
 
 .avatar {
-  width: 36px;
-  height: 36px;
-  border: 0;
-  border-radius: 50%;
   display: grid;
   place-items: center;
+  width: 44px;
+  height: 44px;
   padding: 0;
+  border: 1px solid var(--ga-line);
+  border-radius: 50%;
+  background: var(--ga-paper-deep);
+  color: var(--ga-accent);
   cursor: pointer;
-  background: var(--ga-accent);
-  color: var(--ga-cream);
-  font-family: var(--font-body);
-  font-size: 0.8125rem;
-  font-weight: 600;
-  letter-spacing: 0.06em;
-  transition: background-color var(--dur-fast) var(--ease-settle);
+  font: 650 .85rem/1 var(--font-body);
 }
 
-.avatar:hover { background: var(--ga-accent-deep); }
+.avatar:hover { border-color: var(--ga-gold-deep); }
 .avatar:focus-visible { border-radius: 50%; }
 
-/* The account menu: a small cream card under the avatar.
-   top/right are fallbacks; App.placeMenu() sets them from the avatar's box on open. */
 .user-menu {
   position: fixed;
   inset: auto;
@@ -87,64 +71,50 @@
   right: 16px;
   margin: 0;
   min-width: 12rem;
-  padding: 14px 8px 8px;
+  padding: .5rem;
   background: var(--ga-paper);
   color: var(--ga-ink);
   border: 1px solid var(--ga-line);
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius-md);
   box-shadow: var(--shadow-lifted);
 }
 
 .user-menu-name {
-  margin: 0 10px 8px;
-  padding-bottom: 10px;
+  margin: 0;
+  padding: .6rem .65rem;
   border-bottom: 1px solid var(--ga-line);
-  font-size: var(--text-xs);
-  font-weight: 500;
-  letter-spacing: var(--tracking-caps);
-  text-transform: uppercase;
-  color: var(--ga-ink-soft);
+  font-weight: 600;
 }
 
 .user-menu-item {
   display: block;
   width: 100%;
   box-sizing: border-box;
-  padding: 10px;
+  padding: .75rem .65rem;
   border: 0;
   border-radius: var(--radius-xs);
   background: transparent;
   color: var(--ga-accent);
-  font: 500 var(--text-sm) / 1.2 var(--font-body);
+  font: 500 var(--text-sm)/1.2 var(--font-body);
   text-align: left;
   text-decoration: none;
   cursor: pointer;
 }
-
-.user-menu-item:hover { background: rgba(142, 38, 34, 0.07); color: var(--ga-accent-deep); }
+.user-menu-item:hover { background: var(--ga-paper-deep); }
 
 main {
-  max-width: 62rem;
-  margin: 0 auto;
-  padding: 2.5rem 1.5rem 4rem;
+  max-width: 74rem;
+  margin-inline: auto;
+  padding: 2rem 2rem 4rem;
 }
 
 main.is-bare { max-width: none; padding: 0; }
 
 @media (max-width: 560px) {
-  .topbar { padding: 8px 12px 6px; }
-  /* 44px tap targets on phones; the visuals stay the same size */
-  .nav-link { display: inline-flex; align-items: center; min-height: 44px; padding: 0; box-sizing: border-box;
-    font-size: 0.65625rem; letter-spacing: 0.12em; white-space: nowrap; }
-  .brand { gap: 7px; min-height: 44px; }
-  .brand-name { font-size: 1.0625rem; }
-  .brand-star { display: none; }
-  .avatar { width: 44px; height: 44px; background: transparent; position: relative; isolation: isolate; }
-  .avatar::before { content: ''; position: absolute; inset: 4px; z-index: -1; border-radius: 50%; background: var(--ga-accent); }
-  .avatar:hover { background: transparent; }
-  .avatar:hover::before { background: var(--ga-accent-deep); }
-  .user-menu { top: 58px; right: 12px; }
-  .user-menu-item { min-height: 44px; }
-  main { padding: 1.75rem 1rem 3rem; }
+  .topbar { min-height: 60px; gap: .55rem; padding-inline: 1rem; }
+  .brand { gap: .4rem; }
+  .brand-name { font-size: 1.08rem; }
+  .brand-star { width: .8rem; height: .8rem; }
+  .nav-link { font-size: .82rem; }
+  main { padding: 1rem 1rem 3rem; }
 }
-

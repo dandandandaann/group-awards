@@ -5,7 +5,7 @@ import { ApiService, AwardDetail, CategoryResult } from '../../core/api.service'
 import { AuthService } from '../../core/auth.service';
 import { ManageAwardPage } from '../manage-award/manage-award.page';
 import { ImageViewer } from '../../shared/image-viewer';
-import { envelopeTone, nomineeInitial, portraitVars } from '../../shared/nominee-look';
+import { nomineeInitial, portraitVars } from '../../shared/nominee-look';
 import { apiErrorMessage } from '../../shared/api-error';
 
 @Component({
@@ -16,13 +16,14 @@ import { apiErrorMessage } from '../../shared/api-error';
   // block there also neutralizes the transitions below.
   templateUrl: './vote-award.page.html',
   styles: `
-    .va-page { padding: 48px 0 52px; }
+    .va-page { padding-bottom: 2.5rem; }
     .va-page--narrow { max-width: 36rem; margin: 0 auto; padding-inline: 24px; display: grid; gap: 28px; }
-    .va-hero { padding: 0 24px; text-align: center; }
+    .va-hero { max-width: 61rem; margin: 0 auto; }
+    .va-hero .title-card { background: linear-gradient(90deg, var(--ga-accent) 48%, rgb(77 17 28 / 36%)), var(--ga-curtain-image) center right / auto 240% no-repeat, var(--ga-accent); }
     .va-unavailable h1 { font-size: clamp(1.75rem, 5vw, 2.25rem); }
     .va-unavailable-back { margin: 0; max-width: none; text-align: center; }
 
-    .va-status-row { display: flex; justify-content: center; align-items: center; gap: 16px; flex-wrap: wrap; margin-top: 28px; }
+    .va-status-row { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; margin-top: 16px; }
     .va-progress { font-size: var(--text-sm); color: var(--ga-ink-soft); font-variant-numeric: tabular-nums; }
     .va-progress b { color: var(--ga-ink); font-weight: 600; }
     .va-notice {
@@ -30,7 +31,6 @@ import { apiErrorMessage } from '../../shared/api-error';
       display: flex; align-items: center; justify-content: space-between; gap: 12px 20px; flex-wrap: wrap;
       background: var(--ga-paper); border-radius: var(--radius-xs); box-shadow: var(--shadow-paper);
     }
-    .va-notice::before { content: ''; position: absolute; inset: 5px; border: 1px solid var(--ga-accent); border-radius: 2px; opacity: .5; pointer-events: none; }
     .va-notice-text { margin: 0; font-family: var(--font-display); font-style: italic; font-size: 1.125rem; color: var(--ga-accent); }
     .va-notice-actions { display: flex; gap: 8px; flex-wrap: wrap; }
     .va-page--narrow .va-notice { margin: 0; }
@@ -49,32 +49,32 @@ import { apiErrorMessage } from '../../shared/api-error';
       transition: .28s var(--ease-settle);
     }
     .va-toast-visible { opacity: 1; transform: none; }
-    /* Four per row like the comp; an incomplete last row is centered. */
-    .va-shelf { display: flex; flex-wrap: wrap; justify-content: center; gap: 22px; max-width: 1000px; margin: 44px auto 0; padding: 0 28px; list-style: none; box-sizing: border-box; }
-    .va-shelf > li { flex: 0 0 max(170px, calc((100% - 66px) / 4)); }
+    .va-shelf { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 13rem), 1fr));
+      gap: 10px; max-width: 61rem; margin: 1.25rem auto 0; padding: 0; list-style: none; }
     .va-shelf .env-tile { width: 100%; height: 100%; }
+    .va-shelf .tile-name { overflow-wrap: anywhere; text-wrap: pretty; }
 
-    .va-ballot { max-width: 1000px; margin: 60px auto 0; padding: 0 28px; text-align: center; scroll-margin-top: 24px; overflow-x: clip; }
-    .va-ballot-title { margin: 0; font-size: clamp(1.875rem, 4vw, 2.625rem); font-weight: 600; line-height: 1.08; }
-    .va-ballot-desc { margin: 10px auto 0; max-width: 56ch; font-family: var(--font-display); font-style: italic; font-size: 1.0625rem; line-height: 1.45; color: var(--ga-ink); white-space: pre-line; text-wrap: pretty; }
+    .va-ballot { max-width: 61rem; margin: 2.4rem auto 0; padding: 1.75rem 0 0; border-top: 1px solid var(--ga-line);
+      scroll-margin-top: 20px; }
+    .va-ballot-title { margin: 0; font-size: clamp(1.65rem, 4vw, 2.4rem); font-weight: 600; text-align: left; overflow-wrap: anywhere; }
+    .va-ballot-desc { margin: 10px 0 0; max-width: 56ch; font-family: var(--font-display); font-style: italic; font-size: 1.0625rem; line-height: 1.45; color: var(--ga-ink); white-space: pre-line; text-wrap: pretty; }
     .va-ballot-hint { margin: 10px auto 0; color: var(--ga-ink-soft); max-width: none; }
 
     .va-nominees { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 18px; margin-top: 30px; }
     .va-nominee {
       position: relative; display: flex; flex-direction: column; align-items: center; padding: 24px 16px 22px; cursor: pointer;
-      background: var(--ga-paper); border: 1px solid var(--ga-line); border-radius: var(--radius-md); box-shadow: var(--shadow-paper);
-      transition: .4s var(--ease-settle);
+      background: var(--ga-paper); border: 1px solid var(--ga-line); border-radius: var(--radius-md);
+      transition: border-color var(--dur-fast), background-color var(--dur-fast);
     }
-    .va-nominee:hover { transform: translateY(-3px) rotate(.7deg); box-shadow: var(--shadow-lifted); }
-    .va-nominee:nth-child(even):hover { transform: translateY(-3px) rotate(-.7deg); }
-    .va-nominee:active { transform: translateY(1px); }
-    .va-nominee.is-selected { border-color: var(--ga-accent); box-shadow: 0 0 0 1px var(--ga-accent), var(--shadow-lifted); }
+    .va-nominee:hover { border-color: var(--ga-gold-deep); }
+    .va-nominee.is-selected { border-color: var(--ga-accent); background: var(--ga-gold-tint); }
     .va-nominee:has(.va-radio:focus-visible) { box-shadow: var(--focus-ring), var(--shadow-paper); }
     .va-nominee .stamp { z-index: 1; }
     .va-radio { position: absolute; opacity: 0; width: 1px; height: 1px; margin: 0; }
     .va-portrait-wrap { position: relative; margin-bottom: 16px; }
-    .va-nominee-name { font-family: var(--font-display); font-variation-settings: var(--wonk); font-weight: 600; font-size: 1.1875rem; line-height: 1.2; text-wrap: balance; }
-    .va-nominee-desc { margin-top: 6px; font-size: .875rem; line-height: 1.45; color: var(--ga-ink-soft); }
+    .va-nominee-copy { display: grid; min-width: 0; text-align: center; }
+    .va-nominee-name { font-family: var(--font-display); font-variation-settings: var(--wonk); font-weight: 600; font-size: 1.1875rem; line-height: 1.2; text-wrap: pretty; overflow-wrap: anywhere; }
+    .va-nominee-desc { margin-top: 6px; font-size: .875rem; line-height: 1.45; color: var(--ga-ink-soft); overflow-wrap: anywhere; }
     .va-expand {
       position: absolute; right: -8px; top: -4px; width: 26px; height: 26px; padding: 0; display: grid; place-items: center;
       border: 1px solid var(--ga-line-strong); border-radius: 50%; background: var(--ga-paper); color: var(--ga-accent);
@@ -96,7 +96,7 @@ import { apiErrorMessage } from '../../shared/api-error';
     .va-sealed-seal .ga-icon { width: 20px; height: 20px; }
     .va-sealed-text { margin: 12px 0 0; max-width: none; font-size: .75rem; font-weight: 500; letter-spacing: .2em; text-transform: uppercase; color: var(--ga-ink-soft); }
     .va-results { position: relative; max-width: 640px; margin: 26px auto 0; }
-    .va-winner { padding: 22px 24px 24px; border: 1px solid var(--ga-gold); border-radius: var(--radius-md); }
+    .va-winner { text-align: center; padding: 22px 24px 24px; border: 1px solid var(--ga-gold); border-radius: var(--radius-md); }
     .va-winner .ga-icon { width: 11px; height: 11px; }
     .va-winner-names { margin: 12px auto 0; max-width: none; display: flex; flex-direction: column; gap: 4px; }
     .va-winner-name { font-family: var(--font-display); font-variation-settings: var(--wonk); font-weight: 650; font-size: clamp(1.5rem, 3.4vw, 2rem); line-height: 1.12; color: var(--ga-gold-ink); text-wrap: balance; }
@@ -116,14 +116,21 @@ import { apiErrorMessage } from '../../shared/api-error';
     .va-verdict { margin: 20px auto 0; font-size: 1.125rem; color: var(--ga-accent); }
 
     @media (max-width: 560px) {
-      .va-page { padding-top: 28px; }
-      .va-hero { padding: 0 14px; }
       .va-notice { margin-inline: 16px; padding: 18px 20px; justify-content: center; text-align: center; }
-      .va-shelf { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; padding: 0 16px; margin-top: 32px; }
-      .va-ballot { padding: 0 16px; margin-top: 36px; }
-      .va-nominees { grid-template-columns: 1fr 1fr; gap: 12px; }
-      .va-nominee { padding: 18px 10px 16px; }
-      .va-portrait-wrap { margin-bottom: 12px; }
+      .va-shelf { grid-template-columns: repeat(2, minmax(0, 1fr)); margin-top: 1rem; }
+      .va-ballot { margin-top: 1.75rem; padding-top: 1.25rem; }
+      .va-nominees { grid-template-columns: minmax(0, 1fr); gap: 8px; margin-top: 1rem; }
+      .va-nominee { display: grid; grid-template-columns: 48px minmax(0, 1fr) 16px; gap: .8rem; padding: .65rem .8rem; }
+      .va-nominee-copy { text-align: left; }
+      .va-nominee::after { content: ''; width: 14px; height: 14px; grid-column: 3; grid-row: 1;
+        border: 1px solid var(--ga-gold-deep); border-radius: 50%; }
+      .va-nominee.is-selected::after { background: var(--ga-accent); box-shadow: inset 0 0 0 3px var(--ga-gold-tint); border-color: var(--ga-accent); }
+      .va-portrait-wrap { margin: 0; }
+      .va-nominee .portrait { width: 46px; height: 55px; font-size: 1.35rem; border-radius: var(--radius-sm); }
+      .va-nominee .stamp { position: static; grid-column: 2; justify-self: start; transform: none; display: none;
+        padding: 0; border: 0; box-shadow: none; font-size: .68rem; letter-spacing: .07em; }
+      .va-nominee .stamp.is-stamped { display: block; animation: none; margin-top: -.5rem; }
+
       .va-nominee-name { font-size: 1rem; }
       .va-nominee-desc { font-size: .8125rem; }
       .va-result-row { padding: 10px 12px; }
@@ -195,9 +202,6 @@ export class VoteAwardPage implements OnInit, OnDestroy {
     return a.categories.every((c) => !c.revealedAt && !this.results().has(c.id));
   }
 
-  tileColor(i: number): string {
-    return 'env-tile is-' + envelopeTone(i);
-  }
 
   winnerNames(result: CategoryResult): string[] {
     return result.nominees.filter((n) => result.winnerIds.includes(n.id)).map((n) => n.name);

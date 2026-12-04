@@ -9,35 +9,35 @@ import { apiErrorMessage } from '../../shared/api-error';
   selector: 'app-register',
   imports: [FormsModule, RouterLink],
   template: `
-    <section class="envelope-card" aria-labelledby="register-title">
-      <div class="desk-crest" aria-hidden="true">
-        <span class="ga-icon ga-star"></span><span class="ga-icon ga-star"></span><span class="ga-icon ga-star"></span>
-      </div>
-      <h1 id="register-title">Criar conta</h1>
-      <p class="deadpan desk-line">Preencha a ficha. A gerência agradece.</p>
-      <form (ngSubmit)="submit()">
-        <label>
-          <span class="field-label">Nome de exibição</span>
-          <input class="input" type="text" [(ngModel)]="displayName" name="displayName" autocomplete="nickname" required />
-        </label>
-        <label>
-          <span class="field-label">E-mail</span>
-          <input class="input" type="email" [(ngModel)]="email" name="email" autocomplete="email" required />
-        </label>
-        <label>
-          <span class="field-label">Senha</span>
-          <input class="input" type="password" [(ngModel)]="password" name="password" autocomplete="new-password" required minlength="6" />
-        </label>
-        <button class="btn btn-primary" type="submit" [disabled]="busy()">
-          {{ busy() ? 'Criando…' : 'Criar conta' }}
-        </button>
-        <p class="error" data-testid="register-error" aria-live="polite" [class.visible]="error()">{{ error() }}</p>
-      </form>
-      <p class="switch-line">
-        Já tem conta?
-        <a routerLink="/login" [queryParams]="{ redirect: route.snapshot.queryParamMap.get('redirect') ?? null }">Entrar</a>
-      </p>
-    </section>
+    <div class="auth-layout">
+      <div class="auth-scene" aria-hidden="true"></div>
+      <section class="envelope-card" aria-labelledby="register-title">
+        <h1 id="register-title">Criar conta</h1>
+        <p class="deadpan desk-line">Preencha a ficha. A gerência agradece.</p>
+        <form (ngSubmit)="submit()">
+          <label>
+            <span class="field-label">Nome de exibição</span>
+            <input class="input" type="text" [(ngModel)]="displayName" name="displayName" autocomplete="nickname" required />
+          </label>
+          <label>
+            <span class="field-label">E-mail</span>
+            <input class="input" type="email" [(ngModel)]="email" name="email" autocomplete="email" required />
+          </label>
+          <label>
+            <span class="field-label">Senha</span>
+            <input class="input" type="password" [(ngModel)]="password" name="password" autocomplete="new-password" required minlength="6" />
+          </label>
+          <button class="btn btn-primary" type="submit" [disabled]="busy()">
+            {{ busy() ? 'Criando…' : 'Criar conta' }}
+          </button>
+          <p class="error" data-testid="register-error" aria-live="polite" [class.visible]="error()">{{ error() }}</p>
+        </form>
+        <p class="switch-line">
+          Já tem conta?
+          <a routerLink="/login" [queryParams]="{ redirect: route.snapshot.queryParamMap.get('redirect') ?? null }">Entrar</a>
+        </p>
+      </section>
+    </div>
   `,
   styles: DESK_STYLES,
 })

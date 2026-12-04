@@ -2,89 +2,61 @@
 @import '@fontsource-variable/fraunces/full-italic.css';
 @import '@fontsource-variable/jost';
 
-/* ============================================================
-   Group Awards — "Hotel" design foundation, lobby red
-   A very serious grand-hotel ceremony for silly awards:
-   centered hotel-sign framing, Fraunces + Jost, gold rules,
-   pastel envelopes, a red wax seal, deadpan copy.
-   Reference comp: the "group-awards-hotel-mockup" artifact (v7).
-   ============================================================ */
-
+/* Gallery surfaces, burgundy velvet and champagne brass. */
 :root {
-  /* --- Paper and ink --- */
-  --ga-page: #fbf3e4;          /* page background, cream stationery */
-  --ga-paper: #fffbf3;         /* raised cards, inputs, envelope cards */
-  --ga-paper-deep: #f3e7d3;    /* hover fills, bar tracks, quiet surfaces */
-  --ga-line: #e6d6bb;          /* card borders, separators */
-  --ga-line-strong: #d6c19c;   /* input borders, dashed empties */
-  --ga-ink: #2b1a1c;           /* body text */
-  --ga-ink-soft: #5e4a4c;      /* secondary text, caps labels */
-  --ga-cream: #fbf3e4;         /* text on red and dark surfaces */
-  --ga-cream-warm: #fbefe6;    /* the deadpan line on the title card */
-  --ga-tile-ink: #2e2340;      /* envelope tile names (aubergine ink, from the comp) */
+  --ga-curtain-image: url('/images/curtain.webp');
+  --ga-page: #f7f4f0;
+  --ga-paper: #ffffff;
+  --ga-paper-deep: #eee8e2;
+  --ga-line: #e0d8d0;
+  --ga-line-strong: #c4b8ab;
+  --ga-ink: #23191b;
+  --ga-ink-soft: #675a55;
+  --ga-cream: #ffffff;
+  --ga-cream-warm: #f2e9df;
+  --ga-tile-ink: #4d111c;
 
-  /* --- Lobby red --- */
-  --ga-accent: #8e2622;        /* main color: titles, links, primary buttons, rules on paper */
-  --ga-accent-deep: #741e1b;   /* hover/pressed step of the accent */
-  --ga-red: #a3292b;           /* title-card (hotel sign) fill */
-  --ga-red-soft: #f6d2cc;      /* small text on red */
-  --ga-seal: #b5352f;          /* wax seals, the "Votado" stamp, the brand stars, the medal ribbon */
+  --ga-accent: #4d111c;
+  --ga-accent-deep: #340a12;
+  --ga-red: #4d111c;
+  --ga-red-soft: #e4d7ce;
+  --ga-seal: #641c2b;
 
-  /* --- Gold (rules, foil, reward) --- */
-  --ga-gold: #c99a2e;          /* card rules, medal, winner borders (2.5:1 on paper: never text) */
-  --ga-gold-deep: #9c7417;
-  --ga-gold-ink: #7a5a10;      /* the only gold allowed as text on paper (>= 4.5:1) */
-  --ga-gold-tint: #f8ecd2;     /* winner surface wash */
-  --ga-mustard: #e3b24c;       /* gold rules and crest stars on red */
-  --ga-mustard-text: #ebc164;  /* gold text on --ga-accent only (>= 4.5:1); 4.2:1 on --ga-red, so not small text there */
+  --ga-gold: #bca980;
+  --ga-gold-deep: #a18052;
+  --ga-gold-ink: #735531;
+  --ga-gold-tint: #f3ece0;
+  --ga-mustard: #bca980;
+  --ga-mustard-text: #e5d1ac;
 
-  /* --- Pastel envelopes (tiles, portraits) --- */
-  --ga-pink: #f2c4ce;    --ga-pink-flap: #edb7c3;    --ga-pink-ink: #7a3a50;
-  --ga-mint: #a8d4c2;    --ga-mint-flap: #9bcab6;    --ga-mint-ink: #285244;
-  --ga-mustard-env: #e3b24c; --ga-mustard-flap: #d8a43c; --ga-mustard-ink: #5e4211;
-  /* (--ga-ink-soft on --ga-mustard-env is 4.2:1: use --ga-mustard-ink for small text on mustard) */
-  --ga-blue: #a7c4e2;    --ga-blue-flap: #98b8d9;    --ga-blue-ink: #2f4a6b;
+  /* Four paper tones for nominee initials and category tabs. */
+  --ga-pink: #eee1e2; --ga-pink-ink: #4d111c;
+  --ga-mint: #e9e6e0; --ga-mint-ink: #454037;
+  --ga-mustard-env: #ebdfc9; --ga-mustard-ink: #5c4527;
+  --ga-blue: #e9e0d8; --ga-blue-ink: #4e392f;
 
-  /* --- Award tones: 16 more pastels for award tiles (one per award, picked from its id).
-     Each ink is >= 5:1 on its own pastel and on --ga-paper; --ga-tile-ink and --ga-ink are >= 6:1 on every pastel. --- */
-  --ga-peach: #f6cbaa;      --ga-peach-flap: #f6c198;      --ga-peach-ink: #664023;
-  --ga-coral: #f2ada0;      --ga-coral-flap: #f29e8e;      --ga-coral-ink: #642f25;
-  --ga-apricot: #f1c486;    --ga-apricot-flap: #f1bd74;    --ga-apricot-ink: #664a24;
-  --ga-butter: #f0dc96;     --ga-butter-flap: #f0d884;     --ga-butter-ink: #645626;
-  --ga-sand: #e6d4b4;       --ga-sand-flap: #e3cda5;       --ga-sand-ink: #5b4b2f;
-  --ga-terracotta: #e3a68c; --ga-terracotta-flap: #e29a7b; --ga-terracotta-ink: #583628;
-  --ga-sage: #c2d3a4;       --ga-sage-flap: #bbcf96;       --ga-sage-ink: #46552b;
-  --ga-olive: #d3d293;      --ga-olive-flap: #d0cf84;      --ga-olive-ink: #525129;
-  --ga-rosewood: #d39a9e;   --ga-rosewood-flap: #d08b90;   --ga-rosewood-ink: #552b2e;
-  --ga-teal: #9fcbc9;       --ga-teal-flap: #91c7c5;       --ga-teal-ink: #274f4d;
-  --ga-powder: #bcdaee;     --ga-powder-flap: #acd2ec;     --ga-powder-ink: #2c4a5d;
-  --ga-slate: #bcc7d2;      --ga-slate-flap: #afbecd;      --ga-slate-ink: #2f455b;
-  --ga-periwinkle: #bcc2ea; --ga-periwinkle-flap: #adb4e7; --ga-periwinkle-ink: #2f355b;
-  --ga-lavender: #cfbfe5;   --ga-lavender-flap: #c5b1e1;   --ga-lavender-ink: #412f5b;
-  --ga-lilac: #e4c3e1;      --ga-lilac-flap: #e0b5dc;      --ga-lilac-ink: #5b2f57;
-  --ga-mauve: #d4a5b8;      --ga-mauve-flap: #d097ae;      --ga-mauve-ink: #5b2f41;
+  --ga-velvet: #4d111c;
+  --ga-velvet-deep: #100507;
+  --ga-velvet-sheen: #b27478;
+  --ga-sky: #110c0e;
+  --ga-valance: #bca980;
+  --ga-valance-line: #a18052;
+  --ga-floor: #090708;
+  --ga-airmail-red: #4d111c;
+  --ga-airmail-blue: #bca980;
 
-  /* --- The stage (TV reveal) --- */
-  --ga-velvet: #a8292c;
-  --ga-velvet-deep: #3a0508;
-  --ga-velvet-sheen: #f59a8a;
-  --ga-sky: #141a2e;           /* painted night sky behind the curtain */
-  --ga-valance: #d9a63e;
-  --ga-valance-line: #b8862a;
-  --ga-floor: #221417;
-  --ga-airmail-red: #b5352f;
-  --ga-airmail-blue: #2f4a6b;
-
-  /* --- States --- */
-  --ga-success: #285244;  --ga-success-bg: #a8d4c2;
-  --ga-error: #8e2622;    --ga-error-bg: #f8dcd6;
-  --ga-warning: #5e4211;  --ga-warning-bg: #f3dca4;
+  --ga-success: #3f4c36;
+  --ga-success-bg: #e8ece2;
+  --ga-error: #781e31;
+  --ga-error-bg: #f8e9eb;
+  --ga-warning: #694b29;
+  --ga-warning-bg: #f1e6d3;
 
   /* --- Type --- */
   --font-display: 'Fraunces Variable', Georgia, 'Times New Roman', serif;
   --font-body: 'Jost Variable', 'Futura', 'Century Gothic', 'Avenir Next', sans-serif;
-  --wonk: 'SOFT' 40, 'WONK' 1;           /* Fraunces display setting */
-  --wonk-italic: 'SOFT' 100, 'WONK' 1;   /* Fraunces italic (deadpan lines) */
+  --wonk: 'SOFT' 0, 'WONK' 0;
+  --wonk-italic: 'SOFT' 10, 'WONK' 0;
   --text-xs: 0.75rem;
   --text-sm: 0.9375rem;
   --text-md: 1rem;
@@ -92,7 +64,7 @@
   --text-xl: 1.5rem;
   --text-2xl: 2.25rem;
   --text-display: clamp(2.5rem, 6.2vw, 4.25rem);
-  --tracking-caps: 0.2em;
+  --tracking-caps: 0.11em;
   --leading-tight: 1.05;
   --leading-body: 1.55;
 
@@ -107,21 +79,21 @@
   --space-8: 4rem;
 
   /* --- Radii: hotel stationery, small corners; pills for buttons and tickets --- */
-  --radius-xs: 3px;   /* title cards, plaques (printed signs) */
-  --radius-sm: 6px;   /* inputs, envelope tiles */
-  --radius-md: 10px;  /* paper cards */
+  --radius-xs: 5px;
+  --radius-sm: 8px;   /* inputs, envelope tiles */
+  --radius-md: 14px;
   --radius-pill: 999px;
 
   /* --- Shadows: warm ink, never gray --- */
-  --shadow-paper: 0 1px 2px rgba(43, 26, 28, 0.08), 0 6px 16px rgba(43, 26, 28, 0.08);
+  --shadow-paper: 0 2px 8px rgb(35 25 27 / 5%);
   --shadow-lifted: 0 2px 4px rgba(43, 26, 28, 0.1), 0 14px 32px rgba(43, 26, 28, 0.16);
   --shadow-seal: 0 1px 1px rgba(43, 26, 28, 0.2), 0 3px 6px rgba(142, 38, 34, 0.28);
-  --shadow-button: 0 1px 2px rgba(43, 26, 28, 0.2), 0 6px 14px rgba(142, 38, 34, 0.22);
+  --shadow-button: 0 2px 5px rgb(77 17 28 / 14%);
 
   /* --- Motion --- */
   --ease-settle: cubic-bezier(0.22, 1, 0.36, 1);
   --ease-tension: cubic-bezier(0.6, 0, 0.2, 1);
-  --ease-stamp: cubic-bezier(0.2, 1.5, 0.4, 1);   /* the rubber stamp landing only */
+  --ease-stamp: cubic-bezier(0.22, 1, 0.36, 1);
   --dur-fast: 150ms;
   --dur-base: 280ms;
   --dur-slow: 450ms;
@@ -272,11 +244,13 @@ a:hover { color: var(--ga-accent-deep); }
   font-family: var(--font-body);
   font-size: var(--text-sm);
   font-weight: 600;
-  letter-spacing: 0.04em;
+  letter-spacing: 0.015em;
   line-height: 1;
+  min-height: 2.75rem;
+  box-sizing: border-box;
   padding: 0.8rem 1.4rem 0.75rem;
-  border-radius: var(--radius-pill);
-  border: 1.5px solid transparent;
+  border-radius: var(--radius-sm);
+  border: 1px solid transparent;
   cursor: pointer;
   text-decoration: none;
   transition: transform var(--dur-fast) var(--ease-tension),
@@ -330,7 +304,8 @@ a:hover { color: var(--ga-accent-deep); }
 /* Small variant for tables and dense rows */
 .btn-sm {
   font-size: var(--text-xs);
-  padding: 0.45rem 0.95rem 0.4rem;
+  padding: 0.45rem 0.85rem;
+  min-height: 2.25rem;
 }
 
 /* Phones: every small button is a 40px-tall pill (short words like "Ver" or
@@ -364,7 +339,7 @@ a:hover { color: var(--ga-accent-deep); }
 .input:focus, .select:focus, .textarea:focus {
   outline: none;
   border-color: var(--ga-accent);
-  box-shadow: 0 0 0 3px rgba(201, 154, 46, 0.3);
+  box-shadow: 0 0 0 3px rgb(161 128 82 / 24%);
 }
 
 .textarea { resize: vertical; min-height: 6rem; }
@@ -387,7 +362,7 @@ a:hover { color: var(--ga-accent-deep); }
 
 /* ------------------------------------------------------------
    Status tickets — keyed off [data-status]
-   A notched ticket stub (.badge is the same thing, kept for markup).
+   Compact text labels with redundant color cues.
    ------------------------------------------------------------ */
 .badge,
 .ticket {
@@ -399,21 +374,16 @@ a:hover { color: var(--ga-accent-deep); }
   font-weight: 600;
   line-height: 1;
   text-transform: uppercase;
-  letter-spacing: var(--tracking-caps);
+  letter-spacing: 0.07em;
   white-space: nowrap;
-  padding: 0.55rem 1.25rem 0.5rem;
+  padding: 0.42rem 0.65rem;
   background: var(--ga-paper-deep);
   color: var(--ga-ink-soft);
-  -webkit-mask:
-    radial-gradient(circle 6px at 0 50%, #0000 97%, #000) left / 51% 100% no-repeat,
-    radial-gradient(circle 6px at 100% 50%, #0000 97%, #000) right / 51% 100% no-repeat;
-  mask:
-    radial-gradient(circle 6px at 0 50%, #0000 97%, #000) left / 51% 100% no-repeat,
-    radial-gradient(circle 6px at 100% 50%, #0000 97%, #000) right / 51% 100% no-repeat;
+  border-radius: var(--radius-pill);
 }
 
 .badge[data-status='draft'], .ticket[data-status='draft'] { background: var(--ga-paper-deep); color: var(--ga-ink-soft); }
-.badge[data-status='open'], .ticket[data-status='open'] { background: var(--ga-mint); color: var(--ga-mint-ink); }
+.badge[data-status='open'], .ticket[data-status='open'] { background: var(--ga-gold-tint); color: var(--ga-gold-ink); }
 .badge[data-status='closed'], .ticket[data-status='closed'] { background: var(--ga-accent); color: var(--ga-cream); }
 
 /* ------------------------------------------------------------
@@ -443,40 +413,18 @@ a:hover { color: var(--ga-accent-deep); }
 
 .list > li + li { margin-top: var(--space-3); }
 
-/* ------------------------------------------------------------
-   The hotel sign: red title card with double gold rules.
-   No text kicker above the title: the crest of stars opens it.
-   <header class="title-card">
-     <div class="crest" aria-hidden="true"><span class="ga-icon ga-star"></span>×3</div>
-     <h1>Title</h1>
-     <p class="facts">fact · fact</p>             (optional)
-     <p class="deadpan">Deadpan line.</p>         (optional)
-   </header>
-   .title-card--compact for forms and small pages.
-   ------------------------------------------------------------ */
+/* Award and page headings */
 .title-card {
   position: relative;
-  max-width: 780px;
-  margin: 0 auto;
-  padding: 52px 56px 46px;
-  text-align: center;
-  background: var(--ga-red);
+  margin: 0;
+  padding: 46px 48px;
+  text-align: left;
+  background: var(--ga-accent);
   color: var(--ga-cream);
-  border-radius: var(--radius-xs);
-  box-shadow: 0 2px 4px rgba(43, 26, 28, 0.1), 0 14px 32px rgba(43, 26, 28, 0.16);
+  border-radius: var(--radius-md);
+  overflow-wrap: anywhere;
+  box-sizing: border-box;
 }
-
-.title-card::before,
-.title-card::after {
-  content: '';
-  position: absolute;
-  pointer-events: none;
-  border: 1.5px solid var(--ga-mustard);
-  border-radius: 2px;
-}
-
-.title-card::before { inset: 12px; }
-.title-card::after { inset: 18px; border-width: 1px; opacity: 0.5; }
 
 .title-card h1,
 .title-card h2 {
@@ -485,7 +433,7 @@ a:hover { color: var(--ga-accent-deep); }
 }
 
 .title-card .facts {
-  margin: 18px auto 0;
+  margin: 14px 0 0;
   max-width: none;
   font-size: 0.8125rem;
   font-weight: 500;
@@ -498,27 +446,12 @@ a:hover { color: var(--ga-accent-deep); }
 }
 
 .title-card .deadpan {
-  margin: 12px auto 0;
-  max-width: 34ch;
+  margin: 10px 0 0;
+  max-width: 58ch;
   color: var(--ga-cream-warm);
 }
 
-.crest {
-  display: flex;
-  justify-content: center;
-  align-items: flex-end;
-  gap: 10px;
-  margin: 0 0 16px;
-  color: var(--ga-mustard);
-}
-
-.crest .ga-icon { width: 13px; height: 13px; }
-.crest .ga-icon:nth-child(2) { width: 20px; height: 20px; margin-bottom: 5px; }
-
-.title-card--compact {
-  max-width: 560px;
-  padding: 36px 40px 32px;
-}
+.title-card--compact { padding: 30px 36px; }
 
 .title-card--compact h1 { font-size: clamp(2rem, 5vw, 2.75rem); }
 
@@ -602,83 +535,40 @@ a:hover { color: var(--ga-accent-deep); }
   to { transform: rotate(-12deg) scale(1); opacity: 0.9; }
 }
 
-/* ------------------------------------------------------------
-   Envelope tile: a pastel envelope with a flap and a red seal.
-   <li class="env-tile is-mint">            (or a <button>/<a>)
-     <span class="tile-seal" aria-hidden="true"><span class="ga-icon ga-star"></span></span>
-     <h3 class="tile-name">Name</h3>
-     <span class="tile-state">State</span>
-   </li>
-   Colors: .is-pink .is-mint .is-mustard .is-blue (rotate by index), plus
-   16 award tones; award tiles use awardTone(id), so one award keeps one color.
-   .is-current marks the active one. Interactive tiles tilt on hover.
-   ------------------------------------------------------------ */
+/* Category navigation */
 .env-tile {
-  --t-bg: var(--ga-pink);
-  --t-flap: var(--ga-pink-flap);
-  --t-ink: var(--ga-pink-ink);
-  --t-flap-h: 84px;
-  position: relative;
-  min-height: 188px;
-  box-sizing: border-box;
-  border: 0;
+  min-width: 0;
+  min-height: 66px;
+  display: grid;
+  grid-template-columns: 1.75rem minmax(0, 1fr);
+  align-items: center;
+  gap: 2px 10px;
+  padding: 10px 13px;
+  border: 1px solid var(--ga-line);
   border-radius: var(--radius-sm);
-  background: var(--t-bg);
+  background: var(--ga-paper);
   color: var(--ga-ink);
   font: inherit;
-  text-align: center;
-  text-decoration: none;
-  box-shadow: 0 1px 2px rgba(43, 26, 28, 0.12), 0 8px 18px rgba(43, 26, 28, 0.12);
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: flex-end;
-  gap: 6px;
-  padding: calc(var(--t-flap-h) + 28px) 14px 16px;
-  transition: transform var(--dur-slow) var(--ease-settle), box-shadow var(--dur-slow) var(--ease-settle);
+  text-align: left;
+  cursor: pointer;
+  transition: border-color var(--dur-fast), background-color var(--dur-fast);
 }
 
-.env-tile::before {
-  content: '';
-  position: absolute;
-  left: 0;
-  right: 0;
-  top: 0;
-  height: var(--t-flap-h);
-  background: var(--t-flap);
-  clip-path: polygon(0 0, 100% 0, 50% 100%);
-  border-radius: var(--radius-sm) var(--radius-sm) 0 0;
-}
-
-a.env-tile, button.env-tile { cursor: pointer; }
-
-a.env-tile:hover, button.env-tile:hover {
-  transform: translateY(-4px) rotate(-1.2deg);
-  box-shadow: 0 2px 4px rgba(43, 26, 28, 0.12), 0 16px 28px rgba(43, 26, 28, 0.16);
-  color: var(--ga-ink);
-}
-
-a.env-tile:nth-child(even):hover, button.env-tile:nth-child(even):hover,
-:nth-child(even) > a.env-tile:hover, :nth-child(even) > button.env-tile:hover {
-  transform: translateY(-4px) rotate(1.2deg);
-}
+.env-tile:hover { border-color: var(--ga-gold-deep); }
+.env-tile.is-current { border-color: var(--ga-accent); background: var(--ga-gold-tint); }
 
 .tile-seal {
-  position: absolute;
-  left: 50%;
-  top: var(--t-flap-h);
-  width: 34px;
-  height: 34px;
-  margin: -17px 0 0 -17px;
-  border-radius: 50%;
-  background: var(--ga-seal);
-  color: var(--ga-cream);
   display: grid;
+  grid-row: span 2;
   place-items: center;
-  box-shadow: var(--shadow-seal);
+  width: 1.75rem;
+  height: 1.75rem;
+  border-radius: 50%;
+  background: var(--ga-paper-deep);
+  color: var(--ga-accent);
 }
 
-.tile-seal .ga-icon { width: 16px; height: 16px; }
+.tile-seal .ga-icon { width: 11px; height: 11px; }
 
 .tile-name {
   margin: 0;
@@ -699,38 +589,12 @@ a.env-tile:nth-child(even):hover, button.env-tile:nth-child(even):hover,
   font-size: 0.6875rem;
   font-weight: 500;
   line-height: 1;
-  letter-spacing: 0.16em;
+  letter-spacing: 0.055em;
   text-transform: uppercase;
-  color: var(--t-ink);
+  color: var(--ga-ink-soft);
 }
 
 .tile-state .ga-icon { width: 12px; height: 12px; }
-
-.env-tile.is-pink { --t-bg: var(--ga-pink); --t-flap: var(--ga-pink-flap); --t-ink: var(--ga-pink-ink); }
-.env-tile.is-mint { --t-bg: var(--ga-mint); --t-flap: var(--ga-mint-flap); --t-ink: var(--ga-mint-ink); }
-.env-tile.is-mustard { --t-bg: var(--ga-mustard-env); --t-flap: var(--ga-mustard-flap); --t-ink: var(--ga-mustard-ink); }
-.env-tile.is-blue { --t-bg: var(--ga-blue); --t-flap: var(--ga-blue-flap); --t-ink: var(--ga-blue-ink); }
-/* Award tones (awardTone() in shared/nominee-look.ts picks one per award id) */
-.env-tile.is-peach { --t-bg: var(--ga-peach); --t-flap: var(--ga-peach-flap); --t-ink: var(--ga-peach-ink); }
-.env-tile.is-coral { --t-bg: var(--ga-coral); --t-flap: var(--ga-coral-flap); --t-ink: var(--ga-coral-ink); }
-.env-tile.is-apricot { --t-bg: var(--ga-apricot); --t-flap: var(--ga-apricot-flap); --t-ink: var(--ga-apricot-ink); }
-.env-tile.is-butter { --t-bg: var(--ga-butter); --t-flap: var(--ga-butter-flap); --t-ink: var(--ga-butter-ink); }
-.env-tile.is-sand { --t-bg: var(--ga-sand); --t-flap: var(--ga-sand-flap); --t-ink: var(--ga-sand-ink); }
-.env-tile.is-terracotta { --t-bg: var(--ga-terracotta); --t-flap: var(--ga-terracotta-flap); --t-ink: var(--ga-terracotta-ink); }
-.env-tile.is-sage { --t-bg: var(--ga-sage); --t-flap: var(--ga-sage-flap); --t-ink: var(--ga-sage-ink); }
-.env-tile.is-olive { --t-bg: var(--ga-olive); --t-flap: var(--ga-olive-flap); --t-ink: var(--ga-olive-ink); }
-.env-tile.is-rosewood { --t-bg: var(--ga-rosewood); --t-flap: var(--ga-rosewood-flap); --t-ink: var(--ga-rosewood-ink); }
-.env-tile.is-teal { --t-bg: var(--ga-teal); --t-flap: var(--ga-teal-flap); --t-ink: var(--ga-teal-ink); }
-.env-tile.is-powder { --t-bg: var(--ga-powder); --t-flap: var(--ga-powder-flap); --t-ink: var(--ga-powder-ink); }
-.env-tile.is-slate { --t-bg: var(--ga-slate); --t-flap: var(--ga-slate-flap); --t-ink: var(--ga-slate-ink); }
-.env-tile.is-periwinkle { --t-bg: var(--ga-periwinkle); --t-flap: var(--ga-periwinkle-flap); --t-ink: var(--ga-periwinkle-ink); }
-.env-tile.is-lavender { --t-bg: var(--ga-lavender); --t-flap: var(--ga-lavender-flap); --t-ink: var(--ga-lavender-ink); }
-.env-tile.is-lilac { --t-bg: var(--ga-lilac); --t-flap: var(--ga-lilac-flap); --t-ink: var(--ga-lilac-ink); }
-.env-tile.is-mauve { --t-bg: var(--ga-mauve); --t-flap: var(--ga-mauve-flap); --t-ink: var(--ga-mauve-ink); }
-/* The current tile gets a red ring drawn as a shadow, so the gold focus ring
-   (also a shadow) can replace it while the tile has keyboard focus. */
-.env-tile.is-current { box-shadow: 0 0 0 5px var(--ga-page), 0 0 0 7px var(--ga-accent), 0 8px 18px rgba(43, 26, 28, 0.12); }
-.env-tile:focus-visible { box-shadow: var(--focus-ring), 0 8px 18px rgba(43, 26, 28, 0.12); }
 
 /* ------------------------------------------------------------
    Portrait: an oval cameo with a photo or an initial.
@@ -744,13 +608,13 @@ a.env-tile:nth-child(even):hover, button.env-tile:nth-child(even):hover,
   width: 84px;
   height: 106px;
   flex: none;
-  border-radius: 50%;
+  border-radius: var(--radius-md);
   display: grid;
   place-items: center;
   overflow: hidden;
   background: var(--p-bg);
   color: var(--p-ink);
-  box-shadow: 0 0 0 3px var(--ga-paper), 0 0 0 5px var(--ga-accent), 0 6px 14px rgba(43, 26, 28, 0.18);
+  border: 1px solid var(--ga-line);
   font-family: var(--font-display);
   font-size: 2.25rem;
   font-weight: 600;
@@ -807,32 +671,12 @@ a.env-tile:nth-child(even):hover, button.env-tile:nth-child(even):hover,
    framed with double red rules, like the hotel sign in paper.
    ------------------------------------------------------------ */
 .envelope-card {
-  position: relative;
-  max-width: 26rem;
-  margin: 3.5rem auto;
-  padding: 3.25rem 2.5rem 2.25rem;
-  background: var(--ga-paper);
-  border-radius: var(--radius-xs);
-  box-shadow: var(--shadow-lifted);
-  text-align: center;
-  animation: envelope-card-settle var(--dur-slow) var(--ease-settle) both;
-}
-
-.envelope-card::before,
-.envelope-card::after {
-  content: '';
-  position: absolute;
-  pointer-events: none;
-  border: 1.5px solid var(--ga-accent);
-  border-radius: 2px;
-}
-
-.envelope-card::before { inset: 10px; }
-.envelope-card::after { inset: 15px; border-width: 1px; opacity: 0.45; }
-
-@keyframes envelope-card-settle {
-  from { opacity: 0; transform: translateY(14px); }
-  to { opacity: 1; transform: translateY(0); }
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 29rem;
+  margin: 0 auto;
+  padding: 2.6rem 2rem;
+  text-align: left;
 }
 
 .envelope-card h1 {
@@ -1016,12 +860,11 @@ a.env-tile:nth-child(even):hover, button.env-tile:nth-child(even):hover,
 }
 
 @media (max-width: 560px) {
-  .title-card { padding: 40px 26px 34px; }
+  .title-card { padding: 28px 22px; }
   .title-card .facts { font-size: 0.6875rem; letter-spacing: 0.16em; }
   .title-card .deadpan { font-size: 1.1875rem; }
-  .env-tile { --t-flap-h: 70px; min-height: 170px; padding: calc(var(--t-flap-h) + 26px) 10px 14px; }
   .tile-name { font-size: 1rem; }
   .portrait { width: 64px; height: 80px; font-size: 1.75rem; }
   .stamp { right: 6px; top: 10px; font-size: 0.6875rem; }
-  .envelope-card { margin: 2rem auto; padding: 2.75rem 1.75rem 2rem; }
+  .envelope-card { padding: 2rem 0; }
 }

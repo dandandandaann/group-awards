@@ -8,24 +8,7 @@
   >
     <canvas #curtain class="curtain" width="1120" height="630" aria-hidden="true"></canvas>
 
-    <svg class="valance" viewBox="0 0 1120 52" aria-hidden="true">
-      <defs>
-        <pattern id="stage-scallop" width="56" height="52" patternUnits="userSpaceOnUse">
-          <rect style="fill:var(--ga-valance)" width="56" height="24" />
-          <circle style="fill:var(--ga-valance)" cx="28" cy="24" r="28" />
-          <path style="fill:none;stroke:var(--ga-valance-line)" d="M6 24a22 22 0 0 0 44 0" stroke-width="1.5" />
-          <circle style="fill:var(--ga-cream)" cx="28" cy="11" r="2.2" />
-        </pattern>
-      </defs>
-      <rect width="1120" height="52" fill="url(#stage-scallop)" />
-      <rect style="fill:var(--ga-valance-line)" width="1120" height="4" />
-    </svg>
-
-    <div class="footlights" aria-hidden="true">
-      @for (x of lamps; track x) {
-        <span class="cap" [style.left.px]="x"></span>
-      }
-    </div>
+    <div class="proscenium" aria-hidden="true"></div>
 
     @if (award(); as a) {
       @if (!isClosed()) {
@@ -53,7 +36,7 @@
                   <path style="fill:var(--ga-accent)" d="M31 30l7 27-7-5-5 6-3-25Z" />
                   <circle style="fill:var(--ga-gold)" cx="24" cy="22" r="18" />
                   <circle style="fill:none;stroke:var(--ga-gold-deep)" cx="24" cy="22" r="18" stroke-width="4" stroke-dasharray="2.4 1.9" />
-                  <circle style="fill:#e8c766;stroke:var(--ga-gold-deep)" cx="24" cy="22" r="12" stroke-width="1" />
+                  <circle style="fill:var(--ga-gold);stroke:var(--ga-gold-deep)" cx="24" cy="22" r="12" stroke-width="1" />
                   <path style="fill:var(--ga-gold-deep)" transform="translate(16 14) scale(.6667)"
                     d="M12 2 14.47 8.6 21.51 8.91 15.99 13.3 17.88 20.09 12 16.2 6.12 20.09 8.01 13.3 2.49 8.91 9.53 8.6Z" />
                 </svg>
@@ -76,14 +59,14 @@
             }
           </div>
           <svg class="env-front" viewBox="0 0 400 250" aria-hidden="true">
-            <polygon style="fill:#f7eedd" points="0,0 204,140 0,250" />
-            <polygon style="fill:#f7eedd" points="400,0 196,140 400,250" />
+            <polygon style="fill:var(--ga-cream-warm)" points="0,0 204,140 0,250" />
+            <polygon style="fill:var(--ga-cream-warm)" points="400,0 196,140 400,250" />
             <path style="fill:none;stroke:rgba(43,26,28,.12)" d="M0 0 204 140M400 0 196 140" />
-            <polygon style="fill:#f1e4cc;stroke:rgba(43,26,28,.12)" points="0,250 200,118 400,250" stroke-linejoin="round" />
+            <polygon style="fill:var(--ga-paper-deep);stroke:rgba(43,26,28,.12)" points="0,250 200,118 400,250" stroke-linejoin="round" />
           </svg>
           <div #flap class="flap">
             <svg class="flap-face front" viewBox="0 0 400 150" aria-hidden="true">
-              <polygon style="fill:#efe1c6;stroke:rgba(43,26,28,.14)" points="0,0 400,0 200,150" stroke-linejoin="round" />
+              <polygon style="fill:var(--ga-line-strong);stroke:rgba(43,26,28,.14)" points="0,0 400,0 200,150" stroke-linejoin="round" />
             </svg>
             <svg class="flap-face back" viewBox="0 0 400 150" aria-hidden="true">
               <defs>
@@ -131,6 +114,22 @@
 </div>
 
 @if (compact()) {
+  @if (isClosed() && current(); as category) {
+    <div class="portrait-stage-reading" aria-hidden="true">
+      <p class="portrait-stage-count">Envelope {{ index() + 1 }} de {{ categories().length }}</p>
+      <p class="portrait-stage-title">{{ category.name }}</p>
+      @if (phase() === 'open' && card(); as result) {
+        @if (result.kind === 'none') {
+          <p class="portrait-stage-names">{{ text.noWinner }}</p>
+        } @else {
+          <p class="portrait-stage-names">{{ result.names.join(' · ') }}</p>
+        }
+        @if (result.byline) {
+          <p class="portrait-stage-byline">{{ result.byline }}</p>
+        }
+      }
+    </div>
+  }
   <div class="controls-bar">
     <ng-container [ngTemplateOutlet]="controls" />
     <p class="rotate-hint" data-testid="stage-rotate-hint">{{ text.rotateHint }}</p>

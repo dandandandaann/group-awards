@@ -9,10 +9,8 @@ import { apiErrorMessage } from '../../shared/api-error';
   imports: [FormsModule, RouterLink],
   template: `
     <section class="new-award">
+      <a class="back" routerLink="/">← Meus Awards</a>
       <header class="title-card title-card--compact">
-        <div class="crest" aria-hidden="true">
-          <span class="ga-icon ga-star"></span><span class="ga-icon ga-star"></span><span class="ga-icon ga-star"></span>
-        </div>
         <h1>Novo award</h1>
       </header>
 
@@ -57,20 +55,19 @@ import { apiErrorMessage } from '../../shared/api-error';
     </section>
   `,
   styles: `
-    .new-award { max-width: 35rem; margin: 0 auto; }
+    .new-award { max-width: 42rem; margin: 0 auto; }
+    .back { display: inline-flex; align-items: center; min-height: 44px; text-decoration: none; font-weight: 550; }
 
     .title-card--compact { position: relative; z-index: 1; }
 
-    /* Cream form card tucked under the hotel sign */
+    /* Form surface */
     .form-card {
       position: relative;
-      margin: -6px 0 0;
+      margin: 1rem 0 0;
       padding: var(--space-6) var(--space-6) var(--space-5);
       background: var(--ga-paper);
       border: 1px solid var(--ga-line);
-      border-top: 0;
-      border-radius: 0 0 var(--radius-md) var(--radius-md);
-      box-shadow: var(--shadow-paper);
+      border-radius: var(--radius-md);
     }
 
     form {
@@ -122,7 +119,7 @@ import { apiErrorMessage } from '../../shared/api-error';
       align-items: center;
       gap: var(--space-3);
       padding-top: var(--space-4);
-      border-top: 1px solid var(--ga-gold);
+      border-top: 1px solid var(--ga-line);
     }
 
     .form-actions .btn-primary { flex: 1; }
