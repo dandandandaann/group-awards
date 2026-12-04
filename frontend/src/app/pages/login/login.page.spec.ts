@@ -12,4 +12,17 @@ describe('LoginPage', () => {
     expect(link?.textContent?.trim()).toBe('Política de privacidade');
     expect(link?.getAttribute('href')).toBe('/sobre');
   });
+
+  it('offers the tutorial button without loading any iframe until clicked', () => {
+    TestBed.configureTestingModule({ providers: [provideRouter([]), { provide: AuthService, useValue: {} }] });
+    const fixture = TestBed.createComponent(LoginPage);
+    fixture.detectChanges();
+    const el = fixture.nativeElement as HTMLElement;
+    const btn = el.querySelector('[data-testid="tutorial-btn"]') as HTMLButtonElement;
+    expect(btn.textContent?.trim()).toBe('Como usar');
+    expect(document.querySelector('iframe')).toBeNull();
+    btn.click();
+    expect(document.querySelector('iframe')).not.toBeNull();
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+  });
 });
