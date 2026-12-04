@@ -51,8 +51,14 @@ import { ApiService } from '../../core/api.service';
       <section aria-labelledby="cookies">
         <h2 id="cookies">Cookies e armazenamento local</h2>
         <p>
-          O Group Awards não define cookies. Ao entrar, guardamos um token de sessão no armazenamento local do seu
+          O Group Awards, por si só, não define cookies. Ao entrar, guardamos um token de sessão no armazenamento local do seu
           navegador. Ele é necessário para o site funcionar e some quando você sai da conta.
+        </p>
+        <p>
+          O tutorial em vídeo "Como usar" é hospedado no Vimeo. O vídeo só é carregado se você clicar no botão
+          "Como usar". Nesse momento, seu navegador se conecta ao Vimeo (player.vimeo.com), que recebe seu endereço IP
+          e dados técnicos do navegador e pode definir cookies próprios, conforme a política de privacidade do Vimeo.
+          Se você não clicar, nenhuma conexão com o Vimeo é feita.
         </p>
       </section>
 

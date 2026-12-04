@@ -1,7 +1,8 @@
-import { Component, OnInit, signal } from '@angular/core';
+import { Component, Injector, OnInit, inject, signal } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { ApiService, Award, VotedAward } from '../../core/api.service';
 import { awardTone } from '../../shared/nominee-look';
+import { openTutorial } from '../../shared/tutorial-dialog';
 
 const StatusLabels: Record<number, string> = {
   0: 'Rascunho',
@@ -35,6 +36,9 @@ const StatusKeys: Record<number, string> = {
           <span class="empty-seal" aria-hidden="true"><span class="ga-icon ga-star"></span></span>
           <span class="caps-label">O envelope está vazio</span>
           <p class="deadpan">Você ainda não criou nenhum award.</p>
+          @if (!failed()) {
+            <button type="button" class="btn btn-secondary tutorial-btn" data-testid="tutorial-btn" (click)="openTutorial($event)">Como usar</button>
+          }
         </div>
       } @else {
         <ul class="shelf">
@@ -189,6 +193,8 @@ const StatusKeys: Record<number, string> = {
 
     .empty-seal .ga-icon { width: 16px; height: 16px; }
 
+    .tutorial-btn { margin-top: var(--space-5); }
+
     .empty-state .deadpan { margin: 0 auto; font-size: var(--text-lg); color: var(--ga-ink-soft); }
 
     @media (prefers-reduced-motion: reduce) {
@@ -221,6 +227,8 @@ export class DashboardPage implements OnInit {
   awards = signal<Award[]>([]);
   votedAwards = signal<VotedAward[]>([]);
   loading = signal(true);
+  failed = signal(false);
+  private injector = inject(Injector);
 
   constructor(private api: ApiService, private router: Router) {}
 
@@ -230,13 +238,20 @@ export class DashboardPage implements OnInit {
         this.awards.set(awards);
         this.loading.set(false);
       },
-      error: () => this.loading.set(false),
+      error: () => {
+        this.failed.set(true);
+        this.loading.set(false);
+      },
     });
     // Voted section is supplementary: on failure it stays empty, never breaks the owned shelf.
     this.api.votedAwards().subscribe({
       next: (voted) => this.votedAwards.set(voted),
       error: () => this.votedAwards.set([]),
     });
+  }
+
+  openTutorial(event: Event): void {
+    void openTutorial(this.injector, event.currentTarget as HTMLElement);
   }
 
   statusLabel(status: number): string {
