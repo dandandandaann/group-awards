@@ -4,6 +4,8 @@ import { AuthService } from '../../core/auth.service';
 import { LoginPage } from './login.page';
 
 describe('LoginPage', () => {
+  afterEach(() => document.querySelectorAll('app-tutorial-dialog').forEach((el) => el.remove()));
+
   it('links to the privacy policy under the card', () => {
     TestBed.configureTestingModule({ providers: [provideRouter([]), { provide: AuthService, useValue: {} }] });
     const fixture = TestBed.createComponent(LoginPage);
@@ -13,7 +15,7 @@ describe('LoginPage', () => {
     expect(link?.getAttribute('href')).toBe('/sobre');
   });
 
-  it('offers the tutorial button without loading any iframe until clicked', () => {
+  it('offers the tutorial button without loading any iframe until clicked', async () => {
     TestBed.configureTestingModule({ providers: [provideRouter([]), { provide: AuthService, useValue: {} }] });
     const fixture = TestBed.createComponent(LoginPage);
     fixture.detectChanges();
@@ -24,5 +26,7 @@ describe('LoginPage', () => {
     btn.click();
     expect(document.querySelector('iframe')).not.toBeNull();
     document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+    await new Promise((r) => setTimeout(r));
+    expect(document.querySelector('iframe')).toBeNull();
   });
 });
