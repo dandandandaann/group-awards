@@ -14,14 +14,13 @@ import {
 } from '@angular/core';
 
 /**
- * Shared look for the hotel-notice modals (ConfirmDialog, EditDialog):
- * dimmed backdrop, cream card with double red rules, red wax seal on top.
+ * Shared styles for confirmation and edit dialogs.
  */
 export const NOTICE_DIALOG_STYLES = `
     .backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(34, 20, 23, 0.55); /* --ga-floor at 55% */
+      background: rgb(9 7 8 / 65%);
       display: grid;
       place-items: center;
       padding: var(--space-5);
@@ -29,58 +28,18 @@ export const NOTICE_DIALOG_STYLES = `
       animation: dialog-fade-in var(--dur-base) var(--ease-settle);
     }
 
-    /* A notice from the management: cream card, double red rules */
     .notice-card {
       position: relative;
       box-sizing: border-box;
       width: 100%;
       max-width: 28rem;
-      padding: var(--space-7) var(--space-6) var(--space-5);
+      padding: var(--space-6);
       background: var(--ga-paper);
-      border-radius: var(--radius-xs);
+      border-radius: var(--radius-md);
       box-shadow: var(--shadow-lifted);
-      text-align: center;
+      text-align: left;
       animation: dialog-card-settle var(--dur-slow) var(--ease-settle);
     }
-
-    .notice-card::before,
-    .notice-card::after {
-      content: '';
-      position: absolute;
-      pointer-events: none;
-      border: 1.5px solid var(--ga-accent);
-      border-radius: 2px;
-    }
-
-    .notice-card::before { inset: 10px; }
-    .notice-card::after { inset: 15px; border-width: 1px; opacity: 0.45; }
-
-    /* Red wax seal over the top edge */
-    .seal {
-      position: absolute;
-      top: -1.375rem;
-      left: 50%;
-      width: 2.75rem;
-      height: 2.75rem;
-      margin-left: -1.375rem;
-      border-radius: 50%;
-      background: var(--ga-seal);
-      color: var(--ga-cream);
-      display: grid;
-      place-items: center;
-      box-shadow: var(--shadow-seal);
-      z-index: 1;
-    }
-
-    .seal::after {
-      content: '';
-      position: absolute;
-      inset: 4px;
-      border-radius: 50%;
-      border: 1px solid rgba(251, 243, 228, 0.45);
-    }
-
-    .seal .ga-icon { width: 18px; height: 18px; }
 
     .message {
       position: relative;
@@ -98,7 +57,7 @@ export const NOTICE_DIALOG_STYLES = `
       position: relative;
       z-index: 1;
       display: flex;
-      justify-content: center;
+      justify-content: flex-end;
       gap: var(--space-3);
     }
 
@@ -118,7 +77,7 @@ export const NOTICE_DIALOG_STYLES = `
 
     @media (max-width: 560px) {
       .backdrop { padding: var(--space-4); }
-      .notice-card { padding: var(--space-7) var(--space-5) var(--space-5); }
+      .notice-card { padding: var(--space-5); }
       .message { font-size: var(--text-md); }
       .actions { flex-direction: column-reverse; }
       .actions .btn { width: 100%; }
@@ -143,7 +102,6 @@ export const NOTICE_DIALOG_STYLES = `
         aria-modal="true"
         [attr.aria-label]="message()"
       >
-        <div class="seal" aria-hidden="true"><span class="ga-icon ga-star"></span></div>
         <p class="message">{{ message() }}</p>
         <div class="actions">
           <button #cancelBtn type="button" class="btn btn-ghost" (click)="resolve(false)">

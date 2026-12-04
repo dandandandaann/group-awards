@@ -6,21 +6,16 @@
 } @else if (notFound()) {
   <div class="ma-page ma-page--narrow">
     <header class="title-card title-card--compact ma-unavailable">
-      <div class="crest" aria-hidden="true">
-        <span class="ga-icon ga-star"></span><span class="ga-icon ga-star"></span><span class="ga-icon ga-star"></span>
-      </div>
       <h1>Este award não está disponível</h1>
     </header>
     <a class="btn btn-secondary" routerLink="/">Meus Awards</a>
   </div>
 } @else if (award(); as a) {
   <div class="ma-page">
+    <a class="ma-back" routerLink="/">← Meus Awards</a>
     <!-- ---------- The hotel sign ---------- -->
     <header class="ma-header">
       <div class="title-card title-card--compact">
-        <div class="crest" aria-hidden="true">
-          <span class="ga-icon ga-star"></span><span class="ga-icon ga-star"></span><span class="ga-icon ga-star"></span>
-        </div>
         <h1>{{ a.title }}</h1>
         <p class="facts">{{ facts() }}</p>
         <p class="deadpan">{{ a.description || 'Uma cerimônia muito séria para assuntos que não são.' }}</p>
@@ -71,12 +66,10 @@
     }
 
     <!-- ---------- Categories: one envelope each ---------- -->
-    @for (category of a.categories; track category.id; let ci = $index) {
+    @for (category of a.categories; track category.id) {
       <article #categoryCard class="ma-env" data-testid="category-card"
         [attr.data-category-id]="category.id"
-        [attr.data-tone]="envelopeTone(ci)"
         [class.envelope-opened]="!!category.revealedAt">
-        <div class="ma-flap" aria-hidden="true"><span class="ma-seal"><span class="ga-icon ga-star"></span></span></div>
         @if (category.revealedAt) {
           <div class="seal-crack" aria-hidden="true"></div>
         }

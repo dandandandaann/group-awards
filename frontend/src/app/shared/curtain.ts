@@ -1,6 +1,6 @@
 /**
  * The stage curtain: velvet drapes pulled to the sides with gold tie-backs,
- * a painted night sky with a spotlight behind them.
+ * a softly lit black backdrop.
  *
  * Ported from the approved comp (brief/comp.html, drawCurtain + drawTiebacks).
  * All math runs in the 1120x630 design space; the canvas backing store can be
@@ -22,16 +22,14 @@ export interface CurtainPalette {
   sheen: string;
   /** sheen strength, 0..1 */
   sheenK: number;
-  /** night sky behind the drapes, any CSS color */
+  /** backdrop behind the drapes, any CSS color */
   sky: string;
-  /** painted stars, any CSS color */
-  star: string;
 }
 
 export const CURTAIN_W = 1120;
 export const CURTAIN_H = 630;
-/** x positions of the footlights, in design units (the stage markup uses the same) */
-export const FOOTLIGHTS = [120, 280, 440, 680, 840, 1000];
+/** x positions of the footlights, in design units */
+const FOOTLIGHTS = [120, 280, 440, 680, 840, 1000];
 
 const TOP = 40;
 const BOTTOM = 560;
@@ -108,7 +106,7 @@ export function drawCurtain(canvas: HTMLCanvasElement, palette: CurtainPalette):
     }
   }
 
-  // 2. what shows behind the drapes: a painted night sky with a spotlight
+  // 2. what shows behind the drapes: a softly lit black backdrop
   const b = document.createElement('canvas');
   b.width = PW; b.height = PH;
   const g = b.getContext('2d');
@@ -116,13 +114,8 @@ export function drawCurtain(canvas: HTMLCanvasElement, palette: CurtainPalette):
   g.setTransform(k, 0, 0, k, 0, 0);
   g.fillStyle = palette.sky;
   g.fillRect(0, 0, W, H);
-  const beam = g.createLinearGradient(0, TOP, 0, BOTTOM);
-  beam.addColorStop(0, 'rgba(255,240,210,.13)');
-  beam.addColorStop(1, 'rgba(255,240,210,.03)');
-  g.fillStyle = beam;
-  g.beginPath(); g.moveTo(CX - 70, TOP); g.lineTo(CX + 70, TOP); g.lineTo(CX + 300, BOTTOM); g.lineTo(CX - 300, BOTTOM); g.closePath(); g.fill();
   const spotG = g.createRadialGradient(CX, 380, 0, CX, 380, 320);
-  spotG.addColorStop(0, 'rgba(255,236,200,.22)');
+  spotG.addColorStop(0, 'rgba(188,169,128,.24)');
   spotG.addColorStop(1, 'rgba(255,236,200,0)');
   g.fillStyle = spotG;
   g.fillRect(0, 0, W, H);
@@ -133,20 +126,9 @@ export function drawCurtain(canvas: HTMLCanvasElement, palette: CurtainPalette):
     g.fillStyle = f;
     g.fillRect(lx - 150, BOTTOM - 150, 300, 150);
   });
-  g.fillStyle = palette.star;
-  const star = (sx: number, sy: number, r: number) => {
-    g.beginPath();
-    for (let n = 0; n < 10; n++) {
-      const rr = n % 2 ? r * 0.42 : r, an = -Math.PI / 2 + (n * Math.PI) / 5;
-      g.lineTo(sx + rr * Math.cos(an), sy + rr * Math.sin(an));
-    }
-    g.closePath(); g.fill();
-  };
-  ([[300, 160, 4.5], [335, 218, 6], [250, 300, 7.5], [395, 205, 3], [240, 388, 3.5], [300, 432, 5], [218, 492, 4]] as const)
-    .forEach(([sx, sy, r]) => { star(sx, sy, r); star(W - sx, sy, r); });
   const bg = g.getImageData(0, 0, PW, PH).data;
 
-  // 3. light the cloth and lay it over the sky
+  // 3. light the cloth and lay it over the backdrop
   const img = ctx.createImageData(PW, PH);
   const px = img.data;
   const D = 24 * k; // gradients are per device pixel; scale back to per design unit
@@ -219,17 +201,17 @@ function drawTiebacks(ctx: CanvasRenderingContext2D, e: number, y: number, k: nu
     rope.quadraticCurveTo(e * 0.55, y + 12, e + 4, y + 2);
     ctx.lineCap = 'round';
     ctx.shadowColor = 'rgba(0,0,0,.38)'; ctx.shadowBlur = blur; ctx.shadowOffsetY = drop;
-    ctx.strokeStyle = '#B8892A'; ctx.lineWidth = 11; ctx.stroke(rope);
+    ctx.strokeStyle = '#A18052'; ctx.lineWidth = 11; ctx.stroke(rope);
     ctx.shadowColor = 'transparent';
     ctx.lineCap = 'butt';
     ctx.setLineDash([3, 4]); ctx.strokeStyle = 'rgba(110,78,14,.7)'; ctx.stroke(rope);
     ctx.setLineDash([]);
     ctx.save(); ctx.translate(0, -2.5); ctx.strokeStyle = 'rgba(255,236,170,.55)'; ctx.lineWidth = 2.5; ctx.stroke(rope); ctx.restore();
     const tx = e + 2, ty = y + 4;
-    ctx.strokeStyle = '#9C7417'; ctx.lineWidth = 2;
+    ctx.strokeStyle = '#8C6D46'; ctx.lineWidth = 2;
     ctx.beginPath(); ctx.moveTo(tx, ty); ctx.lineTo(tx, ty + 14); ctx.stroke();
     const gold = ctx.createLinearGradient(tx - 13, 0, tx + 13, 0);
-    gold.addColorStop(0, '#8F6B14'); gold.addColorStop(0.45, '#F0D27A'); gold.addColorStop(1, '#9C7417');
+    gold.addColorStop(0, '#775937'); gold.addColorStop(0.45, '#D6C39B'); gold.addColorStop(1, '#8C6D46');
     ctx.fillStyle = gold;
     ctx.shadowColor = 'rgba(0,0,0,.38)'; ctx.shadowBlur = blur; ctx.shadowOffsetY = drop;
     ctx.beginPath(); ctx.arc(tx, ty + 20, 6.5, 0, Math.PI * 2); ctx.fill();
@@ -238,7 +220,7 @@ function drawTiebacks(ctx: CanvasRenderingContext2D, e: number, y: number, k: nu
     ctx.lineTo(tx + 13, ty + 62); ctx.quadraticCurveTo(tx + 7, ty + 40, tx + 5, ty + 25);
     ctx.closePath(); ctx.fill();
     ctx.shadowColor = 'transparent';
-    ctx.fillStyle = '#7A5A10'; ctx.fillRect(tx - 7, ty + 29, 14, 3);
+    ctx.fillStyle = '#735531'; ctx.fillRect(tx - 7, ty + 29, 14, 3);
     ctx.strokeStyle = 'rgba(110,78,14,.6)'; ctx.lineWidth = 1;
     for (let n = -10; n <= 10; n += 2.5) { ctx.beginPath(); ctx.moveTo(tx + n * 0.55, ty + 36); ctx.lineTo(tx + n, ty + 62); ctx.stroke(); }
     ctx.restore();

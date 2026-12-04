@@ -1,45 +1,40 @@
-/**
- * Front-desk card extras shared by login and register. The card itself
- * (.envelope-card: cream stock, double red rules) lives in styles.css.
- */
+/** Shared layout for sign-in and registration. */
 export const DESK_STYLES = `
-  .desk-crest {
-    position: relative;
-    z-index: 1;
-    display: flex;
-    justify-content: center;
-    align-items: flex-end;
-    gap: 9px;
-    color: var(--ga-gold);
-    margin: 0 0 var(--space-3);
+  .auth-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+    min-height: min(39rem, calc(100svh - 9rem));
+    align-items: center;
+    overflow: hidden;
+    background: var(--ga-paper);
+    border: 1px solid var(--ga-line);
+    border-radius: var(--radius-md);
   }
 
-  .desk-crest .ga-icon { width: 12px; height: 12px; }
-  .desk-crest .ga-icon:nth-child(2) { width: 18px; height: 18px; margin-bottom: 4px; }
+  .auth-scene {
+    align-self: stretch;
+    background: var(--ga-curtain-image) 68% center / cover no-repeat, var(--ga-accent);
+  }
 
-  h1 { position: relative; z-index: 1; }
+  .envelope-card h1 {
+    margin-top: 0;
+    font-size: clamp(2.4rem, 5vw, 3.45rem);
+    text-align: left;
+  }
 
   .desk-line {
-    position: relative;
-    z-index: 1;
-    margin: 0 auto;
-    max-width: 30ch;
-    font-size: 1.1875rem;
+    margin: .65rem 0 0;
+    font-size: 1.125rem;
     color: var(--ga-ink-soft);
   }
 
-  form { margin-top: var(--space-6); }
+  .field-label { margin: 0; }
+  .privacy-link { margin: 1.1rem 0 0; text-align: center; font-size: .875rem; }
+  .privacy-link a { color: var(--ga-ink-soft); }
 
-  .field-label { margin-bottom: 0; }
-
-  .envelope-card .error {
-    margin: calc(var(--space-1) * -1) 0 0;
-    text-align: center;
-    line-height: 1.4;
-  }
-
-  @media (max-width: 560px) {
-    .desk-line { font-size: 1.0625rem; }
-    form { margin-top: var(--space-5); }
+  @media (max-width: 740px) {
+    .auth-layout { grid-template-columns: minmax(0, 1fr); min-height: 0; }
+    .auth-scene { min-height: 10rem; background-position: 68% 51%; }
+    .envelope-card { padding: 1.75rem 1.25rem; }
   }
 `;

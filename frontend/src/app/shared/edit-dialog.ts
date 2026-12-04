@@ -59,7 +59,6 @@ export interface EditDialogOptions {
         aria-labelledby="edit-dialog-title"
         (submit)="save($event)"
       >
-        <div class="seal" aria-hidden="true"><span class="ga-icon ga-star"></span></div>
         <h2 class="title" id="edit-dialog-title">{{ heading() }}</h2>
         <div class="field">
           <label class="field-label" for="edit-dialog-name">{{ nameLabel() }}</label>

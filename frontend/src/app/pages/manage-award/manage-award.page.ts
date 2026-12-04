@@ -6,41 +6,37 @@ import { AuthService } from '../../core/auth.service';
 import { ConfirmDialog } from '../../shared/confirm-dialog';
 import { EditDialog } from '../../shared/edit-dialog';
 import { confettiBurst } from '../../shared/confetti-burst';
-import { envelopeTone, nomineeInitial, portraitVars } from '../../shared/nominee-look';
+import { nomineeInitial, portraitVars } from '../../shared/nominee-look';
 import { apiErrorMessage } from '../../shared/api-error';
 
 @Component({
   selector: 'app-manage-award',
   imports: [FormsModule, RouterLink],
   templateUrl: './manage-award.page.html',
-  // Owner console in the Hotel system: hotel sign, key card, envelopes, guest register.
   styles: `
     :host { display: block; }
-    .ma-page { max-width: 50rem; margin: 0 auto; padding: var(--space-6) var(--space-5) var(--space-8); }
-    .ma-header { margin-bottom: var(--space-6); }
+    .ma-page { max-width: 61rem; margin: 0 auto; padding-bottom: var(--space-7); }
+    .ma-header { margin-bottom: var(--space-5); }
+    .ma-back { display: inline-flex; align-items: center; min-height: 44px; text-decoration: none; font-size: var(--text-sm); font-weight: 550; }
+    .ma-back:hover { text-decoration: underline; }
+    .ma-header .title-card { background: linear-gradient(90deg, var(--ga-accent) 48%, rgb(77 17 28 / 36%)), var(--ga-curtain-image) center right / auto 240% no-repeat, var(--ga-accent); }
     .ma-page--narrow { max-width: 36rem; display: grid; justify-items: center; gap: 28px; }
     .ma-page--narrow .title-card { width: 100%; box-sizing: border-box; }
     .ma-unavailable h1 { font-size: clamp(1.75rem, 5vw, 2.25rem); }
-    .ma-status { display: flex; flex-direction: column; align-items: center; gap: var(--space-3); margin-top: var(--space-5); text-align: center; }
+    .ma-status { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: var(--space-3); margin-top: var(--space-4); }
     .ma-note { margin: 0; color: var(--ga-ink-soft); font-size: var(--text-sm); }
     .ma-owner-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--space-3); }
 
-    /* Stage card: cream card framed by a gold rule */
     .ma-stage { position: relative; text-align: center; padding: var(--space-6) var(--space-5); margin: 0 0 var(--space-5);
-      background: var(--ga-paper); border-radius: var(--radius-xs); box-shadow: var(--shadow-lifted); }
-    .ma-stage::before { content: ''; position: absolute; inset: 8px; border: 1.5px solid var(--ga-gold); border-radius: 2px; pointer-events: none; }
+      background: var(--ga-gold-tint); border: 1px solid var(--ga-gold); border-radius: var(--radius-md); }
     .ma-stage-btn { position: relative; font-size: var(--text-md); padding: 1rem 2rem 0.95rem; }
     .ma-stage-hint { position: relative; margin: 0 auto var(--space-4); color: var(--ga-accent); font-size: var(--text-lg); }
     .ma-stage-note { position: relative; margin: var(--space-4) auto 0; }
 
-    /* Key card: notched ticket with a perforated stub */
     .ma-key { display: flex; align-items: center; flex-wrap: wrap; gap: var(--space-3) var(--space-4);
-      margin: 0 0 var(--space-6); padding: var(--space-4) var(--space-6); background: var(--ga-gold-tint);
-      -webkit-mask: radial-gradient(circle 10px at 0 50%, #0000 97%, #000) left / 51% 100% no-repeat,
-        radial-gradient(circle 10px at 100% 50%, #0000 97%, #000) right / 51% 100% no-repeat;
-      mask: radial-gradient(circle 10px at 0 50%, #0000 97%, #000) left / 51% 100% no-repeat,
-        radial-gradient(circle 10px at 100% 50%, #0000 97%, #000) right / 51% 100% no-repeat; }
-    .ma-key .caps-label { color: var(--ga-gold-ink); padding-right: var(--space-4); border-right: 1px dashed var(--ga-gold-deep); }
+      margin: 0 0 var(--space-5); padding: var(--space-4) var(--space-5); background: var(--ga-paper-deep);
+      border: 1px solid var(--ga-line); border-radius: var(--radius-md); }
+    .ma-key .caps-label { color: var(--ga-accent); }
     .ma-key-url { flex: 1; min-width: 0; font-size: var(--text-sm); font-variant-numeric: tabular-nums; letter-spacing: 0.02em; overflow-wrap: anywhere; }
     .ma-copy { min-width: 7.5rem; }
     .ma-copy .ga-icon { width: 12px; height: 12px; }
@@ -55,22 +51,12 @@ import { apiErrorMessage } from '../../shared/api-error';
     .ma-error { margin: 0 0 var(--space-5); padding: var(--space-3) var(--space-4); background: var(--ga-error-bg);
       color: var(--ga-error); border-radius: var(--radius-sm); font-size: var(--text-sm); }
 
-    /* Category envelope: pastel flap strip with a red seal */
-    .ma-env { --e-bg: var(--ga-pink); --e-flap: var(--ga-pink-flap); position: relative; overflow: hidden;
-      background: var(--ga-paper); border: 1px solid var(--ga-line); border-radius: var(--radius-md); box-shadow: var(--shadow-paper);
-      padding: calc(48px + var(--space-4)) var(--space-5) var(--space-5); margin: 0 0 var(--space-5); }
-    .ma-env[data-tone='mint'] { --e-bg: var(--ga-mint); --e-flap: var(--ga-mint-flap); }
-    .ma-env[data-tone='mustard'] { --e-bg: var(--ga-mustard-env); --e-flap: var(--ga-mustard-flap); }
-    .ma-env[data-tone='blue'] { --e-bg: var(--ga-blue); --e-flap: var(--ga-blue-flap); }
-    .ma-flap { position: absolute; inset: 0 0 auto; height: 20px; background: var(--e-bg); }
-    .ma-flap::before { content: ''; position: absolute; inset: 0 0 auto; height: 34px; background: var(--e-flap); clip-path: polygon(0 0, 100% 0, 50% 100%); }
-    .ma-seal { position: absolute; left: 50%; top: 34px; width: 26px; height: 26px; margin: -13px 0 0 -13px; border-radius: 50%;
-      background: var(--ga-seal); color: var(--ga-cream); display: grid; place-items: center; box-shadow: var(--shadow-seal); }
-    .ma-seal .ga-icon { width: 12px; height: 12px; }
-    .envelope-opened .ma-seal { background: var(--ga-mustard); color: var(--ga-ink); }
+    .ma-env { position: relative; overflow: hidden; background: var(--ga-paper);
+      border: 1px solid var(--ga-line); border-radius: var(--radius-md);
+      padding: var(--space-5); margin: 0 0 var(--space-5); }
     .seal-crack { z-index: 1; }
     .ma-env-head { display: flex; align-items: center; flex-wrap: wrap; gap: var(--space-2) var(--space-3);
-      padding-bottom: var(--space-3); margin-bottom: var(--space-2); border-bottom: 1px solid var(--ga-gold); }
+      padding-bottom: var(--space-3); margin-bottom: var(--space-2); border-bottom: 1px solid var(--ga-line); }
     .ma-env-head h2 { flex: 1; min-width: 12rem; margin: 0; font-size: var(--text-xl); }
     .ma-state { color: var(--ga-ink-soft); }
     .ma-cat-desc { margin: var(--space-1) 0 var(--space-3); white-space: pre-line; text-wrap: pretty; }
@@ -83,7 +69,7 @@ import { apiErrorMessage } from '../../shared/api-error';
     .ma-row { display: flex; align-items: center; gap: var(--space-4); padding: var(--space-3) var(--space-2); border-bottom: 1px solid var(--ga-line); }
     .ma-row:last-child { border-bottom: 0; }
     .ma-row.winner-gold { border: 1px solid var(--ga-gold); border-radius: var(--radius-sm); padding: var(--space-3) var(--space-4); margin: var(--space-1) 0; }
-    .portrait.ma-portrait { width: 44px; height: 56px; font-size: 1.25rem; box-shadow: 0 0 0 2px var(--ga-paper), 0 0 0 3px var(--ga-accent); }
+    .portrait.ma-portrait { width: 44px; height: 56px; font-size: 1.25rem; border-radius: var(--radius-sm); }
     .ma-row-body { flex: 1; min-width: 0; }
     .ma-row-name { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-2); font-family: var(--font-display);
       font-variation-settings: var(--wonk); font-weight: 600; font-size: var(--text-lg); line-height: 1.2; overflow-wrap: anywhere; }
@@ -116,7 +102,7 @@ import { apiErrorMessage } from '../../shared/api-error';
     .ma-ledger-dots { flex: 1; min-width: var(--space-4); border-bottom: 1px dotted var(--ga-line-strong); }
 
     @media (max-width: 560px) {
-      .ma-page { padding: var(--space-5) var(--space-4) var(--space-7); }
+      .ma-page { padding-bottom: var(--space-7); }
       .ma-env { padding-left: var(--space-4); padding-right: var(--space-4); }
       .ma-env-head h2 { flex-basis: 100%; min-width: 0; }
       .ma-row { flex-wrap: wrap; }
@@ -231,7 +217,6 @@ export class ManageAwardPage implements OnInit {
     return `${c} ${c === 1 ? 'categoria' : 'categorias'} · ${n} ${n === 1 ? 'indicado' : 'indicados'}`;
   });
 
-  readonly envelopeTone = envelopeTone;
   readonly nomineeInitial = nomineeInitial;
   readonly portraitVars = portraitVars;
 

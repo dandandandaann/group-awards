@@ -19,7 +19,7 @@ import { ApiService, AwardDetail, Category, CategoryResult } from '../../core/ap
 import { AuthService } from '../../core/auth.service';
 import { ConfirmDialog } from '../../shared/confirm-dialog';
 import { confettiBurst } from '../../shared/confetti-burst';
-import { CURTAIN_H, CURTAIN_W, FOOTLIGHTS, drawCurtain } from '../../shared/curtain';
+import { CURTAIN_H, CURTAIN_W, drawCurtain } from '../../shared/curtain';
 
 /** sealed: the envelope is closed · opening: the reveal is playing · open: the card is out */
 export type StagePhase = 'sealed' | 'opening' | 'open';
@@ -81,7 +81,7 @@ const STAGE_H = CURTAIN_H;
 const COMPACT_SCALE = 0.62;
 const COMPACT_BAR = 132;
 /** the scalloped valance's height in design units; the overlay pills stay below it */
-const VALANCE_H = 52;
+const PROSCENIUM_H = 41;
 /** room the overlay pills need beside or above the stage to sit off it */
 const OVERLAY_H = 40;
 const OVERLAY_W = 300;
@@ -124,7 +124,6 @@ export class StagePage implements OnInit, OnDestroy {
   private readonly cdr = inject(ChangeDetectorRef);
 
   readonly text = STAGE_TEXT;
-  readonly lamps = FOOTLIGHTS;
   slug = '';
 
   readonly award = signal<AwardDetail | null>(null);
@@ -138,7 +137,7 @@ export class StagePage implements OnInit, OnDestroy {
   readonly toast = signal<string | null>(null);
   readonly live = signal('');
   readonly scale = signal(1);
-  /** top of the Tela cheia / Sair do palco pills, in viewport px: clear of the valance */
+  /** top of the Tela cheia / Sair do palco pills, in viewport px: clear of the proscenium */
   readonly overlayTop = signal(16);
   readonly compact = signal(false);
   readonly idle = signal(false);
@@ -398,7 +397,7 @@ export class StagePage implements OnInit, OnDestroy {
 
   /**
    * The pills go in the empty floor around the stage when there is room, else on the
-   * curtain just under the valance (never on its scallops and dots). Measured after
+   * curtain just under the proscenium. Measured after
    * each render, since the phone controls bar changes where the stage sits.
    */
   private placeOverlay(): void {
@@ -409,7 +408,7 @@ export class StagePage implements OnInit, OnDestroy {
     const roomAbove = rect.top >= 16 + OVERLAY_H + OVERLAY_GAP;
     const roomBeside = window.innerWidth - rect.right >= OVERLAY_W + 16;
     const top = roomAbove || roomBeside
-      ? 16 : Math.round(Math.max(0, rect.top) + VALANCE_H * this.scale() + OVERLAY_GAP);
+      ? 16 : Math.round(Math.max(0, rect.top) + PROSCENIUM_H * this.scale() + OVERLAY_GAP);
     if (top !== this.overlayTop()) this.overlayTop.set(top);
   }
 
@@ -424,12 +423,11 @@ export class StagePage implements OnInit, OnDestroy {
     const cs = getComputedStyle(document.documentElement);
     const v = (name: string, fallback: string) => cs.getPropertyValue(name).trim() || fallback;
     drawCurtain(canvas, {
-      base: v('--ga-velvet', '#a8292c'),
-      deep: v('--ga-velvet-deep', '#3a0508'),
-      sheen: v('--ga-velvet-sheen', '#f59a8a'),
-      sheenK: 0.42,
-      sky: v('--ga-sky', '#141a2e'),
-      star: v('--ga-mustard', '#e3b24c'),
+      base: v('--ga-velvet', '#4d111c'),
+      deep: v('--ga-velvet-deep', '#100507'),
+      sheen: v('--ga-velvet-sheen', '#b27478'),
+      sheenK: 0.34,
+      sky: v('--ga-sky', '#110c0e'),
     });
     this.drawnWidth = width;
   }

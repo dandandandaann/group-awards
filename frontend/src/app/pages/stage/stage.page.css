@@ -2,7 +2,7 @@
 :host {
   position: fixed;
   inset: 0;
-    z-index: 50;
+  z-index: 50;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -45,25 +45,12 @@
   display: block;
 }
 
-.valance {
+.proscenium {
   position: absolute;
-  left: 0;
-  top: 0;
-  width: 1120px;
-  height: 52px;
-  filter: drop-shadow(0 3px 3px rgba(43, 26, 28, 0.22));
-}
-
-.footlights { position: absolute; inset: 0; pointer-events: none; }
-.footlights .cap {
-  position: absolute;
-  bottom: 72px;
-  width: 34px;
-  height: 11px;
-  margin-left: -17px;
-  border-radius: 17px 17px 2px 2px;
-  background: linear-gradient(180deg, #f0d27a, #a97f1c);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.3), 0 2px 3px rgba(43, 26, 28, 0.35);
+  inset: 0 0 auto;
+  height: 41px;
+  background: var(--ga-floor);
+  border-bottom: 1px solid var(--ga-gold-deep);
 }
 .arrow-icon {
   width: 18px;
@@ -99,7 +86,7 @@
   top: 92px;
   margin: 0;
   text-align: center;
-  font: 700 54px/1.05 var(--font-display);
+  font: 560 58px/1.05 var(--font-display);
   font-variation-settings: var(--wonk);
   letter-spacing: -0.01em;
   color: var(--ga-cream);
@@ -299,14 +286,14 @@
   bottom: 0;
   height: 72px;
   background: var(--ga-floor);
-  border-top: 3px solid var(--ga-valance);
+  border-top: 1px solid var(--ga-gold-deep);
 }
 
 .corner {
   position: absolute;
   bottom: 27px;
   max-width: 230px;
-    font: 500 12px/1.5 var(--font-body);
+  font: 500 12px/1.5 var(--font-body);
   letter-spacing: 0.22em;
   text-transform: uppercase;
   color: var(--ga-cream);
@@ -337,15 +324,15 @@
   border: 0;
   border-radius: var(--radius-pill);
   cursor: pointer;
-  background: var(--ga-cream);
-  color: var(--ga-accent);
+  background: var(--ga-gold);
+  color: var(--ga-accent-deep);
   font: 600 15px/1 var(--font-body);
   letter-spacing: 0.04em;
   white-space: nowrap;
   box-shadow: 0 1px 2px rgba(43, 26, 28, 0.2), 0 6px 14px rgba(43, 26, 28, 0.22);
   transition: background-color var(--dur-fast) var(--ease-settle), transform var(--dur-fast) var(--ease-settle), opacity var(--dur-fast);
 }
-.open-btn:hover:not(.is-busy) { background: var(--ga-paper); }
+.open-btn:hover:not(.is-busy) { background: var(--ga-mustard-text); }
 .open-btn:active:not(.is-busy) { transform: translateY(1px); }
 .open-btn.is-busy { cursor: progress; opacity: 0.75; }
 
@@ -436,7 +423,8 @@
 @media (pointer: fine) { .ov-btn { min-height: 36px; padding: 0 14px; } }
 .ov-btn:hover { border-color: var(--ga-cream); background: #331e22; }
 
-/* portrait phones only: a quiet nudge to turn the phone */
+/* Portrait viewing keeps the ceremony and its result readable at native scale. */
+.portrait-stage-reading { display: none; }
 .rotate-hint {
   display: none;
   margin: 14px auto 0;
@@ -446,7 +434,33 @@
   color: var(--ga-cream);
 }
 @media (max-width: 600px) and (orientation: portrait) {
-  .rotate-hint { display: block; }
+  :host {
+    justify-content: flex-start;
+    overflow-y: auto;
+    padding-top: calc(5rem + env(safe-area-inset-top, 0px));
+    padding-bottom: 1rem;
+  }
+  .stage-box { flex-shrink: 0; }
+  .portrait-stage-reading {
+    display: block;
+    padding: 1.15rem 1.25rem 0;
+    text-align: center;
+    color: var(--ga-cream);
+  }
+  .portrait-stage-reading p { margin: 0 auto; overflow-wrap: anywhere; }
+  .portrait-stage-count { color: var(--ga-red-soft); font-size: .82rem; }
+  .portrait-stage-title {
+    font: 560 1.55rem/1.2 var(--font-display);
+    font-variation-settings: var(--wonk);
+  }
+  .portrait-stage-reading .portrait-stage-names {
+    margin-top: .65rem;
+    color: var(--ga-mustard-text);
+    font: 600 1.85rem/1.15 var(--font-display);
+    font-variation-settings: var(--wonk);
+  }
+  .portrait-stage-reading .portrait-stage-byline { margin-top: .2rem; font-size: .9rem; }
+  .rotate-hint { display: block; color: var(--ga-red-soft); }
 }
 .ov-btn:active { background: #3d2428; }
 
