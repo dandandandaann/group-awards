@@ -78,4 +78,36 @@ describe('openTutorial', () => {
     document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
     await done;
   });
+
+  it('makes the page behind inert while open and restores it on close', async () => {
+    const root = document.createElement('app-root');
+    const preInert = document.createElement('div');
+    preInert.setAttribute('inert', '');
+    document.body.append(root, preInert);
+    const done = openTutorial(injector, trigger);
+    expect(root.hasAttribute('inert')).toBe(true);
+    expect(document.querySelector('app-tutorial-dialog')!.hasAttribute('inert')).toBe(false);
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+    await done;
+    expect(root.hasAttribute('inert')).toBe(false);
+    expect(preInert.hasAttribute('inert')).toBe(true);
+    root.remove();
+    preInert.remove();
+  });
+
+  it('sends focus to Fechar when either sentinel receives focus', async () => {
+    const done = openTutorial(injector, trigger);
+    await new Promise((r) => setTimeout(r, 50));
+    const fechar = document.querySelector('.actions button') as HTMLElement;
+    const sentinels = Array.from(document.querySelectorAll<HTMLElement>('.sentinel'));
+    expect(sentinels.length).toBe(2);
+    const frame = document.querySelector('iframe') as HTMLElement;
+    for (const s of sentinels) {
+      frame.focus();
+      s.focus();
+      expect(document.activeElement).toBe(fechar);
+    }
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+    await done;
+  });
 });

@@ -28,6 +28,7 @@ import { NOTICE_DIALOG_STYLES } from './confirm-dialog';
       margin: 0 auto var(--space-5);
       background: var(--ga-floor);
     }
+    .sentinel { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
     .video-box iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
   `,
   template: `
@@ -41,6 +42,7 @@ import { NOTICE_DIALOG_STYLES } from './confirm-dialog';
         <div class="seal" aria-hidden="true"><span class="ga-icon ga-star"></span></div>
         <h2 id="tutorial-title" class="tutorial-title">Como usar o Group Awards</h2>
         <div class="video-box">
+          <span class="sentinel" tabindex="0" aria-hidden="true" (focus)="focusClose()"></span>
           <iframe
             #videoFrame
             src="https://player.vimeo.com/video/1252734282?dnt=1"
@@ -48,6 +50,7 @@ import { NOTICE_DIALOG_STYLES } from './confirm-dialog';
             allow="fullscreen; picture-in-picture"
             referrerpolicy="strict-origin-when-cross-origin"
           ></iframe>
+          <span class="sentinel" tabindex="0" aria-hidden="true" (focus)="focusClose()"></span>
         </div>
         <div class="actions">
           <button #closeBtn type="button" class="btn btn-primary" (click)="close()">Fechar</button>
@@ -74,6 +77,11 @@ export class TutorialDialog {
     this.closeFn?.();
   }
 
+  /** Tab or Shift+Tab leaving the iframe lands on a sentinel, which sends focus back to Fechar. */
+  focusClose(): void {
+    this.closeRef()?.nativeElement.focus();
+  }
+
   /** Keeps Tab inside the dialog (WCAG 2.1.2): cycles between the video frame and Fechar. */
   onKeydown(event: KeyboardEvent): void {
     if (event.key !== 'Tab') return;
@@ -82,8 +90,13 @@ export class TutorialDialog {
     if (focusables.length < 2) return;
     event.preventDefault();
     const index = focusables.indexOf(document.activeElement as HTMLElement);
+    // Focus is outside the dialog (not on the frame or Fechar): route it to Fechar.
+    if (index < 0) {
+      focusables[focusables.length - 1].focus();
+      return;
+    }
     const next = event.shiftKey
-      ? (index <= 0 ? focusables.length - 1 : index - 1)
+      ? (index === 0 ? focusables.length - 1 : index - 1)
       : (index === focusables.length - 1 ? 0 : index + 1);
     focusables[next].focus();
   }
@@ -101,10 +114,16 @@ export function openTutorial(injector: Injector, opener: HTMLElement | null): Pr
   appRef.attachView(componentRef.hostView);
   const element = componentRef.location.nativeElement as HTMLElement;
   document.body.appendChild(element);
+  // Make the page behind the dialog unreachable; keep anything that was already inert as it was.
+  const inerted = Array.from(document.body.children).filter(
+    (el): el is HTMLElement => el instanceof HTMLElement && el !== element && !el.hasAttribute('inert'),
+  );
+  inerted.forEach((el) => el.setAttribute('inert', ''));
   return componentRef.instance.closed.finally(() => {
     appRef.detachView(componentRef.hostView);
     componentRef.destroy();
     element.remove();
+    inerted.forEach((el) => el.removeAttribute('inert'));
     if (opener?.isConnected) opener.focus({ preventScroll: true });
   });
 }
