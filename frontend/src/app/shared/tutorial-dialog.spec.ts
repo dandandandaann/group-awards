@@ -19,7 +19,7 @@ describe('openTutorial', () => {
 
   it('creates no iframe until opened, then adds one with the expected attributes', async () => {
     expect(document.querySelector('iframe')).toBeNull();
-    const done = openTutorial(injector);
+    const done = openTutorial(injector, trigger);
     const iframe = document.querySelector('iframe')!;
     expect(iframe.getAttribute('src')).toBe('https://player.vimeo.com/video/1252734282?dnt=1');
     expect(iframe.getAttribute('title')).toBe('Como usar o Group Awards');
@@ -34,7 +34,7 @@ describe('openTutorial', () => {
   });
 
   it('closes on Escape and returns focus to the trigger', async () => {
-    const done = openTutorial(injector);
+    const done = openTutorial(injector, trigger);
     document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
     await done;
     expect(dialog()).toBeNull();
@@ -42,7 +42,7 @@ describe('openTutorial', () => {
   });
 
   it('closes on backdrop click but not on card click', async () => {
-    const done = openTutorial(injector);
+    const done = openTutorial(injector, trigger);
     (document.querySelector('.notice-card') as HTMLElement).click();
     expect(dialog()).not.toBeNull();
     (document.querySelector('.backdrop') as HTMLElement).click();
@@ -51,9 +51,30 @@ describe('openTutorial', () => {
   });
 
   it('moves focus to the Fechar button on open', async () => {
-    const done = openTutorial(injector);
+    const done = openTutorial(injector, trigger);
     await new Promise((r) => setTimeout(r, 50));
     expect(document.activeElement?.textContent?.trim()).toBe('Fechar');
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+    await done;
+  });
+
+  it('traps Tab and Shift+Tab between the video frame and Fechar', async () => {
+    const done = openTutorial(injector, trigger);
+    await new Promise((r) => setTimeout(r, 50));
+    const fechar = document.querySelector('.actions button') as HTMLElement;
+    const frame = document.querySelector('iframe') as HTMLElement;
+    expect(document.activeElement).toBe(fechar);
+    const press = (shiftKey: boolean) => {
+      const ev = new KeyboardEvent('keydown', { key: 'Tab', shiftKey, cancelable: true });
+      document.dispatchEvent(ev);
+      return ev.defaultPrevented;
+    };
+    expect(press(false)).toBe(true);
+    expect(document.activeElement).toBe(frame);
+    press(false);
+    expect(document.activeElement).toBe(fechar);
+    press(true);
+    expect(document.activeElement).toBe(frame);
     document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
     await done;
   });

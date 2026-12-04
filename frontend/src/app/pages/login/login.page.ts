@@ -12,7 +12,7 @@ import { DESK_STYLES } from './desk-styles';
   template: `
     <aside class="tutorial-band" aria-label="Tutorial em vídeo">
       <p class="tutorial-text">Primeira vez por aqui? Veja o tutorial em vídeo</p>
-      <button type="button" class="btn btn-primary" data-testid="tutorial-btn" (click)="openTutorial()">Como usar</button>
+      <button type="button" class="btn btn-primary" data-testid="tutorial-btn" (click)="openTutorial($event)">Como usar</button>
     </aside>
     <section class="envelope-card" aria-labelledby="login-title">
       <div class="desk-crest" aria-hidden="true">
@@ -75,8 +75,8 @@ export class LoginPage {
 
   constructor(private auth: AuthService, private router: Router, public route: ActivatedRoute) {}
 
-  openTutorial(): void {
-    void openTutorial(this.injector);
+  openTutorial(event: Event): void {
+    void openTutorial(this.injector, event.currentTarget as HTMLElement);
   }
 
   async submit(): Promise<void> {

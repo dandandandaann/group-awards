@@ -37,7 +37,7 @@ const StatusKeys: Record<number, string> = {
           <span class="caps-label">O envelope está vazio</span>
           <p class="deadpan">Você ainda não criou nenhum award.</p>
           @if (!failed()) {
-            <button type="button" class="btn btn-secondary tutorial-btn" data-testid="tutorial-btn" (click)="openTutorial()">Como usar</button>
+            <button type="button" class="btn btn-secondary tutorial-btn" data-testid="tutorial-btn" (click)="openTutorial($event)">Como usar</button>
           }
         </div>
       } @else {
@@ -250,8 +250,8 @@ export class DashboardPage implements OnInit {
     });
   }
 
-  openTutorial(): void {
-    void openTutorial(this.injector);
+  openTutorial(event: Event): void {
+    void openTutorial(this.injector, event.currentTarget as HTMLElement);
   }
 
   statusLabel(status: number): string {

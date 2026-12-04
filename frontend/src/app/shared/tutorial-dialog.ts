@@ -42,6 +42,7 @@ import { NOTICE_DIALOG_STYLES } from './confirm-dialog';
         <h2 id="tutorial-title" class="tutorial-title">Como usar o Group Awards</h2>
         <div class="video-box">
           <iframe
+            #videoFrame
             src="https://player.vimeo.com/video/1252734282?dnt=1"
             title="Como usar o Group Awards"
             allow="fullscreen; picture-in-picture"
@@ -56,10 +57,12 @@ import { NOTICE_DIALOG_STYLES } from './confirm-dialog';
   `,
   host: {
     '(document:keydown.escape)': 'close()',
+    '(document:keydown)': 'onKeydown($any($event))',
   },
 })
 export class TutorialDialog {
   private readonly closeRef = viewChild<ElementRef<HTMLElement>>('closeBtn');
+  private readonly frameRef = viewChild<ElementRef<HTMLElement>>('videoFrame');
   private closeFn: (() => void) | null = null;
   readonly closed = new Promise<void>((resolve) => (this.closeFn = resolve));
 
@@ -71,16 +74,29 @@ export class TutorialDialog {
     this.closeFn?.();
   }
 
+  /** Keeps Tab inside the dialog (WCAG 2.1.2): cycles between the video frame and Fechar. */
+  onKeydown(event: KeyboardEvent): void {
+    if (event.key !== 'Tab') return;
+    const focusables = [this.frameRef()?.nativeElement, this.closeRef()?.nativeElement]
+      .filter((el): el is HTMLElement => !!el);
+    if (focusables.length < 2) return;
+    event.preventDefault();
+    const index = focusables.indexOf(document.activeElement as HTMLElement);
+    const next = event.shiftKey
+      ? (index <= 0 ? focusables.length - 1 : index - 1)
+      : (index === focusables.length - 1 ? 0 : index + 1);
+    focusables[next].focus();
+  }
+
   onBackdropClick(event: MouseEvent): void {
     if (event.target === event.currentTarget) this.close();
   }
 }
 
-/** Opens the tutorial dialog. Focus returns to the element that was focused (the trigger) on close. */
-export function openTutorial(injector: Injector): Promise<void> {
+/** Opens the tutorial dialog. Focus returns to `opener` (the trigger button) on close. */
+export function openTutorial(injector: Injector, opener: HTMLElement | null): Promise<void> {
   const appRef = injector.get<ApplicationRef>(ApplicationRef);
   const envInjector = injector.get<EnvironmentInjector>(EnvironmentInjector);
-  const opener = document.activeElement instanceof HTMLElement ? document.activeElement : null;
   const componentRef = createComponent(TutorialDialog, { environmentInjector: envInjector });
   appRef.attachView(componentRef.hostView);
   const element = componentRef.location.nativeElement as HTMLElement;
@@ -89,6 +105,6 @@ export function openTutorial(injector: Injector): Promise<void> {
     appRef.detachView(componentRef.hostView);
     componentRef.destroy();
     element.remove();
-    if (opener?.isConnected && opener !== document.body) opener.focus({ preventScroll: true });
+    if (opener?.isConnected) opener.focus({ preventScroll: true });
   });
 }
