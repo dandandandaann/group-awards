@@ -179,6 +179,24 @@ public class ImageUploadTests : ApiTestBase
     }
 
     [Fact]
+    public async Task Upload_UltraHdrJpeg_IsStoredAsPlainSdrJpeg()
+    {
+        var source = TestImages.UhdrJpeg();
+        Assert.Equal("VipsForeignLoadUhdrBuffer", Image.FindLoadBuffer(source));
+
+        var (bytes, type, url) = await UploadOkAsync(source, "image/jpeg", "IMG_0003.jpeg");
+
+        Assert.Equal("image/jpeg", type);
+        Assert.EndsWith(".jpg", url);
+        Assert.Equal("VipsForeignLoadJpegBuffer", Image.FindLoadBuffer(bytes));
+        using var stored = Image.NewFromBuffer(bytes);
+        Assert.Equal(64, stored.Width);
+        Assert.Equal(48, stored.Height);
+        Assert.Equal(Enums.BandFormat.Uchar, stored.Format);
+        Assert.True(bytes.Length < source.Length * 2);
+    }
+
+    [Fact]
     public async Task Upload_RotatedHeic_IsUprightAndRotatedOnce()
     {
         var (bytes, _, _) = await UploadOkAsync(TestImages.HeicRotated(), "image/heic", "IMG_0002.HEIC");

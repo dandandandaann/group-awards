@@ -13,6 +13,8 @@ public class ImageStorageService
     private const int TargetEdge = 1600;
     private const string UnsupportedFormatMessage = "Only jpg, png, webp and heic images are allowed.";
     private const string HeifLoader = "VipsForeignLoadHeifBuffer";
+    // iOS Safari's HEIC-to-JPEG conversion adds an Ultra HDR gain map; libvips picks its Uhdr loader for those.
+    private const string UhdrLoader = "VipsForeignLoadUhdrBuffer";
 
     // Caps parallel decode/resize/encode so a few big PNG uploads cannot exhaust container memory.
     private static readonly SemaphoreSlim ProcessingGate = new(2);
@@ -57,7 +59,7 @@ public class ImageStorageService
             loader = NetVips.Image.FindLoadBuffer(bytes);
             format = loader switch
             {
-                "VipsForeignLoadJpegBuffer" => "jpeg",
+                "VipsForeignLoadJpegBuffer" or UhdrLoader => "jpeg",
                 "VipsForeignLoadPngBuffer" => "png",
                 "VipsForeignLoadWebpBuffer" => "webp",
                 // HEIC/HEIF (and AVIF, same loader): browsers can't show HEIC, so it is stored as JPEG.
@@ -65,7 +67,8 @@ public class ImageStorageService
                 _ => throw new UnsupportedFormatException(),
             };
 
-            using (var header = NetVips.Image.NewFromBuffer(bytes))
+            // The Uhdr loader would decode to HDR scRGB; load the SDR base image with the plain JPEG loader instead.
+            using (var header = loader == UhdrLoader ? NetVips.Image.JpegloadBuffer(bytes) : NetVips.Image.NewFromBuffer(bytes))
             {
                 width = header.Width;
                 height = header.Height;
@@ -81,8 +84,12 @@ public class ImageStorageService
             try
             {
                 using var heif = loader == HeifLoader ? DecodeHeif(bytes) : null;
+                using var sdr = loader == UhdrLoader ? NetVips.Image.JpegloadBuffer(bytes) : null;
                 using var thumb = heif is not null
                     ? heif.ThumbnailImage(TargetEdge, height: TargetEdge, size: NetVips.Enums.Size.Down)
+                    : sdr is not null
+                    ? sdr.ThumbnailImage(
+                        TargetEdge, height: TargetEdge, size: NetVips.Enums.Size.Down, outputProfile: "srgb")
                     : NetVips.Image.ThumbnailBuffer(
                         bytes, TargetEdge, height: TargetEdge, size: NetVips.Enums.Size.Down,
                         outputProfile: "srgb");
