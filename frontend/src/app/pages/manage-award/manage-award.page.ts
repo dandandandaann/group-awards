@@ -1,4 +1,4 @@
-import { Component, ElementRef, Injector, OnInit, QueryList, ViewChildren, computed, inject, output, signal } from '@angular/core';
+import { Component, ElementRef, Injector, OnInit, QueryList, ViewChildren, computed, inject, output, signal, viewChild } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { ApiService, AwardDetail, Category, CategoryResult, Nominee, Voter } from '../../core/api.service';
@@ -7,11 +7,13 @@ import { ConfirmDialog } from '../../shared/confirm-dialog';
 import { EditDialog } from '../../shared/edit-dialog';
 import { confettiBurst } from '../../shared/confetti-burst';
 import { envelopeTone, nomineeInitial, portraitVars } from '../../shared/nominee-look';
+import { ImageViewer } from '../../shared/image-viewer';
+import { ImageExpandButton } from '../../shared/image-expand-button';
 import { apiErrorMessage } from '../../shared/api-error';
 
 @Component({
   selector: 'app-manage-award',
-  imports: [FormsModule, RouterLink],
+  imports: [FormsModule, RouterLink, ImageViewer, ImageExpandButton],
   templateUrl: './manage-award.page.html',
   // Owner console in the Hotel system: hotel sign, key card, envelopes, guest register.
   styles: `
@@ -84,6 +86,7 @@ import { apiErrorMessage } from '../../shared/api-error';
     .ma-row:last-child { border-bottom: 0; }
     .ma-row.winner-gold { border: 1px solid var(--ga-gold); border-radius: var(--radius-sm); padding: var(--space-3) var(--space-4); margin: var(--space-1) 0; }
     .portrait.ma-portrait { width: 44px; height: 56px; font-size: 1.25rem; box-shadow: 0 0 0 2px var(--ga-paper), 0 0 0 3px var(--ga-accent); }
+    .ma-portrait-wrap { position: relative; flex: none; display: inline-flex; margin-right: var(--space-2); }
     .ma-row-body { flex: 1; min-width: 0; }
     .ma-row-name { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-2); font-family: var(--font-display);
       font-variation-settings: var(--wonk); font-weight: 600; font-size: var(--text-lg); line-height: 1.2; overflow-wrap: anywhere; }
@@ -138,6 +141,7 @@ export class ManageAwardPage implements OnInit {
   error = signal('');
   toast = signal<{ kind: 'success' | 'error'; text: string } | null>(null);
   uploadingId = signal<string | null>(null);
+  protected viewer = viewChild(ImageViewer);
   private toastTimer: ReturnType<typeof setTimeout> | undefined;
   copied = signal(false);
   justRevealedId = signal<string | null>(null);

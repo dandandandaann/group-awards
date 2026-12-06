@@ -4,13 +4,14 @@ import { FormsModule } from '@angular/forms';
 import { ApiService, AwardDetail, CategoryResult } from '../../core/api.service';
 import { AuthService } from '../../core/auth.service';
 import { ManageAwardPage } from '../manage-award/manage-award.page';
+import { ImageExpandButton } from '../../shared/image-expand-button';
 import { ImageViewer } from '../../shared/image-viewer';
 import { envelopeTone, nomineeInitial, portraitVars } from '../../shared/nominee-look';
 import { apiErrorMessage } from '../../shared/api-error';
 
 @Component({
   selector: 'app-vote-award',
-  imports: [FormsModule, RouterLink, ManageAwardPage, ImageViewer],
+  imports: [FormsModule, RouterLink, ManageAwardPage, ImageViewer, ImageExpandButton],
   // anyComponentStyle budget is 12 kB warning / 16 kB error (angular.json): shared pieces
   // (tiles, portraits, stamp, title card, plaque) live in styles.css; the global reduced-motion
   // block there also neutralizes the transitions below.
@@ -75,14 +76,6 @@ import { apiErrorMessage } from '../../shared/api-error';
     .va-portrait-wrap { position: relative; margin-bottom: 16px; }
     .va-nominee-name { font-family: var(--font-display); font-variation-settings: var(--wonk); font-weight: 600; font-size: 1.1875rem; line-height: 1.2; text-wrap: balance; }
     .va-nominee-desc { margin-top: 6px; font-size: .875rem; line-height: 1.45; color: var(--ga-ink-soft); }
-    .va-expand {
-      position: absolute; right: -8px; top: -4px; width: 26px; height: 26px; padding: 0; display: grid; place-items: center;
-      border: 1px solid var(--ga-line-strong); border-radius: 50%; background: var(--ga-paper); color: var(--ga-accent);
-      box-shadow: var(--shadow-paper); cursor: zoom-in;
-    }
-    .va-expand::after { content: ''; position: absolute; inset: -7px; }
-    .va-expand:focus-visible { border-radius: 50%; }
-    .va-expand svg { width: 12px; height: 12px; }
 
     .va-secret { margin: 26px auto 0; padding: 0 24px; font-size: .875rem; color: var(--ga-ink-soft); text-align: center; text-wrap: balance; max-width: none; }
     .va-secret .ga-icon { width: 16px; height: 16px; margin-right: 7px; vertical-align: -3px; color: var(--ga-accent); }
@@ -336,14 +329,7 @@ export class VoteAwardPage implements OnInit, OnDestroy {
     });
   }
 
-  private viewer = viewChild(ImageViewer);
-
-  /** Opens the photo fullscreen; the button sits inside the radio label, so never vote. */
-  expand(event: MouseEvent, src: string, alt: string): void {
-    event.preventDefault();
-    event.stopPropagation();
-    this.viewer()?.open(src, alt, event.currentTarget as HTMLElement);
-  }
+  protected viewer = viewChild(ImageViewer);
 
   maxVotes(result: CategoryResult): number {
     return Math.max(1, ...result.nominees.map((n) => n.voteCount));

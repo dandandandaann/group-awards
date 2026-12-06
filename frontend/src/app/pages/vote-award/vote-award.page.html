@@ -145,13 +145,7 @@
                     }
                   </span>
                   @if (nominee.imageUrl) {
-                    <button type="button" class="va-expand" aria-label="Ver imagem em tela cheia"
-                      (click)="expand($event, nominee.imageUrl, nominee.name)">
-                      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8"
-                        stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                        <path d="M10 2.5h3.5V6M6 13.5H2.5V10M13.5 2.5 9 7M2.5 13.5 7 9" />
-                      </svg>
-                    </button>
+                    <app-image-expand-button [src]="nominee.imageUrl" [alt]="nominee.name" [viewer]="viewer()" />
                   }
                 </span>
                 <span class="va-nominee-name">{{ nominee.name }}</span>
@@ -186,13 +180,7 @@
                       <span class="portrait va-portrait-sm">
                         <img [src]="nominee.imageUrl" [alt]="nominee.name" />
                       </span>
-                      <button type="button" class="va-expand" aria-label="Ver imagem em tela cheia"
-                        (click)="expand($event, nominee.imageUrl, nominee.name)">
-                        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8"
-                          stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                          <path d="M10 2.5h3.5V6M6 13.5H2.5V10M13.5 2.5 9 7M2.5 13.5 7 9" />
-                        </svg>
-                      </button>
+                      <app-image-expand-button [src]="nominee.imageUrl" [alt]="nominee.name" [viewer]="viewer()" />
                     </span>
                   }
                   <div class="va-result-body">

@@ -1,4 +1,4 @@
-import { TestBed } from '@angular/core/testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ActivatedRoute } from '@angular/router';
 import { HttpErrorResponse } from '@angular/common/http';
 import { Subject } from 'rxjs';
@@ -62,5 +62,100 @@ describe('ManageAwardPage upload feedback', () => {
     pick();
     pick();
     expect(page.uploadingId()).toBe('n1');
+  });
+});
+
+describe('ManageAwardPage image viewer', () => {
+  let fixture: ComponentFixture<ManageAwardPage>;
+  let page: ManageAwardPage;
+  const q = (sel: string) => fixture.nativeElement.querySelector(sel);
+
+  beforeAll(() => {
+    // jsdom has no showModal(); minimal stand-in that keeps open + close event semantics
+    const proto = HTMLDialogElement.prototype as unknown as Record<string, unknown>;
+    proto['showModal'] ??= function (this: HTMLDialogElement) { this.setAttribute('open', ''); };
+    proto['close'] ??= function (this: HTMLDialogElement) {
+      if (!this.hasAttribute('open')) return;
+      this.removeAttribute('open');
+      this.dispatchEvent(new Event('close'));
+    };
+  });
+
+  beforeEach(() => {
+    TestBed.configureTestingModule({
+      providers: [
+        { provide: ApiService, useValue: { getAwardBySlug: () => new Subject(), voters: () => new Subject() } },
+        { provide: AuthService, useValue: { currentUser: () => ({ id: 'o1', isGlobalAdmin: false }) } },
+        { provide: ActivatedRoute, useValue: { snapshot: { paramMap: { get: () => '' } } } },
+      ],
+    });
+    fixture = TestBed.createComponent(ManageAwardPage);
+    page = fixture.componentInstance;
+  });
+
+  const withImages = (status: number) => ({
+    id: 'a1', ownerId: 'o1', slug: 's', title: 'T', description: null, status,
+    categories: [{
+      id: 'c1', name: 'Cat', description: null, displayOrder: 0,
+      revealedAt: status === 2 ? '2026-01-01T00:00:00Z' : null,
+      nominees: [
+        { id: 'n1', name: 'Movie A', description: null, imageUrl: '/img/a.png', displayOrder: 0 },
+        { id: 'n2', name: 'Movie B', description: null, imageUrl: null, displayOrder: 1 },
+      ],
+    }],
+  }) as never;
+
+  it('opens the viewer from the draft roster; no button without an image', () => {
+    page.award.set(withImages(0));
+    page.loading.set(false);
+    fixture.detectChanges();
+
+    const buttons = fixture.nativeElement.querySelectorAll('.ma-roster .va-expand');
+    expect(buttons.length).toBe(1);
+    (buttons[0] as HTMLButtonElement).click();
+    fixture.detectChanges();
+
+    expect((q('dialog.iv-dialog') as HTMLDialogElement).open).toBe(true);
+    expect((q('.iv-image') as HTMLImageElement).getAttribute('src')).toBe('/img/a.png');
+    expect((q('.iv-image') as HTMLImageElement).getAttribute('alt')).toBe('Movie A');
+  });
+
+  it('returns focus to the expand button when the viewer closes', () => {
+    page.award.set(withImages(0));
+    page.loading.set(false);
+    fixture.detectChanges();
+
+    const expand = fixture.nativeElement.querySelector('.ma-roster .va-expand') as HTMLButtonElement;
+    expand.focus();
+    expand.click();
+    fixture.detectChanges();
+    const dialog = q('dialog.iv-dialog') as HTMLDialogElement;
+    expect(dialog.open).toBe(true);
+
+    (q('.iv-close') as HTMLButtonElement).click();
+    fixture.detectChanges();
+    expect(dialog.open).toBe(false);
+    expect(document.activeElement).toBe(expand);
+  });
+
+  it('opens the viewer from revealed results; no button without an image', () => {
+    page.award.set(withImages(2));
+    page.results.set(new Map([['c1', {
+      categoryId: 'c1', winnerIds: ['n1'],
+      nominees: [
+        { id: 'n1', name: 'Movie A', imageUrl: '/img/a.png', voteCount: 2 },
+        { id: 'n2', name: 'Movie B', imageUrl: null, voteCount: 0 },
+      ],
+    } as never]]));
+    page.loading.set(false);
+    fixture.detectChanges();
+
+    const buttons = fixture.nativeElement.querySelectorAll('.ma-results .va-expand');
+    expect(buttons.length).toBe(1);
+    (buttons[0] as HTMLButtonElement).click();
+    fixture.detectChanges();
+
+    expect((q('dialog.iv-dialog') as HTMLDialogElement).open).toBe(true);
+    expect((q('.iv-image') as HTMLImageElement).getAttribute('src')).toBe('/img/a.png');
   });
 });

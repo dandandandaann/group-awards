@@ -206,7 +206,7 @@ describe('VoteAwardPage', () => {
       expect(buttons.length).toBe(1); // no button for the nominee without imageUrl
       const expand = buttons[0] as HTMLButtonElement;
       expect(expand.type).toBe('button');
-      expect(expand.getAttribute('aria-label')).toBe('Ver imagem em tela cheia');
+      expect(expand.getAttribute('aria-label')).toBe('Ver imagem de Movie A em tela cheia');
 
       expand.focus();
       expand.click();
