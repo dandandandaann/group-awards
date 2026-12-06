@@ -108,8 +108,11 @@
               @let won = totalVotes(r) > 0 && r.winnerIds.includes(n.id);
               <div class="ma-row reveal-row" [class.winner-gold]="won" [class.reveal-gold]="won"
                 [style.--row-index]="ri">
-                <span class="portrait ma-portrait" aria-hidden="true" [style]="portraitVars(ri)">
-                  @if (n.imageUrl) { <img [src]="n.imageUrl" alt="" /> } @else { {{ nomineeInitial(n.name) }} }
+                <span class="ma-portrait-wrap">
+                  <span class="portrait ma-portrait" aria-hidden="true" [style]="portraitVars(ri)">
+                    @if (n.imageUrl) { <img [src]="n.imageUrl" alt="" /> } @else { {{ nomineeInitial(n.name) }} }
+                  </span>
+                  @if (n.imageUrl) { <app-image-expand-button [src]="n.imageUrl" [alt]="n.name" [viewer]="viewer()" /> }
                 </span>
                 <div class="ma-row-body">
                   <div class="ma-row-name">
@@ -126,8 +129,11 @@
           <div class="ma-roster">
             @for (nominee of category.nominees; track nominee.id; let rowIndex = $index) {
               <div class="ma-row">
-                <span class="portrait ma-portrait" aria-hidden="true" [style]="portraitVars(rowIndex)">
-                  @if (nominee.imageUrl) { <img [src]="nominee.imageUrl" [alt]="nominee.name" /> } @else { {{ nomineeInitial(nominee.name) }} }
+                <span class="ma-portrait-wrap">
+                  <span class="portrait ma-portrait" aria-hidden="true" [style]="portraitVars(rowIndex)">
+                    @if (nominee.imageUrl) { <img [src]="nominee.imageUrl" [alt]="nominee.name" /> } @else { {{ nomineeInitial(nominee.name) }} }
+                  </span>
+                  @if (nominee.imageUrl) { <app-image-expand-button [src]="nominee.imageUrl" [alt]="nominee.name" [viewer]="viewer()" /> }
                 </span>
                 <div class="ma-row-body">
                   <div class="ma-row-name">{{ nominee.name }}</div>
@@ -236,3 +242,4 @@
 @if (toast(); as t) {
   <div class="ma-toast" [attr.data-kind]="t.kind" [attr.role]="t.kind === 'error' ? 'alert' : 'status'" data-testid="upload-toast">{{ t.text }}</div>
 }
+<app-image-viewer />
