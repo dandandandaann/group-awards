@@ -11,7 +11,7 @@ import { ImageViewer } from './image-viewer';
   selector: 'app-image-expand-button',
   host: { style: 'display: contents' },
   template: `
-    <button type="button" class="va-expand" aria-label="Ver imagem em tela cheia"
+    <button type="button" class="va-expand" [attr.aria-label]="'Ver imagem de ' + alt() + ' em tela cheia'"
       (click)="expand($event)">
       <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8"
         stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">

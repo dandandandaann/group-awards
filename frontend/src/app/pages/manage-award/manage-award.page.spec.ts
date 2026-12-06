@@ -120,6 +120,24 @@ describe('ManageAwardPage image viewer', () => {
     expect((q('.iv-image') as HTMLImageElement).getAttribute('alt')).toBe('Movie A');
   });
 
+  it('returns focus to the expand button when the viewer closes', () => {
+    page.award.set(withImages(0));
+    page.loading.set(false);
+    fixture.detectChanges();
+
+    const expand = fixture.nativeElement.querySelector('.ma-roster .va-expand') as HTMLButtonElement;
+    expand.focus();
+    expand.click();
+    fixture.detectChanges();
+    const dialog = q('dialog.iv-dialog') as HTMLDialogElement;
+    expect(dialog.open).toBe(true);
+
+    (q('.iv-close') as HTMLButtonElement).click();
+    fixture.detectChanges();
+    expect(dialog.open).toBe(false);
+    expect(document.activeElement).toBe(expand);
+  });
+
   it('opens the viewer from revealed results; no button without an image', () => {
     page.award.set(withImages(2));
     page.results.set(new Map([['c1', {
