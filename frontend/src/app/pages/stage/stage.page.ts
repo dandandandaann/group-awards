@@ -36,6 +36,8 @@ export interface StageCard {
 
 /** a tie of more winners than this keeps the text-only card: the portraits would not fit */
 export const MAX_PHOTO_WINNERS = 4;
+/** from this many winners the text-only card runs the names on, separated by a middle dot */
+export const RUN_ON_WINNERS = 5;
 
 export const STAGE_TEXT = {
   open: 'Abrir o envelope',
@@ -133,6 +135,7 @@ export class StagePage implements OnInit, OnDestroy {
   private readonly cdr = inject(ChangeDetectorRef);
 
   readonly text = STAGE_TEXT;
+  readonly runFrom = RUN_ON_WINNERS;
   readonly lamps = FOOTLIGHTS;
   slug = '';
 
@@ -175,6 +178,11 @@ export class StagePage implements OnInit, OnDestroy {
     const longest = Math.max(...card.names.map((n) => n.length));
     if (card.photos.length > 1) return card.photos.length === 4 ? 15 : card.photos.length === 3 ? 16 : 19;
     if (card.photos.length) return longest > 34 ? 18 : longest > 24 ? 22 : 26;
+    if (card.names.length >= RUN_ON_WINNERS) {
+      // run-on names wrap freely, so size by the whole line's length
+      const chars = card.names.join(' · ').length;
+      return chars > 130 ? 15 : chars > 80 ? 17 : 20;
+    }
     const byCount = card.names.length >= 4 ? 17 : card.names.length === 3 ? 20 : card.names.length === 2 ? 24 : 29;
     const byLength = longest > 34 ? 18 : longest > 24 ? 22 : 29;
     return Math.min(byCount, byLength);

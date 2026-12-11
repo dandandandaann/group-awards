@@ -219,6 +219,40 @@ describe('StagePage', () => {
     expect(q('stage-byline')?.textContent).toContain('3 votos cada');
   });
 
+  it('a tie of five or more runs the names on, separated by a middle dot', async () => {
+    await setup();
+    vi.spyOn(ConfirmDialog, 'open').mockResolvedValue(true);
+    await component.press();
+    http.expectOne('/api/categories/c1/reveal').flush(null);
+    const names = ['Ana', 'Bia', 'Caio', 'Davi', 'Eva'];
+    http.expectOne('/api/categories/c1/results').flush({
+      categoryId: 'c1', categoryName: 'Rainha do Café', winnerIds: names,
+      nominees: names.map((n) => ({ id: n, name: n, imageUrl: null, voteCount: 1 })),
+    });
+    fixture.detectChanges();
+
+    const winner = q('stage-winner')!;
+    expect(winner.classList.contains('is-run')).toBe(true);
+    expect(winner.textContent!.replace(/\u00a0/g, ' ').replace(/\s+/g, ' ').trim()).toBe('Ana · Bia · Caio · Davi · Eva');
+    expect(winner.querySelectorAll('.card-sep').length).toBe(4);
+  });
+
+  it('a tie of four keeps one name per line', async () => {
+    await setup();
+    vi.spyOn(ConfirmDialog, 'open').mockResolvedValue(true);
+    await component.press();
+    http.expectOne('/api/categories/c1/reveal').flush(null);
+    const names = ['Ana', 'Bia', 'Caio', 'Davi'];
+    http.expectOne('/api/categories/c1/results').flush({
+      categoryId: 'c1', categoryName: 'Rainha do Café', winnerIds: names,
+      nominees: names.map((n) => ({ id: n, name: n, imageUrl: null, voteCount: 1 })),
+    });
+    fixture.detectChanges();
+
+    expect(q('stage-winner')!.classList.contains('is-run')).toBe(false);
+    expect(fixture.nativeElement.querySelector('.card-sep')).toBeNull();
+  });
+
   it('a zero-vote card says so, with no medal', async () => {
     await setup();
     vi.spyOn(ConfirmDialog, 'open').mockResolvedValue(true);

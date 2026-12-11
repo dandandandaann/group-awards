@@ -201,6 +201,10 @@
 }
 
 .card-line { display: block; }
+/* 5+ winners: names run on, wrapping between any words, a gold middle dot between them */
+.card-name.is-run { line-height: 1.15; }
+.card-name.is-run .card-line { display: inline; }
+.card-sep { color: var(--ga-gold-deep); font-weight: 400; }
 .card.is-tie .card-name { line-height: 1.1; }
 .card.is-tie .card-line + .card-line { margin-top: 2px; }
 

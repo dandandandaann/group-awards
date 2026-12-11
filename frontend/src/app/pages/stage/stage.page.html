@@ -86,12 +86,15 @@
                 @if (k.kind === 'tie') {
                   <span class="card-kicker" data-testid="stage-tie">{{ text.tie }}</span>
                 }
-                <strong class="card-name" data-testid="stage-winner" [style.font-size.px]="nameSize()">
+                <strong class="card-name" data-testid="stage-winner" [class.is-run]="k.names.length >= runFrom"
+                  [style.font-size.px]="nameSize()">
                   @if (k.kind === 'none') {
                     {{ text.noWinner }}
                   } @else {
                     @for (name of k.names; track $index) {
-                      <span class="card-line">{{ name }}</span>
+                      <!-- 5+ winners run on one after another: "Ana · Bia · Caio", the dot kept
+                           on the line of the name before it (non-breaking space) -->
+                      <span class="card-line">{{ name }}</span>@if (k.names.length >= runFrom && !$last) {<span class="card-sep" aria-hidden="true">&nbsp;· </span>}
                     }
                   }
                 </strong>
