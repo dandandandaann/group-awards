@@ -11,6 +11,7 @@ import {
   inject,
   signal,
   viewChild,
+  viewChildren,
 } from '@angular/core';
 import { NgTemplateOutlet } from '@angular/common';
 import { ActivatedRoute, Router } from '@angular/router';
@@ -27,9 +28,16 @@ export type StagePhase = 'sealed' | 'opening' | 'open';
 export interface StageCard {
   kind: 'single' | 'tie' | 'none';
   names: string[];
+  /** one photo URL per winner, in the order of names; empty keeps the text-only card */
+  photos: string[];
   byline: string;
   announce: string;
 }
+
+/** a tie of more winners than this keeps the text-only card: the portraits would not fit */
+export const MAX_PHOTO_WINNERS = 4;
+/** from this many winners the text-only card runs the names on, separated by a middle dot */
+export const RUN_ON_WINNERS = 5;
 
 export const STAGE_TEXT = {
   open: 'Abrir o envelope',
@@ -62,17 +70,20 @@ export function buildCard(result: CategoryResult): StageCard {
   const total = result.nominees.reduce((sum, n) => sum + n.voteCount, 0);
   const winners = result.nominees.filter((n) => result.winnerIds.includes(n.id));
   if (total === 0 || winners.length === 0) {
-    return { kind: 'none', names: [], byline: '', announce: `${STAGE_TEXT.noWinner}.` };
+    return { kind: 'none', names: [], photos: [], byline: '', announce: `${STAGE_TEXT.noWinner}.` };
   }
+  // photos only when every winner has one, so a tie never mixes portraits and blanks
+  const photos = winners.length <= MAX_PHOTO_WINNERS && winners.every((w) => !!w.imageUrl)
+    ? winners.map((w) => w.imageUrl as string) : [];
   const v = winners[0].voteCount;
   if (winners.length === 1) {
     const name = winners[0].name;
     const votesOf = `${v} de ${plural(total, 'voto', 'votos')}`;
-    return { kind: 'single', names: [name], byline: votesOf, announce: `Vencedor: ${name}, com ${votesOf}.` };
+    return { kind: 'single', names: [name], photos, byline: votesOf, announce: `Vencedor: ${name}, com ${votesOf}.` };
   }
   const names = winners.map((w) => w.name);
   const each = `${plural(v, 'voto', 'votos')} cada`;
-  return { kind: 'tie', names, byline: each, announce: `Empate: ${joinNames(names)}, com ${each}.` };
+  return { kind: 'tie', names, photos, byline: each, announce: `Empate: ${joinNames(names)}, com ${each}.` };
 }
 
 const STAGE_W = CURTAIN_W;
@@ -124,6 +135,7 @@ export class StagePage implements OnInit, OnDestroy {
   private readonly cdr = inject(ChangeDetectorRef);
 
   readonly text = STAGE_TEXT;
+  readonly runFrom = RUN_ON_WINNERS;
   readonly lamps = FOOTLIGHTS;
   slug = '';
 
@@ -164,6 +176,13 @@ export class StagePage implements OnInit, OnDestroy {
     if (!card) return 29;
     if (card.kind === 'none') return 25;
     const longest = Math.max(...card.names.map((n) => n.length));
+    if (card.photos.length > 1) return card.photos.length === 4 ? 15 : card.photos.length === 3 ? 16 : 19;
+    if (card.photos.length) return longest > 34 ? 18 : longest > 24 ? 22 : 26;
+    if (card.names.length >= RUN_ON_WINNERS) {
+      // run-on names wrap freely, so size by the whole line's length
+      const chars = card.names.join(' · ').length;
+      return chars > 130 ? 15 : chars > 80 ? 17 : 20;
+    }
     const byCount = card.names.length >= 4 ? 17 : card.names.length === 3 ? 20 : card.names.length === 2 ? 24 : 29;
     const byLength = longest > 34 ? 18 : longest > 24 ? 22 : 29;
     return Math.min(byCount, byLength);
@@ -176,7 +195,8 @@ export class StagePage implements OnInit, OnDestroy {
   private readonly flapRef = viewChild<ElementRef<HTMLElement>>('flap');
   private readonly sealRef = viewChild<ElementRef<SVGElement>>('seal');
   private readonly cardRef = viewChild<ElementRef<HTMLElement>>('cardEl');
-  private readonly medalRef = viewChild<ElementRef<SVGElement>>('medal');
+  /** one medal, or one per portrait in a tie with photos */
+  private readonly medalRefs = viewChildren<ElementRef<SVGElement>>('medal');
   private readonly titleRef = viewChild<ElementRef<HTMLElement>>('titleEl');
   private readonly metaRef = viewChild<ElementRef<HTMLElement>>('metaEl');
   private readonly capBeforeRef = viewChild<ElementRef<HTMLElement>>('capBefore');
@@ -459,6 +479,12 @@ export class StagePage implements OnInit, OnDestroy {
     const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
     const stale = () => visit !== this.visit || this.destroyed;
 
+    // winner photos are decoded before the card rises (at most 1.5s), so none pops in late
+    await Promise.race([
+      Promise.all([...cardEl.querySelectorAll('img')].map((img) => (img.decode?.() ?? Promise.resolve()).catch(() => undefined))),
+      wait(1500),
+    ]);
+    if (stale()) return;
     // a short drumroll: the envelope wiggles
     await run(env, [
       { transform: 'rotate(0)' }, { transform: 'rotate(-2.2deg)' }, { transform: 'rotate(2deg)' },
@@ -488,14 +514,16 @@ export class StagePage implements OnInit, OnDestroy {
     if (stale()) return;
     // the medal pops, confetti, the verdict
     if (card?.kind !== 'none') {
-      const medal = this.medalRef()?.nativeElement;
-      // the popper fires from the medal (confettiBurst aims 34px below the anchor's top)
-      try { if (medal) void confettiBurst(medal as unknown as HTMLElement); } catch { /* decoration only */ }
-      void run(medal, [
+      const medals = this.medalRefs().map((m) => m.nativeElement);
+      // the popper fires from the medal (confettiBurst aims 34px below the anchor's top);
+      // a tie with photos has a medal per portrait and fires once from the card instead
+      const anchor = medals.length === 1 ? medals[0] : cardEl;
+      try { void confettiBurst(anchor as unknown as HTMLElement); } catch { /* decoration only */ }
+      medals.forEach((medal) => void run(medal, [
         { transform: 'scale(0) rotate(-30deg)' },
         { transform: 'scale(1.2) rotate(6deg)', offset: 0.6 },
         { transform: 'none' },
-      ], { duration: 440, easing: SETTLE });
+      ], { duration: 440, easing: SETTLE }));
     }
     await wait(180);
     if (stale()) return;
