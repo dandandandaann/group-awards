@@ -43,35 +43,61 @@
             data-testid="stage-card"
             [class.is-tie]="card()?.kind === 'tie'"
             [class.is-none]="card()?.kind === 'none'"
+            [class.is-lineup]="(card()?.photos?.length ?? 0) > 1"
             [attr.aria-hidden]="phase() === 'open' ? null : 'true'"
           >
             <span class="card-cat">{{ c.name }}</span>
             @if (card(); as k) {
-              @if (k.kind !== 'none') {
-                <svg #medal class="medal" viewBox="0 0 48 60" aria-hidden="true">
-                  <path style="fill:var(--ga-seal)" d="M17 30 10 57l7-5 5 6 3-25Z" />
-                  <path style="fill:var(--ga-accent)" d="M31 30l7 27-7-5-5 6-3-25Z" />
-                  <circle style="fill:var(--ga-gold)" cx="24" cy="22" r="18" />
-                  <circle style="fill:none;stroke:var(--ga-gold-deep)" cx="24" cy="22" r="18" stroke-width="4" stroke-dasharray="2.4 1.9" />
-                  <circle style="fill:#e8c766;stroke:var(--ga-gold-deep)" cx="24" cy="22" r="12" stroke-width="1" />
-                  <path style="fill:var(--ga-gold-deep)" transform="translate(16 14) scale(.6667)"
-                    d="M12 2 14.47 8.6 21.51 8.91 15.99 13.3 17.88 20.09 12 16.2 6.12 20.09 8.01 13.3 2.49 8.91 9.53 8.6Z" />
-                </svg>
-              }
-              @if (k.kind === 'tie') {
+              @if (k.photos.length === 1) {
+                <!-- one winner with a photo: portrait with the medal pinned bottom right, name beside it -->
+                <div class="photo-row">
+                  <span class="card-photo" data-testid="stage-photo">
+                    <img [src]="k.photos[0]" alt="" />
+                    <ng-container [ngTemplateOutlet]="medalTpl" />
+                  </span>
+                  <div class="photo-text">
+                    <strong class="card-name" data-testid="stage-winner" [style.font-size.px]="nameSize()">
+                      <span class="card-line">{{ k.names[0] }}</span>
+                    </strong>
+                    <span class="card-by" data-testid="stage-byline">{{ k.byline }}</span>
+                  </div>
+                </div>
+              } @else if (k.photos.length) {
+                <!-- a tie where every winner has a photo: a row of portraits, a medal on each -->
                 <span class="card-kicker" data-testid="stage-tie">{{ text.tie }}</span>
-              }
-              <strong class="card-name" data-testid="stage-winner" [style.font-size.px]="nameSize()">
-                @if (k.kind === 'none') {
-                  {{ text.noWinner }}
-                } @else {
+                <strong class="card-name lineup" data-testid="stage-winner" [class.is-four]="k.photos.length === 4"
+                  [style.font-size.px]="nameSize()">
                   @for (name of k.names; track $index) {
-                    <span class="card-line">{{ name }}</span>
+                    <span class="fig">
+                      <span class="card-photo" data-testid="stage-photo">
+                        <img [src]="k.photos[$index]" alt="" />
+                        <ng-container [ngTemplateOutlet]="medalTpl" />
+                      </span>
+                      <span class="card-line">{{ name }}</span>
+                    </span>
                   }
-                }
-              </strong>
-              @if (k.byline) {
+                </strong>
                 <span class="card-by" data-testid="stage-byline">{{ k.byline }}</span>
+              } @else {
+                <!-- no photos (or a winner without one): the text-only card -->
+                @if (k.kind !== 'none') {
+                  <ng-container [ngTemplateOutlet]="medalTpl" />
+                }
+                @if (k.kind === 'tie') {
+                  <span class="card-kicker" data-testid="stage-tie">{{ text.tie }}</span>
+                }
+                <strong class="card-name" data-testid="stage-winner" [style.font-size.px]="nameSize()">
+                  @if (k.kind === 'none') {
+                    {{ text.noWinner }}
+                  } @else {
+                    @for (name of k.names; track $index) {
+                      <span class="card-line">{{ name }}</span>
+                    }
+                  }
+                </strong>
+                @if (k.byline) {
+                  <span class="card-by" data-testid="stage-byline">{{ k.byline }}</span>
+                }
               }
             }
           </div>
@@ -152,6 +178,18 @@
 @if (toast(); as message) {
   <div class="stage-toast" role="alert" data-testid="stage-toast">{{ message }}</div>
 }
+
+<ng-template #medalTpl>
+  <svg #medal class="medal" viewBox="0 0 48 60" aria-hidden="true">
+    <path style="fill:var(--ga-seal)" d="M17 30 10 57l7-5 5 6 3-25Z" />
+    <path style="fill:var(--ga-accent)" d="M31 30l7 27-7-5-5 6-3-25Z" />
+    <circle style="fill:var(--ga-gold)" cx="24" cy="22" r="18" />
+    <circle style="fill:none;stroke:var(--ga-gold-deep)" cx="24" cy="22" r="18" stroke-width="4" stroke-dasharray="2.4 1.9" />
+    <circle style="fill:#e8c766;stroke:var(--ga-gold-deep)" cx="24" cy="22" r="12" stroke-width="1" />
+    <path style="fill:var(--ga-gold-deep)" transform="translate(16 14) scale(.6667)"
+      d="M12 2 14.47 8.6 21.51 8.91 15.99 13.3 17.88 20.09 12 16.2 6.12 20.09 8.01 13.3 2.49 8.91 9.53 8.6Z" />
+  </svg>
+</ng-template>
 
 <ng-template #controls>
   @if (isClosed() && current()) {

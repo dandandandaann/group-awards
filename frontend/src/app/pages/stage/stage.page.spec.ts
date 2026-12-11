@@ -170,6 +170,55 @@ describe('StagePage', () => {
     expect(q('stage-live')?.textContent).toContain('Empate: Carla e Diego, com 3 votos cada.');
   });
 
+  it('a winner with a photo gets the portrait with the medal pinned to it', async () => {
+    await setup();
+    vi.spyOn(ConfirmDialog, 'open').mockResolvedValue(true);
+    await component.press();
+    http.expectOne('/api/categories/c1/reveal').flush(null);
+    http.expectOne('/api/categories/c1/results').flush({
+      ...single, nominees: [{ ...single.nominees[0], imageUrl: '/uploads/carla.webp' }, single.nominees[1]],
+    });
+    fixture.detectChanges();
+
+    const photo = q('stage-photo');
+    expect(photo?.querySelector('img')?.getAttribute('src')).toBe('/uploads/carla.webp');
+    expect(photo?.querySelector('.medal')).not.toBeNull();
+    expect(q('stage-winner')?.textContent).toContain('Carla');
+    expect(q('stage-byline')?.textContent).toContain('5 de 7 votos');
+  });
+
+  it('a tie with a winner missing a photo keeps the text-only card', async () => {
+    await setup();
+    vi.spyOn(ConfirmDialog, 'open').mockResolvedValue(true);
+    await component.press();
+    http.expectOne('/api/categories/c1/reveal').flush(null);
+    http.expectOne('/api/categories/c1/results').flush({
+      ...tie, nominees: [{ ...tie.nominees[0], imageUrl: '/uploads/carla.webp' }, tie.nominees[1]],
+    });
+    fixture.detectChanges();
+
+    expect(q('stage-photo')).toBeNull();
+    expect(fixture.nativeElement.querySelectorAll('.medal').length).toBe(1);
+    expect(q('stage-tie')?.textContent).toContain('Empate');
+  });
+
+  it('a tie where everyone has a photo shows a portrait and a medal per winner', async () => {
+    await setup();
+    vi.spyOn(ConfirmDialog, 'open').mockResolvedValue(true);
+    await component.press();
+    http.expectOne('/api/categories/c1/reveal').flush(null);
+    http.expectOne('/api/categories/c1/results').flush({
+      ...tie, nominees: tie.nominees.map((n) => ({ ...n, imageUrl: `/uploads/${n.id}.webp` })),
+    });
+    fixture.detectChanges();
+
+    expect(fixture.nativeElement.querySelectorAll('[data-testid="stage-photo"]').length).toBe(2);
+    expect(fixture.nativeElement.querySelectorAll('.card-photo .medal').length).toBe(2);
+    const names = [...fixture.nativeElement.querySelectorAll('.card-line')].map((n) => n.textContent.trim());
+    expect(names).toEqual(['Carla', 'Diego']);
+    expect(q('stage-byline')?.textContent).toContain('3 votos cada');
+  });
+
   it('a zero-vote card says so, with no medal', async () => {
     await setup();
     vi.spyOn(ConfirmDialog, 'open').mockResolvedValue(true);
@@ -313,5 +362,25 @@ describe('buildCard', () => {
       nominees: [{ id: 'a', name: 'A', imageUrl: null, voteCount: 1 }],
     };
     expect(buildCard(r).byline).toBe('1 de 1 voto');
+  });
+
+  const tieOf = (n: number, withPhoto: (i: number) => boolean): CategoryResult => ({
+    categoryId: 'c', categoryName: 'C', winnerIds: [...Array(n).keys()].map((i) => `w${i}`),
+    nominees: [...Array(n).keys()].map((i) => ({
+      id: `w${i}`, name: `W${i}`, imageUrl: withPhoto(i) ? `/uploads/w${i}.webp` : null, voteCount: 1,
+    })),
+  });
+
+  it('carries the photos when every winner has one, up to four', () => {
+    expect(buildCard({ ...single, nominees: [{ ...single.nominees[0], imageUrl: '/uploads/c.webp' }, single.nominees[1]] }).photos)
+      .toEqual(['/uploads/c.webp']);
+    expect(buildCard(tieOf(4, () => true)).photos).toEqual(['/uploads/w0.webp', '/uploads/w1.webp', '/uploads/w2.webp', '/uploads/w3.webp']);
+  });
+
+  it('keeps the text-only card when a winner has no photo or the tie is over four', () => {
+    expect(buildCard(single).photos).toEqual([]);
+    expect(buildCard(tieOf(2, (i) => i === 0)).photos).toEqual([]);
+    expect(buildCard(tieOf(5, () => true)).photos).toEqual([]);
+    expect(buildCard(zero).photos).toEqual([]);
   });
 });
