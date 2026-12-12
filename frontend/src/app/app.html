@@ -33,5 +33,11 @@
   <router-outlet />
 </main>
 @if (!bare()) {
+<footer class="site-footer">
+  <p class="site-footer-brand">
+    <span>Group Awards</span><span aria-hidden="true">·</span><a href="https://estufa.dev/" target="_blank" rel="noopener">Estufa Dev</a>
+  </p>
+  <a routerLink="/sobre" class="site-footer-link" routerLinkActive="is-active" ariaCurrentWhenActive="page">Sobre</a>
+</footer>
 <app-privacy-notice />
 }

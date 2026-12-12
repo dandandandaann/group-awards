@@ -12,7 +12,7 @@ import { ApiService } from '../../core/api.service';
           <path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
         </svg>
       </button>
-      <p class="label">Política de privacidade:</p>
+      <p class="label">Política de privacidade</p>
       <h1 id="about-title">Group Awards</h1>
       <p class="deadpan about-line">
         Cerimônia de premiação para o seu grupo. 
@@ -58,7 +58,6 @@ import { ApiService } from '../../core/api.service';
           O tutorial em vídeo "Como usar" é hospedado no Vimeo. O vídeo só é carregado se você clicar no botão
           "Como usar". Nesse momento, seu navegador se conecta ao Vimeo (player.vimeo.com), que recebe seu endereço IP
           e dados técnicos do navegador e pode definir cookies próprios, conforme a política de privacidade do Vimeo.
-          Se você não clicar, nenhuma conexão com o Vimeo é feita.
         </p>
       </section>
 
@@ -98,6 +97,18 @@ import { ApiService } from '../../core/api.service';
         }
       </section>
 
+      <section class="maker" aria-labelledby="quem-fez">
+        <p class="label">Criado por</p>
+        <h2 id="quem-fez">Estufa Dev</h2>
+        <p>
+          O Group Awards é mais um projeto da Estufa Dev, feito pelo Daniel. Criamos produtos digitais, sites
+          pessoais e sistemas empresariais. Tem uma ideia? A gente ajuda a tirar do papel.
+        </p>
+        <p class="maker-cta">
+          <a class="btn btn-primary" href="https://estufa.dev/" target="_blank" rel="noopener">Conhecer a Estufa Dev</a>
+        </p>
+      </section>
+
       <p class="updated label">Última atualização: 1 de dezembro de 2026</p>
     </article>
   `,
@@ -115,9 +126,20 @@ import { ApiService } from '../../core/api.service';
     .about section { margin-top: var(--space-6); }
     .about h2 { font-size: 1.25rem; margin: 0 0 var(--space-2); }
     .about p, .about li { line-height: 1.55; }
+    /* the global p cap (70ch) is narrower than this card, so paragraphs broke early; fill the card like the lists */
+    .about section p { max-width: none; }
     .about ul { padding-left: 1.25rem; margin: 0 0 var(--space-3); }
     .about a { overflow-wrap: anywhere; }
     .updated { margin-top: var(--space-8); text-align: center; }
+    .about .maker { margin-top: var(--space-7); padding: var(--space-5) var(--space-5) var(--space-4);
+      text-align: center; background: var(--ga-gold-tint); color: var(--ga-ink);
+      border-top: 3px double var(--ga-gold); border-bottom: 3px double var(--ga-gold); }
+    .about .maker .label { margin-bottom: var(--space-1); color: var(--ga-gold-ink); }
+    .about .maker h2 { font-size: 1.75rem; color: var(--ga-accent); }
+    .about .maker p { max-width: 48ch; margin-inline: auto; }
+    .maker-cta { margin: var(--space-4) 0 0; }
+    .maker-cta .btn { width: auto; max-width: 100%; box-sizing: border-box; text-decoration: none; }
+    .about .maker-cta a { overflow-wrap: normal; }
   `,
 })
 export class AboutPage {

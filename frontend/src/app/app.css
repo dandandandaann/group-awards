@@ -131,6 +131,49 @@ main {
 
 main.is-bare { max-width: none; padding: 0; }
 
+/* Fixed footer: the letterhead's double rule, mirrored at the bottom. main gets extra
+   bottom padding so the last card never sits under it. --footer-h lives in styles.css
+   (the privacy notice reads it too). */
+main:not(.is-bare) { padding-bottom: calc(4rem + var(--footer-h)); }
+
+.site-footer {
+  position: fixed;
+  z-index: 40;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  box-sizing: border-box;
+  min-height: var(--footer-h);
+  /* same content edges as .topbar (72rem content box) */
+  padding: 0 max(28px, calc((100% - 72rem) / 2)) env(safe-area-inset-bottom, 0px);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  background: var(--ga-page);
+  border-top: 3px double var(--ga-accent);
+  font-size: 0.6875rem;
+  font-weight: 500;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--ga-ink-soft);
+}
+
+.site-footer-brand { display: flex; align-items: center; gap: 0.6em; margin: 0; max-width: none; white-space: nowrap; }
+
+.site-footer a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 36px;
+  color: var(--ga-accent);
+  text-decoration: none;
+  border-bottom: 1px solid transparent;
+  transition: border-color var(--dur-base) var(--ease-settle);
+}
+
+.site-footer a:hover,
+.site-footer a.is-active { color: var(--ga-accent-deep); border-bottom-color: currentColor; }
+
 @media (max-width: 560px) {
   .topbar { padding: 8px 12px 6px; }
   /* 44px tap targets on phones; the visuals stay the same size */
@@ -146,5 +189,8 @@ main.is-bare { max-width: none; padding: 0; }
   .user-menu { top: 58px; right: 12px; }
   .user-menu-item { min-height: 44px; }
   main { padding: 1.75rem 1rem 3rem; }
+  main:not(.is-bare) { padding-bottom: calc(3rem + var(--footer-h)); }
+  .site-footer { padding-inline: 12px; font-size: 0.625rem; letter-spacing: 0.12em; }
+  .site-footer a { min-height: 44px; }
 }
 

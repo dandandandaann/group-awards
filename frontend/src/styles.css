@@ -11,6 +11,9 @@
    ============================================================ */
 
 :root {
+  /* Height of the fixed site footer (app.css); the privacy notice sits above it */
+  --footer-h: 40px;
+
   /* --- Paper and ink --- */
   --ga-page: #fbf3e4;          /* page background, cream stationery */
   --ga-paper: #fffbf3;         /* raised cards, inputs, envelope cards */
@@ -336,6 +339,7 @@ a:hover { color: var(--ga-accent-deep); }
 /* Phones: every small button is a 40px-tall pill (short words like "Ver" or
    "Excluir" stay pill-shaped instead of turning into circles) */
 @media (max-width: 560px) {
+  :root { --footer-h: 44px; }
   .btn-sm { min-height: 40px; padding-left: 1.05rem; padding-right: 1.05rem; }
 }
 
