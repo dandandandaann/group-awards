@@ -36,7 +36,8 @@ function alreadySeen(): boolean {
       z-index: 50;
       left: var(--space-4);
       right: var(--space-4);
-      bottom: calc(var(--space-4) + env(safe-area-inset-bottom, 0px));
+      /* sits above the fixed site footer */
+      bottom: calc(var(--footer-h, 0px) + var(--space-4) + env(safe-area-inset-bottom, 0px));
       margin-inline: auto;
       max-width: 32rem;
       box-sizing: border-box;
