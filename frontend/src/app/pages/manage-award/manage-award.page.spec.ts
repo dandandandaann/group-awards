@@ -224,6 +224,23 @@ describe('ManageAwardPage visibility switch', () => {
     expect(page.toast()!.kind).toBe('error');
   });
 
+  it('ignores a second toggle while saving and reverts to the original value on error', () => {
+    setup({ id: 'o1', isGlobalAdmin: false }, 1, true);
+    const put$ = new Subject<object>();
+    setVisibility.mockReturnValue(put$);
+    q('[data-testid="visibility-switch"]')!.click();
+    fixture.detectChanges();
+    expect((q('[data-testid="visibility-switch"]') as HTMLButtonElement).disabled).toBe(true);
+    page.toggleHidden();
+    expect(setVisibility).toHaveBeenCalledTimes(1);
+    expect(page.award()!.isHidden).toBe(false);
+    put$.error(new HttpErrorResponse({ status: 500 }));
+    fixture.detectChanges();
+    expect(page.award()!.isHidden).toBe(true);
+    expect(page.savingVisibility()).toBe(false);
+    expect((q('[data-testid="visibility-switch"]') as HTMLButtonElement).disabled).toBe(false);
+  });
+
   it('shows no Oculto badge for a public award', () => {
     setup({ id: 'o1', isGlobalAdmin: false }, 0);
     expect(q('[data-testid="hidden-badge"]')).toBeNull();

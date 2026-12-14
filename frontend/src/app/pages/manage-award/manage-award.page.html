@@ -44,7 +44,7 @@
         @if (isOwner()) {
           <div class="ma-visibility">
             <button type="button" role="switch" class="ma-switch" data-testid="visibility-switch"
-              [attr.aria-checked]="a.isHidden" aria-describedby="ma-visibility-hint"
+              [attr.aria-checked]="a.isHidden" [disabled]="savingVisibility()" aria-describedby="ma-visibility-hint"
               (click)="toggleHidden()">
               <span class="ma-switch-track" aria-hidden="true"><span class="ma-switch-knob"></span></span>
               <span class="ma-switch-label">Award oculto</span>

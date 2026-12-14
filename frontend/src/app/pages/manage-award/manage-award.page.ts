@@ -156,6 +156,7 @@ export class ManageAwardPage implements OnInit {
   protected viewer = viewChild(ImageViewer);
   private toastTimer: ReturnType<typeof setTimeout> | undefined;
   copied = signal(false);
+  savingVisibility = signal(false);
   justRevealedId = signal<string | null>(null);
 
   private readonly injector = inject(Injector);
@@ -285,13 +286,20 @@ export class ManageAwardPage implements OnInit {
   // ----- status transitions -----
   /** Optimistic public/hidden switch; reverts and shows an error toast on failure. */
   toggleHidden(): void {
+    if (this.savingVisibility()) return;
     this.withAward((a) => {
-      const next = !a.isHidden;
+      const previous = a.isHidden;
+      const next = !previous;
+      this.savingVisibility.set(true);
       this.award.set({ ...a, isHidden: next });
       this.api.setAwardVisibility(a.id, next).subscribe({
-        next: () => this.showToast('success', next ? 'Award oculto' : 'Award visível de novo'),
+        next: () => {
+          this.savingVisibility.set(false);
+          this.showToast('success', next ? 'Award oculto' : 'Award visível de novo');
+        },
         error: (err) => {
-          this.award.update((cur) => (cur ? { ...cur, isHidden: !next } : cur));
+          this.savingVisibility.set(false);
+          this.award.update((cur) => (cur ? { ...cur, isHidden: previous } : cur));
           this.showToast('error', apiErrorMessage(err, 'Não foi possível alterar a visibilidade. Tente novamente.'));
         },
       });
