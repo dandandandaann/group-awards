@@ -10,6 +10,7 @@ import { AwardDetail } from '../../core/api.service';
 
 const award: AwardDetail = {
   id: 'a1',
+  isHidden: false,
   ownerId: 'o1',
   slug: 'test-award',
   title: 'Test Award',

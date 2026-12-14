@@ -10,6 +10,7 @@ export interface Award {
   description: string | null;
   status: number; // 0 Draft, 1 Open, 2 Closed
   categoryCount: number;
+  isHidden: boolean;
 }
 
 export interface VotedAward {
@@ -21,6 +22,7 @@ export interface VotedAward {
   status: number; // 0 Draft, 1 Open, 2 Closed
   votedCategoryCount: number;
   categoryCount: number;
+  isHidden: boolean;
 }
 
 export interface Category {
@@ -110,6 +112,10 @@ export class ApiService {
 
   openAward(id: string): Observable<Award> {
     return this.http.post<Award>(`/api/awards/${id}/open`, {});
+  }
+
+  setAwardVisibility(id: string, isHidden: boolean): Observable<Award> {
+    return this.http.put<Award>(`/api/awards/${id}/visibility`, { isHidden });
   }
 
   closeAward(id: string): Observable<Award> {

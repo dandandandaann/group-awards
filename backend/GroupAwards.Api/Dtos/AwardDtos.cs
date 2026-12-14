@@ -6,12 +6,13 @@ namespace GroupAwards.Api.Dtos;
 public record CreateAwardRequest(string Title, string? Description, string? Slug = null);
 // No Slug: the share link is fixed at creation (FR-16).
 public record UpdateAwardRequest(string Title, string? Description);
+public record SetVisibilityRequest(bool IsHidden);
 public record AwardDto(Guid Id, Guid OwnerId, string Slug, string Title, string? Description,
-    AwardStatus Status, int CategoryCount);
+    AwardStatus Status, int CategoryCount, bool IsHidden);
 public record VotedAwardDto(Guid Id, Guid OwnerId, string Slug, string Title, string? Description,
-    AwardStatus Status, int VotedCategoryCount, int CategoryCount);
+    AwardStatus Status, int VotedCategoryCount, int CategoryCount, bool IsHidden);
 public record AwardDetailDto(Guid Id, Guid OwnerId, string Slug, string Title, string? Description,
-    AwardStatus Status, List<CategoryDto> Categories);
+    AwardStatus Status, bool IsHidden, List<CategoryDto> Categories);
 public record CategoryDto(Guid Id, string Name, string? Description, int DisplayOrder,
     DateTime? RevealedAt, List<NomineeDto> Nominees);
 public record NomineeDto(Guid Id, string Name, string? Description, string? ImageUrl, int DisplayOrder);
@@ -38,11 +39,11 @@ public static class AwardDtoMapper
 {
     public static AwardDto ToDto(this Award award) =>
         new(award.Id, award.OwnerId, award.Slug, award.Title, award.Description,
-            award.Status, award.Categories.Count);
+            award.Status, award.Categories.Count, award.IsHidden);
 
     public static AwardDetailDto ToDetailDto(this Award award) =>
         new(award.Id, award.OwnerId, award.Slug, award.Title, award.Description,
-            award.Status,
+            award.Status, award.IsHidden,
             award.Categories
                 .OrderBy(c => c.DisplayOrder)
                 .Select(c => c.ToDto())

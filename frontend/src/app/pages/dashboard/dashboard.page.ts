@@ -47,6 +47,7 @@ const StatusKeys: Record<number, string> = {
               <span class="tile-seal" aria-hidden="true"><span class="ga-icon ga-star"></span></span>
               <h2 class="tile-name">{{ award.title }}</h2>
               <span class="ticket" [attr.data-status]="statusKey(award.status)">{{ statusLabel(award.status) }}</span>
+              @if (award.isHidden) { <span class="ticket ticket--hidden" data-testid="hidden-badge">Oculto</span> }
               <div class="tile-actions">
                 <a class="btn btn-ghost btn-sm" [routerLink]="['/awards', award.slug, 'gerenciar']">Gerenciar</a>
                 <a class="btn btn-secondary btn-sm" [routerLink]="['/awards', award.slug]">Ver</a>
@@ -65,6 +66,7 @@ const StatusKeys: Record<number, string> = {
                 <span class="tile-seal" aria-hidden="true"><span class="ga-icon ga-star"></span></span>
                 <h3 class="tile-name">{{ award.title }}</h3>
                 <span class="ticket" [attr.data-status]="statusKey(award.status)">{{ statusLabel(award.status) }}</span>
+                @if (award.isHidden) { <span class="ticket ticket--hidden" data-testid="hidden-badge">Oculto</span> }
                 <span class="voted-meta">{{ award.votedCategoryCount }} de {{ award.categoryCount }} categorias votadas</span>
                 <div class="tile-actions">
                   <a class="btn btn-secondary btn-sm" [routerLink]="['/awards', award.slug]">Ver</a>
@@ -137,6 +139,8 @@ const StatusKeys: Record<number, string> = {
 
     .env-tile .ticket[data-status='open'] { background: var(--ga-paper); color: var(--ga-mint-ink); }
     .env-tile .ticket[data-status='closed'] { background: var(--ga-accent); color: var(--ga-cream); }
+
+    .env-tile .ticket--hidden { background: var(--ga-ink-soft); color: var(--ga-cream); }
 
     .voted-meta {
       font-size: var(--text-sm);

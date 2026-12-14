@@ -25,6 +25,11 @@ public class CategoriesController(GroupAwardsDbContext db, ImageStorageService i
             return NotFound();
         }
 
+        if (!await AccessControlService.CanViewAsync(User, award, db))
+        {
+            return NotFound();
+        }
+
         // Any signed-in link holder may edit the structure while Draft (FR-21).
         if (award.Status != AwardStatus.Draft)
         {
@@ -63,6 +68,11 @@ public class CategoriesController(GroupAwardsDbContext db, ImageStorageService i
 
         var award = await db.Awards.FindAsync(category.AwardId);
         if (award is null)
+        {
+            return NotFound();
+        }
+
+        if (!await AccessControlService.CanViewAsync(User, award, db))
         {
             return NotFound();
         }
@@ -112,6 +122,11 @@ public class CategoriesController(GroupAwardsDbContext db, ImageStorageService i
 
         var award = await db.Awards.FindAsync(source.AwardId);
         if (award is null)
+        {
+            return NotFound();
+        }
+
+        if (!await AccessControlService.CanViewAsync(User, award, db))
         {
             return NotFound();
         }
@@ -184,6 +199,11 @@ public class CategoriesController(GroupAwardsDbContext db, ImageStorageService i
             return NotFound();
         }
 
+        if (!await AccessControlService.CanViewAsync(User, award, db))
+        {
+            return NotFound();
+        }
+
         // Any signed-in link holder may edit the structure while Draft (FR-21).
         if (award.Status != AwardStatus.Draft)
         {
@@ -207,6 +227,11 @@ public class CategoriesController(GroupAwardsDbContext db, ImageStorageService i
 
         var award = await db.Awards.FindAsync(category.AwardId);
         if (award is null)
+        {
+            return NotFound();
+        }
+
+        if (!await AccessControlService.CanViewAsync(User, award, db))
         {
             return NotFound();
         }
@@ -243,6 +268,11 @@ public class CategoriesController(GroupAwardsDbContext db, ImageStorageService i
 
         var award = await db.Awards.FindAsync(category.AwardId);
         if (award is null)
+        {
+            return NotFound();
+        }
+
+        if (!await AccessControlService.CanViewAsync(User, award, db))
         {
             return NotFound();
         }

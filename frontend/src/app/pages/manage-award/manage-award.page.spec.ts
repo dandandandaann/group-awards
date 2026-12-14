@@ -1,7 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ActivatedRoute } from '@angular/router';
 import { HttpErrorResponse } from '@angular/common/http';
-import { Subject } from 'rxjs';
+import { Subject, of, throwError } from 'rxjs';
 import { ApiService, Nominee } from '../../core/api.service';
 import { AuthService } from '../../core/auth.service';
 import { ManageAwardPage } from './manage-award.page';
@@ -157,5 +157,92 @@ describe('ManageAwardPage image viewer', () => {
 
     expect((q('dialog.iv-dialog') as HTMLDialogElement).open).toBe(true);
     expect((q('.iv-image') as HTMLImageElement).getAttribute('src')).toBe('/img/a.png');
+  });
+});
+
+describe('ManageAwardPage visibility switch', () => {
+  let fixture: ComponentFixture<ManageAwardPage>;
+  let page: ManageAwardPage;
+  let setVisibility: ReturnType<typeof vi.fn>;
+  const q = (sel: string) => fixture.nativeElement.querySelector(sel) as HTMLElement | null;
+
+  const setup = (user: { id: string; isGlobalAdmin: boolean }, status: number, isHidden = false) => {
+    setVisibility = vi.fn();
+    TestBed.configureTestingModule({
+      providers: [
+        { provide: ApiService, useValue: { getAwardBySlug: () => new Subject(), voters: () => new Subject(), setAwardVisibility: setVisibility } },
+        { provide: AuthService, useValue: { currentUser: () => user } },
+        { provide: ActivatedRoute, useValue: { snapshot: { paramMap: { get: () => '' } } } },
+      ],
+    });
+    fixture = TestBed.createComponent(ManageAwardPage);
+    page = fixture.componentInstance;
+    page.award.set({ id: 'a1', ownerId: 'o1', slug: 's', title: 'T', description: null, status, isHidden, categories: [] } as never);
+    page.loading.set(false);
+    fixture.detectChanges();
+  };
+
+  for (const status of [0, 1, 2]) {
+    it(`is shown to the owner when status is ${status}`, () => {
+      setup({ id: 'o1', isGlobalAdmin: false }, status);
+      const sw = q('[data-testid="visibility-switch"]')!;
+      expect(sw.getAttribute('aria-checked')).toBe('false');
+      expect(q('#ma-visibility-hint')!.textContent).toContain('Qualquer pessoa com o link');
+    });
+  }
+
+  it('is shown to a global admin', () => {
+    setup({ id: 'x', isGlobalAdmin: true }, 1);
+    expect(q('[data-testid="visibility-switch"]')).not.toBeNull();
+  });
+
+  it('is hidden from other users', () => {
+    setup({ id: 'x', isGlobalAdmin: false }, 0);
+    expect(q('[data-testid="visibility-switch"]')).toBeNull();
+  });
+
+  it('calls the service, flips the switch and shows a floating toast', () => {
+    setup({ id: 'o1', isGlobalAdmin: false }, 1);
+    setVisibility.mockReturnValue(of({}));
+    q('[data-testid="visibility-switch"]')!.click();
+    fixture.detectChanges();
+    expect(setVisibility).toHaveBeenCalledWith('a1', true);
+    expect(q('[data-testid="visibility-switch"]')!.getAttribute('aria-checked')).toBe('true');
+    expect(q('#ma-visibility-hint')!.textContent).toContain('Só você e administradores');
+    expect(q('[data-testid="hidden-badge"]')!.textContent).toBe('Oculto');
+    expect(page.toast()).toEqual({ kind: 'success', text: 'Award oculto' });
+    expect(q('.ma-toast')).not.toBeNull();
+  });
+
+  it('reverts the switch and shows an error toast on failure', () => {
+    setup({ id: 'o1', isGlobalAdmin: false }, 1, true);
+    setVisibility.mockReturnValue(throwError(() => new HttpErrorResponse({ status: 500 })));
+    q('[data-testid="visibility-switch"]')!.click();
+    fixture.detectChanges();
+    expect(page.award()!.isHidden).toBe(true);
+    expect(q('[data-testid="visibility-switch"]')!.getAttribute('aria-checked')).toBe('true');
+    expect(page.toast()!.kind).toBe('error');
+  });
+
+  it('ignores a second toggle while saving and reverts to the original value on error', () => {
+    setup({ id: 'o1', isGlobalAdmin: false }, 1, true);
+    const put$ = new Subject<object>();
+    setVisibility.mockReturnValue(put$);
+    q('[data-testid="visibility-switch"]')!.click();
+    fixture.detectChanges();
+    expect((q('[data-testid="visibility-switch"]') as HTMLButtonElement).disabled).toBe(true);
+    page.toggleHidden();
+    expect(setVisibility).toHaveBeenCalledTimes(1);
+    expect(page.award()!.isHidden).toBe(false);
+    put$.error(new HttpErrorResponse({ status: 500 }));
+    fixture.detectChanges();
+    expect(page.award()!.isHidden).toBe(true);
+    expect(page.savingVisibility()).toBe(false);
+    expect((q('[data-testid="visibility-switch"]') as HTMLButtonElement).disabled).toBe(false);
+  });
+
+  it('shows no Oculto badge for a public award', () => {
+    setup({ id: 'o1', isGlobalAdmin: false }, 0);
+    expect(q('[data-testid="hidden-badge"]')).toBeNull();
   });
 });

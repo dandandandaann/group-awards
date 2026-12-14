@@ -31,6 +31,11 @@ public class VotesController(GroupAwardsDbContext db) : ControllerBase
             return NotFound();
         }
 
+        if (!await AccessControlService.CanViewAsync(User, award, db))
+        {
+            return NotFound();
+        }
+
         if (award.Status != AwardStatus.Open)
         {
             return Conflict(new { error = "Voting is only allowed while the award is open." });
@@ -71,6 +76,11 @@ public class VotesController(GroupAwardsDbContext db) : ControllerBase
 
         var award = await db.Awards.FirstOrDefaultAsync(a => a.Slug == slug);
         if (award is null)
+        {
+            return NotFound();
+        }
+
+        if (!await AccessControlService.CanViewAsync(User, award, db))
         {
             return NotFound();
         }

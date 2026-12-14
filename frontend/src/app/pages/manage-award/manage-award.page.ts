@@ -24,6 +24,18 @@ import { apiErrorMessage } from '../../shared/api-error';
     .ma-page--narrow .title-card { width: 100%; box-sizing: border-box; }
     .ma-unavailable h1 { font-size: clamp(1.75rem, 5vw, 2.25rem); }
     .ma-status { display: flex; flex-direction: column; align-items: center; gap: var(--space-3); margin-top: var(--space-5); text-align: center; }
+    .ticket--hidden { background: var(--ga-ink-soft); color: var(--ga-cream); }
+    .ma-visibility { display: flex; flex-direction: column; align-items: center; gap: var(--space-1); }
+    .ma-switch { display: inline-flex; align-items: center; gap: var(--space-3); padding: var(--space-1) 0; background: none; border: 0;
+      font: inherit; color: var(--ga-ink); cursor: pointer; }
+    .ma-switch-track { position: relative; width: 2.5rem; height: 1.4rem; border-radius: 999px; background: var(--ga-paper-deep);
+      box-shadow: inset 0 0 0 1.5px var(--ga-ink-soft); transition: background 0.15s; }
+    .ma-switch-knob { position: absolute; top: 3px; left: 3px; width: 1rem; height: 1rem; border-radius: 50%; background: var(--ga-ink-soft);
+      transition: transform 0.15s, background 0.15s; }
+    .ma-switch[aria-checked='true'] .ma-switch-track { background: var(--ga-accent); box-shadow: none; }
+    .ma-switch[aria-checked='true'] .ma-switch-knob { transform: translateX(1.1rem); background: var(--ga-cream); }
+    .ma-switch:focus-visible { outline: 2px solid var(--ga-accent); outline-offset: 3px; }
+    @media (prefers-reduced-motion: reduce) { .ma-switch-track, .ma-switch-knob { transition: none; } }
     .ma-note { margin: 0; color: var(--ga-ink-soft); font-size: var(--text-sm); }
     .ma-owner-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--space-3); }
 
@@ -144,6 +156,7 @@ export class ManageAwardPage implements OnInit {
   protected viewer = viewChild(ImageViewer);
   private toastTimer: ReturnType<typeof setTimeout> | undefined;
   copied = signal(false);
+  savingVisibility = signal(false);
   justRevealedId = signal<string | null>(null);
 
   private readonly injector = inject(Injector);
@@ -271,6 +284,28 @@ export class ManageAwardPage implements OnInit {
   }
 
   // ----- status transitions -----
+  /** Optimistic public/hidden switch; reverts and shows an error toast on failure. */
+  toggleHidden(): void {
+    if (this.savingVisibility()) return;
+    this.withAward((a) => {
+      const previous = a.isHidden;
+      const next = !previous;
+      this.savingVisibility.set(true);
+      this.award.set({ ...a, isHidden: next });
+      this.api.setAwardVisibility(a.id, next).subscribe({
+        next: () => {
+          this.savingVisibility.set(false);
+          this.showToast('success', next ? 'Award oculto' : 'Award visível de novo');
+        },
+        error: (err) => {
+          this.savingVisibility.set(false);
+          this.award.update((cur) => (cur ? { ...cur, isHidden: previous } : cur));
+          this.showToast('error', apiErrorMessage(err, 'Não foi possível alterar a visibilidade. Tente novamente.'));
+        },
+      });
+    });
+  }
+
   async openVoting(): Promise<void> {
     if (!(await ConfirmDialog.open(this.injector,
       'Abrir a votação trava a estrutura do award (categorias e indicados não poderão mais ser editados). Continuar?'))) {

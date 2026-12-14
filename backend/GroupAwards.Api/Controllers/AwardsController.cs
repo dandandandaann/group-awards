@@ -119,9 +119,12 @@ public class AwardsController(GroupAwardsDbContext db, ImageStorageService image
             .OrderByDescending(a => a.CreatedAt)
             .ToListAsync();
 
+        var isAdmin = await AccessControlService.IsGlobalAdminAsync(User, db);
+        awards = awards.Where(a => !a.IsHidden || isAdmin || a.OwnerId == userId).ToList();
+
         return Ok(awards.Select(a => new VotedAwardDto(
             a.Id, a.OwnerId, a.Slug, a.Title, a.Description, a.Status,
-            voteCounts.GetValueOrDefault(a.Id), a.Categories.Count)));
+            voteCounts.GetValueOrDefault(a.Id), a.Categories.Count, a.IsHidden)));
     }
 
     /// <summary>Public read by slug; Draft visible to any signed-in link holder (FR-16, FR-17).</summary>
@@ -133,7 +136,7 @@ public class AwardsController(GroupAwardsDbContext db, ImageStorageService image
             .Include(a => a.Categories.OrderBy(c => c.DisplayOrder))
             .ThenInclude(c => c.Nominees.OrderBy(n => n.DisplayOrder))
             .FirstOrDefaultAsync(a => a.Slug == slug);
-        if (award is null)
+        if (award is null || !await AccessControlService.CanViewAsync(User, award, db))
         {
             return NotFound();
         }
@@ -159,7 +162,7 @@ public class AwardsController(GroupAwardsDbContext db, ImageStorageService image
 
         if (!await AccessControlService.IsOwnerOrGlobalAdminAsync(User, award, db))
         {
-            return Forbid();
+            return award.IsHidden ? NotFound() : Forbid();
         }
 
         if (award.Status != AwardStatus.Draft)
@@ -193,7 +196,7 @@ public class AwardsController(GroupAwardsDbContext db, ImageStorageService image
 
         if (!await AccessControlService.IsOwnerOrGlobalAdminAsync(User, award, db))
         {
-            return Forbid();
+            return award.IsHidden ? NotFound() : Forbid();
         }
 
         foreach (var image in award.Categories.SelectMany(c => c.Nominees)
@@ -222,7 +225,7 @@ public class AwardsController(GroupAwardsDbContext db, ImageStorageService image
 
         if (!await AccessControlService.IsOwnerOrGlobalAdminAsync(User, award, db))
         {
-            return Forbid();
+            return award.IsHidden ? NotFound() : Forbid();
         }
 
         if (award.Status != AwardStatus.Draft)
@@ -253,7 +256,7 @@ public class AwardsController(GroupAwardsDbContext db, ImageStorageService image
 
         if (!await AccessControlService.IsOwnerOrGlobalAdminAsync(User, award, db))
         {
-            return Forbid();
+            return award.IsHidden ? NotFound() : Forbid();
         }
 
         if (award.Status != AwardStatus.Open)
@@ -262,6 +265,26 @@ public class AwardsController(GroupAwardsDbContext db, ImageStorageService image
         }
 
         award.Status = AwardStatus.Closed;
+        await db.SaveChangesAsync();
+        return Ok(award.ToDto());
+    }
+
+    /// <summary>Hide or show an award, any status. Non-managers get 404 if hidden, 403 if public.</summary>
+    [HttpPut("{id:guid}/visibility")]
+    public async Task<ActionResult<AwardDto>> SetVisibility(Guid id, SetVisibilityRequest request)
+    {
+        var award = await db.Awards.Include(a => a.Categories).FirstOrDefaultAsync(a => a.Id == id);
+        if (award is null)
+        {
+            return NotFound();
+        }
+
+        if (!await AccessControlService.IsOwnerOrGlobalAdminAsync(User, award, db))
+        {
+            return award.IsHidden ? NotFound() : Forbid();
+        }
+
+        award.IsHidden = request.IsHidden;
         await db.SaveChangesAsync();
         return Ok(award.ToDto());
     }
@@ -278,7 +301,7 @@ public class AwardsController(GroupAwardsDbContext db, ImageStorageService image
 
         if (!await AccessControlService.IsOwnerOrGlobalAdminAsync(User, award, db))
         {
-            return Forbid();
+            return award.IsHidden ? NotFound() : Forbid();
         }
 
         var voteRows = await db.Votes
@@ -311,7 +334,7 @@ public class AwardsController(GroupAwardsDbContext db, ImageStorageService image
         var award = await db.Awards
             .Include(a => a.Categories)
             .FirstOrDefaultAsync(a => a.Slug == slug);
-        if (award is null)
+        if (award is null || !await AccessControlService.CanViewAsync(User, award, db))
         {
             return NotFound();
         }

@@ -172,6 +172,8 @@ The API answers errors in English (`{ "error": "Title is required." }`). The fro
 - Destructive actions (open, close, reveal, delete category/award) require a confirmation dialog.
 - Revealing a category plays a one-shot confetti burst: from the category card on the manage page, from the medal on the stage (skipped under reduced motion).
 - Manage page, Closed award, owner/admin: a stage card with "Abrir o palco" (links to `/awards/:slug/palco`) and "Revele na TV, um envelope por vez."; per-category "Revelar" stays available below it.
+- Manage page, every status, owner/admin (same condition as the status buttons): a switch "Award oculto" (`role="switch"`) with a hint: hidden "Só você e administradores conseguem abrir o link.", public "Qualquer pessoa com o link pode abrir." Toggling calls `PUT /api/awards/{id}/visibility`, updates optimistically, shows a floating toast ("Award oculto" / "Award visível de novo"), and reverts with an error toast on failure.
+- A hidden award shows an "Oculto" ticket next to the status ticket on the manage page and on the "Meus awards" tiles. Non-managers get 404 from the API and see "Este award não está disponível".
 - Transient feedback floats in a fixed toast that never shifts the layout ("Voto salvo!", admin action errors, the stage reveal error).
 
 ### Stage (`/awards/:slug/palco`)
