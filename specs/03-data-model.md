@@ -24,6 +24,7 @@ EF Core 9 entities (SQLite provider). All timestamps are UTC (`DateTime.UtcNow`)
 | Title | string | required |
 | Description | string? | optional |
 | Status | enum `AwardStatus { Draft = 0, Open = 1, Closed = 2 }` | default Draft, forward-only |
+| IsHidden | bool | default false; hidden awards 404 for non-managers (see 04-api-contracts.md) |
 | CreatedAt | DateTime | UTC |
 
 ### Category

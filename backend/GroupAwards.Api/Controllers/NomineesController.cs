@@ -31,6 +31,11 @@ public class NomineesController(
             return NotFound();
         }
 
+        if (!await AccessControlService.CanViewAsync(User, award, db))
+        {
+            return NotFound();
+        }
+
         // Any signed-in link holder may edit the structure while Draft (FR-22).
         if (award.Status != AwardStatus.Draft)
         {
@@ -71,6 +76,11 @@ public class NomineesController(
         var category = await db.Categories.FindAsync(nominee.CategoryId);
         var award = category is null ? null : await db.Awards.FindAsync(category.AwardId);
         if (award is null)
+        {
+            return NotFound();
+        }
+
+        if (!await AccessControlService.CanViewAsync(User, award, db))
         {
             return NotFound();
         }
@@ -122,6 +132,11 @@ public class NomineesController(
             return NotFound();
         }
 
+        if (!await AccessControlService.CanViewAsync(User, award, db))
+        {
+            return NotFound();
+        }
+
         // Any signed-in link holder may edit the structure while Draft (FR-22).
         if (award.Status != AwardStatus.Draft)
         {
@@ -147,6 +162,11 @@ public class NomineesController(
         var category = await db.Categories.FindAsync(nominee.CategoryId);
         var award = category is null ? null : await db.Awards.FindAsync(category.AwardId);
         if (award is null)
+        {
+            return NotFound();
+        }
+
+        if (!await AccessControlService.CanViewAsync(User, award, db))
         {
             return NotFound();
         }

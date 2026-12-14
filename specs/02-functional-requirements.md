@@ -60,6 +60,10 @@ Identifiers are stable; new requirements are appended, never renumbered.
 - **FR-36**: `GET /api/awards/{slug}/results` returns results for revealed categories only.
 - **FR-37**: Revealed results are permanently visible via the award link.
 
+## Hidden awards
+
+- **FR-HID-2**: A hidden award answers `404` on every API route (award, results, categories, nominees, votes, my-votes) to everyone except its owner and global admins, so it is indistinguishable from a missing award. It is omitted from `GET /api/awards/voted` for non-managers. Votes are kept and counted after un-hiding.
+
 ## Voters panel (owner)
 
 - **FR-38**: While voting is open (and after), the owner (or global admin) can see **which users voted**: display name + number of categories voted — never the vote contents.

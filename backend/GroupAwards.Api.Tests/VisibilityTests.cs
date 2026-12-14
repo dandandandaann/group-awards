@@ -154,4 +154,169 @@ public class VisibilityTests : ApiTestBase
         SetToken(null);
         Assert.Equal(HttpStatusCode.Unauthorized, (await SetHiddenAsync(id, true)).StatusCode);
     }
+
+    private record Built(string Id, string Slug, string CatId, string N1, string N2);
+
+    /// <summary>Owner builds an award with 1 category and 2 nominees, moved to the given status.</summary>
+    private async Task<Built> BuildAsync(string status)
+    {
+        var (id, body) = await CreateAwardAsync();
+        var cat = await ReadJsonAsync(await Client.PostAsJsonAsync(
+            $"/api/awards/{id}/categories", new { name = "Cat" }));
+        var catId = cat.GetProperty("id").GetString()!;
+        var n1 = await ReadJsonAsync(await Client.PostAsJsonAsync($"/api/categories/{catId}/nominees", new { name = "N1" }));
+        var n2 = await ReadJsonAsync(await Client.PostAsJsonAsync($"/api/categories/{catId}/nominees", new { name = "N2" }));
+        if (status != "Draft")
+        {
+            Assert.Equal(HttpStatusCode.OK, (await Client.PostAsync($"/api/awards/{id}/open", null)).StatusCode);
+        }
+
+        return new(id, body.GetProperty("slug").GetString()!, catId,
+            n1.GetProperty("id").GetString()!, n2.GetProperty("id").GetString()!);
+    }
+
+    private static HttpRequestMessage Req(HttpMethod method, string url, object? body = null) =>
+        new(method, url) { Content = body is null ? null : JsonContent.Create(body) };
+
+    private static HttpRequestMessage UploadReq(string nomineeId)
+    {
+        var form = new MultipartFormDataContent { { new ByteArrayContent([1, 2, 3]), "file", "a.jpg" } };
+        return new(HttpMethod.Post, $"/api/nominees/{nomineeId}/image") { Content = form };
+    }
+
+    private async Task<HttpStatusCode> SendAsync(HttpRequestMessage request) =>
+        (await Client.SendAsync(request)).StatusCode;
+
+    // Anonymous-reachable routes, then signed-in routes. Draft edits are open to any signed-in user.
+    private static List<(bool AnonOk, HttpRequestMessage Req)> HiddenRoutes(Built b) =>
+    [
+        (true, Req(HttpMethod.Get, $"/api/awards/{b.Slug}")),
+        (true, Req(HttpMethod.Get, $"/api/awards/{b.Slug}/results")),
+        (false, Req(HttpMethod.Get, $"/api/categories/{b.CatId}/results")),
+        (false, Req(HttpMethod.Get, $"/api/awards/{b.Slug}/my-votes")),
+        (false, Req(HttpMethod.Put, $"/api/categories/{b.CatId}/vote", new { nomineeId = b.N1 })),
+        (false, Req(HttpMethod.Put, $"/api/awards/{b.Id}", new { title = "x" })),
+        (false, Req(HttpMethod.Delete, $"/api/awards/{b.Id}")),
+        (false, Req(HttpMethod.Post, $"/api/awards/{b.Id}/open")),
+        (false, Req(HttpMethod.Post, $"/api/awards/{b.Id}/close")),
+        (false, Req(HttpMethod.Get, $"/api/awards/{b.Id}/voters")),
+        (false, Req(HttpMethod.Post, $"/api/categories/{b.CatId}/reveal")),
+        (false, Req(HttpMethod.Post, $"/api/awards/{b.Id}/categories", new { name = "x" })),
+        (false, Req(HttpMethod.Put, $"/api/categories/{b.CatId}", new { name = "x" })),
+        (false, Req(HttpMethod.Post, $"/api/categories/{b.CatId}/duplicate")),
+        (false, Req(HttpMethod.Post, $"/api/categories/{b.CatId}/nominees", new { name = "x" })),
+        (false, Req(HttpMethod.Put, $"/api/nominees/{b.N1}", new { name = "x" })),
+        (false, UploadReq(b.N1)),
+        (false, Req(HttpMethod.Delete, $"/api/nominees/{b.N2}")),
+        (false, Req(HttpMethod.Delete, $"/api/categories/{b.CatId}")),
+    ];
+
+    [Theory]
+    [InlineData("Draft")]
+    [InlineData("Open")]
+    public async Task HiddenAward_Returns404OnEveryRoute_ToNonManagers(string status)
+    {
+        var (_, owner, other) = await SetupAsync();
+        SetToken(owner);
+        var b = await BuildAsync(status);
+        await SetHiddenAsync(b.Id, true);
+
+        // Anonymous: anonymous routes 404; signed-in routes are 401 (not exposing anything).
+        // Signed-in non-manager (also a Draft collaborator): 404 everywhere.
+        for (var i = 0; i < 2; i++)
+        {
+            SetToken(i == 0 ? null : other);
+            foreach (var (anonOk, req) in HiddenRoutes(b))
+            {
+                var expected = i == 0 && !anonOk ? HttpStatusCode.Unauthorized : HttpStatusCode.NotFound;
+                Assert.True(expected == await SendAsync(req), $"{(i == 0 ? "anon" : "other")} {req.Method} {req.RequestUri}");
+            }
+        }
+
+        // Nothing changed behind the 404s.
+        SetToken(owner);
+        var detail = await ReadJsonAsync(await Client.GetAsync($"/api/awards/{b.Slug}"));
+        Assert.Equal("Vis", detail.GetProperty("title").GetString());
+        Assert.Equal(2, detail.GetProperty("categories")[0].GetProperty("nominees").GetArrayLength());
+    }
+
+    [Fact]
+    public async Task HiddenAward_StaysFullyAccessibleToOwnerAndGlobalAdmin()
+    {
+        var (admin, owner, _) = await SetupAsync();
+        SetToken(owner);
+        var b = await BuildAsync("Open");
+        await SetHiddenAsync(b.Id, true);
+
+        foreach (var token in new[] { owner, admin })
+        {
+            SetToken(token);
+            Assert.Equal(HttpStatusCode.OK, await SendAsync(Req(HttpMethod.Get, $"/api/awards/{b.Slug}")));
+            Assert.Equal(HttpStatusCode.OK, await SendAsync(Req(HttpMethod.Get, $"/api/awards/{b.Slug}/results")));
+            Assert.Equal(HttpStatusCode.OK, await SendAsync(Req(HttpMethod.Get, $"/api/awards/{b.Slug}/my-votes")));
+            Assert.Equal(HttpStatusCode.OK, await SendAsync(Req(HttpMethod.Get, $"/api/categories/{b.CatId}/results")));
+            Assert.Equal(HttpStatusCode.OK, await SendAsync(Req(HttpMethod.Get, $"/api/awards/{b.Id}/voters")));
+            Assert.Equal(HttpStatusCode.OK,
+                await SendAsync(Req(HttpMethod.Put, $"/api/categories/{b.CatId}/vote", new { nomineeId = b.N1 })));
+        }
+
+        // Owner still sees it in "mine", and can close it and open Palco data.
+        SetToken(owner);
+        var mine = await ReadJsonAsync(await Client.GetAsync("/api/awards/mine"));
+        Assert.Equal(b.Id, mine[0].GetProperty("id").GetString());
+        Assert.Equal(HttpStatusCode.OK, await SendAsync(Req(HttpMethod.Post, $"/api/awards/{b.Id}/close")));
+    }
+
+    [Fact]
+    public async Task Draft_HiddenEdits_ByManagersStillWork()
+    {
+        var (admin, owner, _) = await SetupAsync();
+        SetToken(owner);
+        var b = await BuildAsync("Draft");
+        await SetHiddenAsync(b.Id, true);
+
+        foreach (var token in new[] { owner, admin })
+        {
+            SetToken(token);
+            Assert.Equal(HttpStatusCode.OK,
+                await SendAsync(Req(HttpMethod.Put, $"/api/nominees/{b.N1}", new { name = "Renamed" })));
+            Assert.Equal(HttpStatusCode.Created,
+                await SendAsync(Req(HttpMethod.Post, $"/api/categories/{b.CatId}/duplicate")));
+        }
+    }
+
+    [Fact]
+    public async Task HiddenAward_VotedList_FiltersForVoter_AndUnhidingRestoresEverythingWithVotesKept()
+    {
+        var (_, owner, other) = await SetupAsync();
+        SetToken(owner);
+        var b = await BuildAsync("Open");
+
+        SetToken(other);
+        Assert.Equal(HttpStatusCode.OK,
+            await SendAsync(Req(HttpMethod.Put, $"/api/categories/{b.CatId}/vote", new { nomineeId = b.N1 })));
+
+        SetToken(owner);
+        await SetHiddenAsync(b.Id, true);
+
+        SetToken(other);
+        Assert.Equal(0, (await ReadJsonAsync(await Client.GetAsync("/api/awards/voted"))).GetArrayLength());
+        Assert.Equal(HttpStatusCode.NotFound,
+            await SendAsync(Req(HttpMethod.Put, $"/api/categories/{b.CatId}/vote", new { nomineeId = b.N2 })));
+
+        SetToken(owner);
+        await SetHiddenAsync(b.Id, false);
+
+        SetToken(other);
+        var voted = await ReadJsonAsync(await Client.GetAsync("/api/awards/voted"));
+        Assert.Equal(1, voted.GetArrayLength());
+        var mv = await ReadJsonAsync(await Client.GetAsync($"/api/awards/{b.Slug}/my-votes"));
+        Assert.Equal(b.N1, mv.GetProperty("votes").GetProperty(b.CatId).GetString());
+        Assert.Equal(HttpStatusCode.OK, await SendAsync(Req(HttpMethod.Get, $"/api/awards/{b.Slug}")));
+
+        // Counted after un-hiding.
+        SetToken(owner);
+        var results = await ReadJsonAsync(await Client.GetAsync($"/api/categories/{b.CatId}/results"));
+        Assert.Equal(1, results.GetProperty("nominees")[0].GetProperty("voteCount").GetInt32());
+    }
 }

@@ -29,6 +29,8 @@ All JSON under `/api`. JWT bearer auth; `[Authorize]` unless marked anonymous. O
 | POST | `/api/awards/{id}/close` | owner, Open | 200 award (Closed) | 403; 409 |
 | GET | `/api/awards/{id}/voters` | owner/admin | 200 `[{userId, displayName, votedCategoryCount}]` | 403 |
 
+**Hidden awards.** When `isHidden` is true, every route that reads or changes the award, its categories, nominees, votes or results answers `404` (the same as an unknown id/slug) to anyone who is not the owner or a global admin, including anonymous callers and Draft collaborators. `GET /api/awards/voted` omits hidden awards for non-managers. Votes on a hidden award are kept and counted again once it is shown. `/uploads/{filename}` is not affected (see Files).
+
 ## Categories (Draft only, any signed-in link holder)
 
 | Method | Route | Body | Success | Errors |
@@ -75,4 +77,4 @@ All JSON under `/api`. JWT bearer auth; `[Authorize]` unless marked anonymous. O
 
 | Method | Route | Notes |
 |--------|-------|-------|
-| GET | `/uploads/{filename}` | public; served with stored content type + `X-Content-Type-Options: nosniff`; 404 unknown |
+| GET | `/uploads/{filename}` | public, also for hidden awards (names are random GUIDs, not guessable); served with stored content type + `X-Content-Type-Options: nosniff`; 404 unknown |
