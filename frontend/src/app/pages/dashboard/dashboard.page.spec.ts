@@ -43,3 +43,16 @@ describe('DashboardPage tutorial button', () => {
     expect(el.querySelector('[data-testid="tutorial-btn"]')).toBeNull();
   });
 });
+
+describe('DashboardPage hidden badge', () => {
+  it('shows Oculto only on hidden awards', () => {
+    const el = render(of([
+      { id: 'a1', slug: 's1', title: 'A', status: 0, isHidden: true },
+      { id: 'a2', slug: 's2', title: 'B', status: 1, isHidden: false },
+    ] as unknown as Award[]));
+    const badges = el.querySelectorAll('[data-testid="hidden-badge"]');
+    expect(badges.length).toBe(1);
+    expect(badges[0].textContent).toBe('Oculto');
+    expect(badges[0].closest('li')!.textContent).toContain('A');
+  });
+});
