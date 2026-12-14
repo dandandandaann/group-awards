@@ -121,7 +121,7 @@ public class AwardsController(GroupAwardsDbContext db, ImageStorageService image
 
         return Ok(awards.Select(a => new VotedAwardDto(
             a.Id, a.OwnerId, a.Slug, a.Title, a.Description, a.Status,
-            voteCounts.GetValueOrDefault(a.Id), a.Categories.Count)));
+            voteCounts.GetValueOrDefault(a.Id), a.Categories.Count, a.IsHidden)));
     }
 
     /// <summary>Public read by slug; Draft visible to any signed-in link holder (FR-16, FR-17).</summary>
@@ -262,6 +262,26 @@ public class AwardsController(GroupAwardsDbContext db, ImageStorageService image
         }
 
         award.Status = AwardStatus.Closed;
+        await db.SaveChangesAsync();
+        return Ok(award.ToDto());
+    }
+
+    /// <summary>Hide or show an award, any status. Non-managers get 404 if hidden, 403 if public.</summary>
+    [HttpPut("{id:guid}/visibility")]
+    public async Task<ActionResult<AwardDto>> SetVisibility(Guid id, SetVisibilityRequest request)
+    {
+        var award = await db.Awards.Include(a => a.Categories).FirstOrDefaultAsync(a => a.Id == id);
+        if (award is null)
+        {
+            return NotFound();
+        }
+
+        if (!await AccessControlService.IsOwnerOrGlobalAdminAsync(User, award, db))
+        {
+            return award.IsHidden ? NotFound() : Forbid();
+        }
+
+        award.IsHidden = request.IsHidden;
         await db.SaveChangesAsync();
         return Ok(award.ToDto());
     }

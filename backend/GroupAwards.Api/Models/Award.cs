@@ -15,6 +15,7 @@ public class Award
     public required string Title { get; set; }
     public string? Description { get; set; }
     public AwardStatus Status { get; set; } = AwardStatus.Draft;
+    public bool IsHidden { get; set; }
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
 
     public List<Category> Categories { get; set; } = [];

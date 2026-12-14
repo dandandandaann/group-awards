@@ -30,4 +30,20 @@ public static class AccessControlService
 
         return await IsGlobalAdminAsync(user, db);
     }
+
+    /// <summary>Visible unless hidden; hidden awards are visible only to owner/global admin. Safe for anonymous callers.</summary>
+    public static async Task<bool> CanViewAsync(ClaimsPrincipal user, Award award, GroupAwardsDbContext db)
+    {
+        if (!award.IsHidden)
+        {
+            return true;
+        }
+
+        if (user.Identity?.IsAuthenticated != true)
+        {
+            return false;
+        }
+
+        return await IsOwnerOrGlobalAdminAsync(user, award, db);
+    }
 }
