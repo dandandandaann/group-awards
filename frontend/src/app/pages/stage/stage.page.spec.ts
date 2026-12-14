@@ -358,6 +358,20 @@ describe('StagePage', () => {
     expect(component.phase()).toBe('open');
   });
 
+  it('revealing skips the confirm once another category of the award is revealed', async () => {
+    const data = award();
+    data.categories[0].revealedAt = '2026-01-01T00:00:00Z';
+    const confirm = vi.spyOn(ConfirmDialog, 'open');
+    await setup('o1', data);
+    await component.press();
+    http.expectOne('/api/categories/c1/reveal').flush(null);
+    http.expectOne('/api/categories/c1/results').flush(single);
+    fixture.detectChanges();
+
+    expect(confirm).not.toHaveBeenCalled();
+    expect(component.phase()).toBe('open');
+  });
+
   it('arrow keys move between envelopes', async () => {
     await setup();
     document.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight' }));

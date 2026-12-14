@@ -319,10 +319,14 @@ export class StagePage implements OnInit, OnDestroy {
     }
 
     this.busy.set(true);
-    const confirmed = await ConfirmDialog.open(this.injector, STAGE_TEXT.revealConfirm);
-    if (!confirmed || this.destroyed) {
-      this.busy.set(false);
-      return;
+    // the confirmation only guards the first reveal of the award
+    const anyRevealed = !!this.award()?.categories.some((x) => x.revealedAt);
+    if (!anyRevealed) {
+      const confirmed = await ConfirmDialog.open(this.injector, STAGE_TEXT.revealConfirm);
+      if (!confirmed || this.destroyed) {
+        this.busy.set(false);
+        return;
+      }
     }
     // once the POST succeeds the category is public: a later failure is the results
     // fetch, and the retry (revealedAt is now set) fetches results only, with no confirm
