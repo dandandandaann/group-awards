@@ -349,7 +349,7 @@ describe('StagePage', () => {
   it('an already revealed envelope opens at once, without a confirm', async () => {
     const data = award();
     data.categories[1].revealedAt = '2026-01-01T00:00:00Z';
-    const confirm = vi.spyOn(ConfirmDialog, 'open');
+    const confirm = vi.spyOn(ConfirmDialog, 'open').mockResolvedValue(true);
     await setup('o1', data);
     http.expectOne('/api/categories/c1/results').flush(single);
     fixture.detectChanges();
@@ -360,8 +360,8 @@ describe('StagePage', () => {
 
   it('revealing skips the confirm once another category of the award is revealed', async () => {
     const data = award();
-    data.categories[0].revealedAt = '2026-01-01T00:00:00Z';
-    const confirm = vi.spyOn(ConfirmDialog, 'open');
+    data.categories.find((c) => c.id === 'c2')!.revealedAt = '2026-01-01T00:00:00Z';
+    const confirm = vi.spyOn(ConfirmDialog, 'open').mockResolvedValue(true);
     await setup('o1', data);
     await component.press();
     http.expectOne('/api/categories/c1/reveal').flush(null);
@@ -369,6 +369,27 @@ describe('StagePage', () => {
     fixture.detectChanges();
 
     expect(confirm).not.toHaveBeenCalled();
+    expect(component.phase()).toBe('open');
+  });
+
+  it('asks the confirm for the first reveal only, not for the next one in the same session', async () => {
+    await setup();
+    const confirm = vi.spyOn(ConfirmDialog, 'open').mockResolvedValue(true);
+
+    await component.press();
+    http.expectOne('/api/categories/c1/reveal').flush(null);
+    http.expectOne('/api/categories/c1/results').flush(single);
+    fixture.detectChanges();
+    expect(confirm).toHaveBeenCalledTimes(1);
+
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight' }));
+    fixture.detectChanges();
+    await component.press();
+    http.expectOne('/api/categories/c2/reveal').flush(null);
+    http.expectOne('/api/categories/c2/results').flush(single);
+    fixture.detectChanges();
+
+    expect(confirm).toHaveBeenCalledTimes(1);
     expect(component.phase()).toBe('open');
   });
 
